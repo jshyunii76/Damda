@@ -594,7 +594,9 @@ html.kb body{align-items:flex-start}
 .poll .slot .c{margin-left:auto;font-weight:700;color:var(--accent)}.poll .slot .nm{font-size:11.5px;color:var(--ink-3)}
 .poll .fix{margin-top:6px;font-size:13px;padding:7px 10px}
 .lmslink{display:inline-block;margin-top:4px;font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:600}
-.hm-pal{display:flex;justify-content:center;margin:-6px 0 -10px}.hm-pal canvas{width:320px;max-width:100%;height:150px;cursor:pointer}
+.hm-head{display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:4px 0 14px}
+.hm-head .hm-big{margin:0 0 6px}
+.hm-pal{flex:0 0 auto;margin:0 -82px 0 -60px}.hm-pal canvas{display:block;width:240px;height:150px;cursor:pointer}
 .palrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
 .setlist{padding:8px 10px}
 /* 가운데에 뜨는 확인 창 */
@@ -2323,7 +2325,7 @@ function drawAvatar(g,x,y,av,o={}){
     g.fillStyle=o.me?'rgba(46,106,99,.92)':'rgba(0,0,0,.55)'; roundRect(g,x-tw/2,y+4,tw,12,6); g.fill();
     g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(o.name,x,y+10.5); }
   /* 말풍선 */
-  if(o.say){ g.font='10px sans-serif'; const lines=wrapTxt(g,o.say,110), lh=12, bw=Math.max(...lines.map(l=>g.measureText(l).width))+12, bh=lines.length*lh+8, bx=x-bw/2, byy=tp-10-bh;
+  if(o.say){ g.font='10px sans-serif'; const lines=wrapTxt(g,o.say,o.sayW||110), lh=12, bw=Math.max(...lines.map(l=>g.measureText(l).width))+12, bh=lines.length*lh+8, bx=x-bw/2, byy=tp-10-bh;
     g.fillStyle='#fff'; g.strokeStyle='rgba(0,0,0,.15)'; g.lineWidth=1; roundRect(g,bx,byy,bw,bh,7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x-4,byy+bh-.5); g.lineTo(x,byy+bh+5); g.lineTo(x+4,byy+bh-.5); g.fill();
     g.fillStyle='#1B2024'; g.textAlign='center'; g.textBaseline='top'; lines.forEach((l,i)=>g.fillText(l,x,byy+4+i*lh)); }
   if(o.emo){ g.font='16px sans-serif'; g.textAlign='center'; g.textBaseline='bottom'; g.globalAlpha=Math.max(0,1-o.emoT); g.fillText(o.emo,x+14*dir,tp-2-o.emoT*18); g.globalAlpha=1; }
@@ -5066,8 +5068,8 @@ async function homePal(cv){
   const line=n?`오늘 마감 ${n}개! 같이 해요`:'오늘 마감은 없어요 🙌', t0=performance.now();
   cv.onclick=()=>openPal();
   const tick=now=>{ if(!cv.isConnected||!briefOn) return; const g=cv.getContext('2d'), t=(now-t0)/1000;
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(2.2,0,0,2.2,0,0);
-    drawAvatar(g,72,62,palAv,{t,dir:1,say:t<6||(t%14)<4?line:null,face:t<1.5?'wave':'smile',talk:t<1.2});
+    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(3.8,0,0,3.8,0,0);
+    drawAvatar(g,63,74,palAv,{t,dir:1,say:t<6||(t%14)<4?line:null,sayW:104,face:t<1.5?'wave':'smile',talk:t<1.2});
     palRaf=requestAnimationFrame(tick); };
   palRaf=requestAnimationFrame(tick);
 }
@@ -5078,7 +5080,6 @@ function drawBrief(fresh){
   clearStream();
   /* 홈 = 날짜 · 할 일 목록 */
   const box=el('div','hm'); s.appendChild(box);
-  const pal=el('div','hm-pal'); const pcv=el('canvas'); pcv.width=320; pcv.height=150; pcv.setAttribute('aria-label','내 캐릭터 꾸미기'); pal.appendChild(pcv); box.appendChild(pal); homePal(pcv);
   const dt=el('div','hm-date'); dt.textContent=briefData.t.slice(0,4)+'년 '+mdw(briefData.t); box.appendChild(dt);
 
   /* 날짜가 들어간 메모 중 아직 안 한 것. 완료하면 여기서는 빠지고 방에는 완료 표시로 남는다.
@@ -5090,11 +5091,22 @@ function drawBrief(fresh){
   const pool=briefData.all.flatMap(({r,list})=>list
       .filter(m=>m.due&&!m.done&&!meetingLink(m.text)&&ddays(dueOf(m))>=0&&!(m.teamOf&&orig.has(m.teamOf))).map(m=>({r,list,m})))
     .sort((a,b)=>dueKey(a.m)<dueKey(b.m)?-1:(dueKey(a.m)>dueKey(b.m)?1:0));
-  const h=el('div','hm-big'); h.innerHTML=`할 일 <b>${pool.length}</b>`; box.appendChild(h);
+  /* 내 캐릭터는 '할 일' 왼쪽에 */
+  const head=el('div','hm-head'), pal=el('div','hm-pal'), pcv=el('canvas'); pcv.width=480; pcv.height=300;
+  pcv.setAttribute('aria-label','내 캐릭터 꾸미기'); pal.appendChild(pcv); head.appendChild(pal);
+  const h=el('div','hm-big'); h.innerHTML=`할 일 <b>${pool.length}</b>`; head.appendChild(h); box.appendChild(head); homePal(pcv);
   const ul=el('div','hm-list'); box.appendChild(ul);
   pool.forEach(x=>ul.appendChild(todoRow(x)));
-  /* 지난 회의는 뺀다: 날짜가 지났거나, 오늘인데 시작 시각에서 1시간이 지난 것 */
-  const mtPast=m=>{ if(!m.due) return false; const n=ddays(dueOf(m)); if(n!==0) return n<0;
+  /* 지난 회의는 뺀다: 날짜가 지났거나, 오늘인데 시작 시각에서 1시간이 지난 것.
+     날짜를 따로 안 넣은 회의는 글에 적힌 날짜(9/30, 10월 14일)로 보고, 그것도 없는 학교 공지는 올라온 지 2주가 지나면 뺀다 */
+  const txtDay=m=>{ const t=String(m.text||'').replace(/https?:\/\/\S+/g,'');
+    const x=/(?:^|[^\d\/.:])(\d{1,2})\s*(?:\/|월\s*)(\d{1,2})(?![\d\/.:])/.exec(t); if(!x) return null;
+    const mo=+x[1], d=+x[2]; if(mo<1||mo>12||d<1||d>31) return null;
+    const at=new Date(m.ts||Date.now()); let y=at.getFullYear();
+    if(new Date(y,mo-1,d).getTime()<at.getTime()-60*864e5) y++;   /* 12월에 올린 '1/5' 는 다음 해 */
+    return dkey(new Date(y,mo-1,d)); };
+  const mtPast=m=>{ if(!m.due){ const k=txtDay(m); if(k) return k<todayKey(); return isSch(m)&&Date.now()-(m.ts||0)>14*864e5; }
+    const n=ddays(dueOf(m)); if(n!==0) return n<0;
     if(!m.dueTime) return false; const [hh,mm]=m.dueTime.split(':').map(Number), t=new Date(); t.setHours(hh,mm+60,0,0);
     return Date.now()>t.getTime(); };
   const meetings=briefData.all.flatMap(({r,list})=>list
