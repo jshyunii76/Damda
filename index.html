@@ -81,8 +81,8 @@ html.kb body{align-items:flex-start}
 .ic.hl{color:var(--accent)}
 #btnAI.aion svg{fill:#F5C542;stroke:#D9A21B}
 /* 상단 바 아이콘(좌측 바 메뉴, 홈 달력·별, 방 안 홈·달력·폴더·공유, 각 화면의 뒤로가기)은 홈 하단 아이콘과 같은 크기 — 버튼 칸 크기는 그대로 */
-#railTog,#btnHomeCal,#btnAI,#btnBack,#btnCal,#btnGroup,#btnShare,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
-#railTog svg,#btnHomeCal svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg,#btnShare svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
+#railTog,#btnHomeCal,#btnHySync,#btnAI,#btnBack,#btnCal,#btnGroup,#btnShare,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
+#railTog svg,#btnHomeCal svg,#btnHySync svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg,#btnShare svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
 
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--app);
   transition:transform .22s cubic-bezier(.32,.72,0,1)}
@@ -432,9 +432,10 @@ html.kb body{align-items:flex-start}
 #scChat.brief #pinbar,#scChat.brief #btnBack,
 #scChat.brief #btnCal,#scChat.brief #btnShare,#scChat.brief #btnGroup{display:none}
 /* 홈(요약) 화면에서만: 모든 방 일정 · AI 설정 */
-#btnHomeCal,#btnAI,#hChat,#whenHint{display:none}
+#btnHomeCal,#btnHySync,#btnAI,#hChat,#whenHint{display:none}
 #scChat:not(.brief) #hFold{display:none!important}
-#scChat.brief #btnHomeCal,#scChat.brief #btnAI{display:grid}
+#scChat.brief #btnHomeCal,#scChat.brief #btnHySync,#scChat.brief #btnAI{display:grid}
+#btnHySync.busy svg{animation:sp .9s linear infinite}
 .pill{flex:1;min-width:0;display:flex;gap:0;align-items:flex-end;
   border:1px solid var(--line);border-radius:25px;background:#fff;box-shadow:0 2px 8px rgba(27,32,36,.12)}
 .pill:focus-within{border-color:var(--accent)}
@@ -545,11 +546,6 @@ html.kb body{align-items:flex-start}
 #hyview{z-index:27}
 #hyBody{flex:1;overflow-y:auto}
 #hyBody .mrow .sub{margin-left:auto;font-size:12px;color:var(--ink-3)}
-.hycs{margin:6px 0 10px;border-top:1px solid var(--line);padding-top:6px}
-.hyc{display:flex;align-items:center;gap:10px;padding:10px 8px;font-size:14px}
-.hyc .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hyc .gr{flex:0 0 auto;font-size:13px;font-weight:700;color:var(--accent)}
-.hyc .gr.no{font-weight:400;color:var(--ink-3)}
 #shHyNote p{margin-bottom:9px}
 #shHyNote p:last-of-type{margin-bottom:15px}
 #hyErr{min-height:0;margin:0 0 10px;font-size:12.5px;color:var(--strike);white-space:pre-line}
@@ -1015,6 +1011,9 @@ body.rzing *{user-select:none!important}
       <h1 id="chatName"></h1>
       <button class="ic" id="btnHomeCal" aria-label="모든 방 일정">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+      </button>
+      <button class="ic" id="btnHySync" aria-label="학교에서 가져오기" hidden>
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg>
       </button>
       <button class="ic" id="btnAI" aria-label="AI 설정">
         <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
@@ -5899,7 +5898,8 @@ async function hyDrop(){
 }
 
 /* 과목 이름에서 [학수번호]·(분반) 같은 꼬리를 뗀다 */
-const hyName=n=>(String(n||'').replace(/\s*[\[(（][^\])）]*\d[^\])）]*[\])）]\s*/g,' ').replace(/\s+/g,' ').trim()||String(n||'과목')).slice(0,20);
+const hyName=n=>(String(n||'').replace(/^\s*[0-9A-Za-z-]*\d[0-9A-Za-z-]*_+\s*/,'')
+  .replace(/\s*[\[(（][^\])）]*\d[^\])）]*[\])）]\s*/g,' ').replace(/\s+/g,' ').trim()||String(n||'과목')).slice(0,20);
 const hm2=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 async function hyImport(d){
   const seen=new Set(await S.get('hyseen')||[]);
@@ -5923,6 +5923,8 @@ async function hyImport(d){
   for(const c of d.courses||[]){
     const items=per.get(c.id)||[];
     let r=rooms.find(x=>x.hy===c.id);
+    if(r){ const want=hyName(c.name);
+      if(r.name!==want&&!r.name.startsWith(want.slice(0,17)+' ')) r.name=roomByName(want,r)?uniqName(want):want; }
     if(!r){
       const nm=hyName(c.name), ex=roomByName(nm);
       if(ex&&!ex.code&&ex.hy==null){ r=ex; r.hy=c.id; }
@@ -5983,26 +5985,19 @@ function hyAgo(iso){
   const m=Math.round((Date.now()-t)/60000);
   return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전';
 }
+/* 홈의 '학교에서 가져오기' 아이콘: 연결돼 있을 때만, 가져오는 동안은 돈다 */
+function hyBtn(){
+  const b=$('#btnHySync'); if(!b) return;
+  b.hidden=!lsGet(HY_STORE); b.classList.toggle('busy',hyBusy); b.disabled=hyBusy;
+}
 function drawHy(){
+  hyBtn();
   const box=$('#hyBody'); if(!box) return;
   box.innerHTML='';
   if(!lsGet(HY_STORE)){ box.appendChild(hyRow('link','학교 연결',()=>open('#shHyNote'))); return; }
-  const r=hyRow('sync',hyBusy?'가져오는 중…':'지금 가져오기',()=>hySync(false),'',hyBusy?'':hyAgo(lsGet('damda:hyAt')));
-  r.disabled=hyBusy; box.appendChild(r);
-  if(hyLast&&hyLast.courses&&hyLast.courses.length){
-    const cs=el('div','hycs');
-    hyLast.courses.slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'ko')).forEach(c=>{
-      const row=el('div','hyc'), nm=el('span','nm'), gr=el('span','gr');
-      nm.textContent=hyName(c.name);
-      const has=c.score!=null||c.grade;
-      gr.textContent=has?[c.grade,c.score!=null?(+c.score).toFixed(1)+'점':''].filter(Boolean).join(' · '):'성적 없음';
-      if(!has) gr.classList.add('no');
-      row.append(nm,gr); cs.appendChild(row);
-    });
-    box.appendChild(cs);
-  }
   box.appendChild(hyRow('off','연결 끊기',()=>open('#shHyOff'),'danger'));
 }
+$('#btnHySync').onclick=()=>hySync(false);
 function openHy(){ drawHy(); $('#hyview').classList.add('on'); }
 $('#toHy').onclick=openHy;
 $('#hyClose').onclick=()=>$('#hyview').classList.remove('on');
@@ -6077,6 +6072,7 @@ async function boot(){
   }
   await loadRooms(); openBrief();
   /* HY-ON: 마지막으로 가져온 지 6시간이 지났으면 조용히 새로 가져온다 */
+  hyBtn();
   if(me&&lsGet(HY_STORE)&&!(Date.now()-Date.parse(lsGet('damda:hyAt')||0)<6*3600e3)) setTimeout(()=>hySync(true),2500);
 }
 boot();
