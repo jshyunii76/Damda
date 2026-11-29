@@ -401,6 +401,18 @@ html.kb body{align-items:flex-start}
   cursor:pointer}
 .msg.noteon .notebox{display:block}
 .notebox:hover{background:#DEE3E6}
+/* 학교에서 가져온 공지·과제·자료: 내 메모와 구별되게 왼쪽에 흰 말풍선 */
+.msg.sch{align-items:flex-start}
+.msg.sch .brow{flex-direction:row-reverse;justify-content:flex-end}
+.msg.sch .bcol{align-items:flex-start}
+.msg.sch .side{justify-items:start}
+.msg.sch .b{background:#fff;border-radius:4px var(--r) var(--r) var(--r);box-shadow:0 1px 4px rgba(27,32,36,.14)}
+.msg.sch .b.done{box-shadow:0 1px 3px rgba(27,32,36,.09)}
+.msg.sch .b.picked{box-shadow:0 0 0 2px var(--accent)}
+.msg.sch .b.armed{box-shadow:0 6px 18px rgba(27,32,36,.18)}
+.msg.sch .stamp{padding:0 0 0 3px}
+.msg.sch.noteon .b{border-bottom-right-radius:var(--r);border-bottom-left-radius:5px}
+.msg.sch .notebox{border-radius:5px var(--r) var(--r) var(--r)}
 
 .notebox .tx{white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;
   overflow:hidden}
@@ -2395,6 +2407,7 @@ function openNew(){
 $('#doNew').onclick=async()=>{
   const n=$('#newName').value.trim();
   if(!n){toast('방 이름을 입력하세요'); return;}
+  if(roomByName(n)){toast('같은 이름의 방이 있어요'); return;}
   const r={id:'r'+Date.now(),name:n,preview:'',at:null,code:null,pin:false,_due:0,color:pickColor};
   rooms.unshift(r); normalize();
   await saveRooms(); drawRooms(); close('#shNew');
@@ -2430,8 +2443,17 @@ function popMenu(title,list,x,y){
   m.style.top=Math.max(6,Math.min(y-P.top,P.height-h-6))+'px';
 }
 function roomMenu(r,x,y){
+  /* 학교 과목 방은 학교 연결을 끊기 전까지 이름·삭제는 막고 색만 바꾼다 */
+  if(r.hy!=null){ popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','색 바꾸기',()=>askRename(r)]],x,y); return; }
   popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','이름 · 색 바꾸기',()=>askRename(r)],
     'sep',['del','삭제',()=>askDelete(r),'danger']],x,y);
+}
+/* 방 이름은 겹치지 않게 (띄어쓰기·대소문자 차이도 같은 이름으로 본다) */
+function nameKey(n){ return String(n||'').trim().replace(/\s+/g,' ').toLowerCase(); }
+function roomByName(n,except){ const k=nameKey(n); return rooms.find(x=>x!==except&&nameKey(x.name)===k)||null; }
+function uniqName(n){
+  if(!roomByName(n)) return n;
+  for(let i=2;;i++){ const t=String(n).slice(0,17)+' '+i; if(!roomByName(t)) return t; }
 }
 document.addEventListener('pointerdown',e=>{ if(rmRoom&&!e.target.closest('#rmenu')) rmClose(); },true);
 document.addEventListener('keydown',e=>{
@@ -2537,25 +2559,31 @@ async function togglePin(r){
 }
 function askRename(r){
   delTarget=r;
+  const lock=r.hy!=null;
+  $('#shRename h2').textContent=lock?'색 바꾸기':'이름과 색 바꾸기';
+  $('#shRename .card>p').hidden=lock; $('#renName').hidden=lock;
   $('#renName').value=delTarget.name;
   renColor=delTarget.color||COLORS[0];
   swatches('#renSw',renColor,c=>{renColor=c;});
-  open('#shRename'); setTimeout(()=>{$('#renName').focus(); $('#renName').select();},80);
+  open('#shRename'); if(!lock) setTimeout(()=>{$('#renName').focus(); $('#renName').select();},80);
 }
 $('#doRen').onclick=async()=>{
-  const n=$('#renName').value.trim();
+  const r=delTarget; if(!r) return;
+  const lock=r.hy!=null;
+  const n=lock?r.name:$('#renName').value.trim();
   if(!n){ toast('방 이름을 입력하세요'); return; }
-  const r=delTarget;
+  if(roomByName(n,r)){ toast('같은 이름의 방이 있어요'); return; }
+  const renamed=n!==r.name;
   r.name=n; r.color=renColor;
   if(r.code){ const list=await readList(r); await saveList(r,list); }
   normalize(); repin(); await saveRooms(); drawRooms();
   if(cur&&cur.id===r.id) $('#chatName').textContent=n;
-  close('#shRename'); toast('이름을 바꿨어요');
+  close('#shRename'); toast(renamed?'이름을 바꿨어요':'색을 바꿨어요');
 };
 $('#renName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#doRen').click();});
-function askDelete(r){ delTarget=r; $('#delTitle').textContent=r.name+' 삭제'; open('#shDel'); }
+function askDelete(r){ if(r.hy!=null) return; delTarget=r; $('#delTitle').textContent=r.name+' 삭제'; open('#shDel'); }
 $('#doDel').onclick=async()=>{
-  if(!delTarget) return;
+  if(!delTarget||delTarget.hy!=null) return;
   const kk=key(delTarget);
   const list=await readList(delTarget);
   const shared=!!delTarget.code&&delTarget._members>1;
@@ -2798,8 +2826,10 @@ function cutLong(t){
   return ls.length>LONG_LINES?ls.slice(0,LONG_LINES).join('\n'):null;
 }
 function openFull(m){ const f=$('#fullTx'); f.innerHTML=linkify(m.text||''); open('#shFull'); f.scrollTop=0; }
+/* 학교 연동으로 담은 메모 (과제 hya·공지 hyn·자료 hyr) */
+function isSch(m){ return /^hy[anr]/.test(String(m&&m.id||'')); }
 function bubble(m){
-  const wrap=el('div','msg'); wrap.dataset.id=m.id;
+  const wrap=el('div','msg'+(isSch(m)?' sch':'')); wrap.dataset.id=m.id;
   const f=m.file;
   const media=f && (isImg(f.type)||isVid(f.type));
   const animate=strikeId===m.id;
@@ -4150,8 +4180,9 @@ async function pickRoom(m,v){
 
 /* 이름으로 방을 찾고, 없으면 새로 만든다 (ai: AI가 만든 방) */
 async function ensureRoom(name,ai){
-  let r=rooms.find(x=>x.name===name&&!isRO(x));
-  if(r) return r;
+  let r=roomByName(name);
+  if(r&&!isRO(r)) return r;
+  if(r) name=uniqName(name);   /* 같은 이름이 보기 전용 공유방이면 번호를 붙여 새로 */
   const used=new Set(rooms.map(x=>x.color));
   const pal=COLORS.slice(0,-1);
   const color=name===INBOX?COLORS[COLORS.length-1]:(pal.find(c=>!used.has(c))||pal[rooms.length%pal.length]);
@@ -4345,7 +4376,7 @@ $('#whenEdit').onclick=()=>{ drawRouteSheet(); open('#shRoute'); };
 const rtNewGo=async()=>{
   const n=$('#rtNew').value.trim(); if(!n){ toast('방 이름을 입력하세요'); return; }
   if(rtSent){ const x=rtSent; rtSent=null; close('#shRoute'); const r=await ensureRoom(n,true); await rehome(x,r); return; }
-  const ex=rooms.find(r=>r.name===n&&!isRO(r));
+  let ex=roomByName(n); if(ex&&isRO(ex)) ex=null;
   hRoom=ex?{room:ex}:{name:n}; close('#shRoute'); updWhen(); txt.focus();
 };
 $('#rtNewGo').onclick=rtNewGo;
@@ -4430,7 +4461,7 @@ async function rehome(x,to){
   const b=await readList(to); b.push(mv); b.sort((p,q)=>p.ts-q.ts);
   await saveList(to,b);
   /* 자동으로 만든 방이 이 메모 하나로 비게 되면 방도 지운다 */
-  if(!a.length&&(from.ai||from.name===INBOX)&&!from.code){
+  if(!a.length&&(from.ai||from.name===INBOX)&&!from.code&&from.hy==null){
     await S.del(key(from)); rooms=rooms.filter(r=>r.id!==from.id);
     await saveRooms(); await countDue(); drawRooms();
   }else await saveList(from,a);
@@ -5742,6 +5773,7 @@ $('#doJoin').onclick=async()=>{
   if(rooms.some(r=>r.code===c)){toast('이미 참여한 방이에요'); close('#shJoin'); return;}
   const d=await S.get('room:'+c,true);
   if(!d){toast('그 코드의 방을 찾지 못했어요'); return;}
+  if(roomByName(d.name)){toast('‘'+d.name+'’ 방이 이미 있어요. 내 방 이름을 바꾼 뒤 참여해 주세요'); return;}
   d.members=(d.members||1)+1;
   await S.set('room:'+c,d,true);
   rooms.unshift({id:'r'+Date.now(),name:d.name,preview:'',at:null,code:c,pin:false,_due:0,
@@ -5782,10 +5814,10 @@ function openOut(){ const pv=me&&me.app_metadata&&me.app_metadata.provider;
   $('#outWho').textContent=nm?nm+' 계정으로 로그인되어 있어요.':'로그인되어 있어요.'; open('#shOut'); }
 $('#doOut').onclick=async()=>{
   const b=$('#doOut'); b.disabled=true;
+  await hyDrop();   /* 학교 토큰도 폐기하고 과목 방을 일반 방으로 */
   while(pushing) await sleep(200);
   await pushNow();
   if(unsent()){ b.disabled=false; toast('아직 서버에 못 올린 기록이 있어요. 인터넷 연결을 확인해 주세요'); return; }
-  await hyDrop();   /* HY-ON 토큰도 폐기 */
   try{ await SB.auth.signOut(); }catch(e){}
   await wipeLocal(); location.replace(location.pathname);
 };
@@ -5843,7 +5875,11 @@ async function hyLoad(){
     const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u8(raw.iv)},k,b64u8(raw.ct));
     return JSON.parse(new TextDecoder().decode(pt)); }catch(e){ return null; }
 }
-async function hyForget(){ lsSet(HY_STORE,null); lsSet('damda:hyAt',null); hyLast=null; try{ await idbRaw.del('hy:key'); }catch(e){} }
+async function hyForget(){
+  lsSet(HY_STORE,null); lsSet('damda:hyAt',null); hyLast=null; try{ await idbRaw.del('hy:key'); }catch(e){}
+  /* 과목 방은 연결이 끊기면 다시 이름 바꾸기·삭제가 된다 */
+  if(rooms.some(r=>r.hy!=null)){ rooms.forEach(r=>{ delete r.hy; }); await saveRooms(); drawRooms(); }
+}
 async function hyCall(body){
   if(!SB&&window.__hyMock) return window.__hyMock(body);   /* 화면 시험용 (서버 없이 띄운 경우에만) */
   if(!SB||!me) throw {code:'login'};
@@ -5880,15 +5916,17 @@ async function hyImport(d){
     per.get(f.course)?.push({id:'hyr'+f.id,ts:Date.now(),text:'[자료] '+f.title+(f.file&&f.file!==f.title?' · '+f.file:'')+(f.url?'\n'+f.url:''),due:null,dueTime:null,done:false});
 
   let added=0, ci=0;
+  /* 이번 학기 목록에서 빠진 과목 방은 일반 방으로 푼다 */
+  const live=new Set((d.courses||[]).map(c=>c.id));
+  if(live.size) for(const r of rooms) if(r.hy!=null&&!live.has(r.hy)) delete r.hy;
+  /* 듣는 과목마다 방을 하나씩 (같은 이름의 내 방이 있으면 그 방을 쓴다) */
   for(const c of d.courses||[]){
     const items=per.get(c.id)||[];
     let r=rooms.find(x=>x.hy===c.id);
     if(!r){
-      if(!items.some(x=>!seen.has(x.id))){ ci++; continue; }
-      const nm=hyName(c.name);
-      r=rooms.find(x=>!x.code&&!x.hy&&x.name===nm);
-      if(r) r.hy=c.id;
-      else{ r={id:'r'+Date.now().toString(36)+(ci),name:nm,preview:'',at:null,code:null,pin:false,_due:0,color:COLORS[ci%COLORS.length],hy:c.id};
+      const nm=hyName(c.name), ex=roomByName(nm);
+      if(ex&&!ex.code&&ex.hy==null){ r=ex; r.hy=c.id; }
+      else{ r={id:'r'+Date.now().toString(36)+(ci),name:uniqName(nm),preview:'',at:null,code:null,pin:false,_due:0,color:COLORS[ci%COLORS.length],hy:c.id};
         rooms.push(r); normalize(); }
     }
     ci++;
