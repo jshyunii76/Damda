@@ -3501,11 +3501,11 @@ document.addEventListener('selectstart',e=>{ if(msgArmed||mdrag||document.body.c
   setTimeout(()=>{ if(!msgArmed&&!mdrag) noSel(false); },80);
 }));
 function mStart(b,m,x,y){
-  if(roNow()) return;   /* 보기만 가능한 방은 순서 바꾸기·옮기기 없음 (꾹 눌렀다 떼면 메뉴) */
+  if(roNow()||hyMsg(m)) return;   /* 보기만 가능한 방·학교 알림은 끌어서 옮기지 않는다 (꾹 눌렀다 떼면 메뉴) */
   const ph=$('#phone').getBoundingClientRect();
   /* 선택 중이면 고른 메모 전부를 함께 옮긴다 */
   if(selMode&&!sel.has(m.id)){ sel.add(m.id); b.classList.add('picked'); updSel(); }
-  const list=selMode?msgs.filter(x=>sel.has(x.id)):[m];
+  const list=selMode?msgs.filter(x=>sel.has(x.id)&&!hyMsg(x)):[m];
   const gh=el('div','mghost');
   gh.textContent=list.length>1?`메모 ${list.length}개`:(m.file&&!m.text?'[파일] ':'')+mlabel(m);
   $('#phone').appendChild(gh);
@@ -3682,8 +3682,12 @@ async function fileInto(r,ids,f){
   ids.forEach(i=>{ man.assign[i]=gid; man.lock[i]=true; });   /* 내가 옮긴 메모 — AI가 다시 옮기지 않는다 */
   await S.set(k,man);
 }
+/* 학교에서 담은 알림(과제·공지·자료)은 움직이지 않는다 */
+const hyMsg=m=>/^hy[anr]/.test(m.id||'');
+const hyKeep=ms=>ms.filter(m=>!hyMsg(m));
 async function dropToFolder(ms,r,f){
   if(!cur||!ms.length) return;
+  if(r.id!==cur.id){ ms=hyKeep(ms); if(!ms.length) return; }
   const ids=ms.map(m=>m.id);
   if(r.id===cur.id){
     await fileInto(r,ids,f);
@@ -3703,6 +3707,7 @@ async function dropToFolder(ms,r,f){
 async function moveToRoom(ms,r,quiet){
   if(!Array.isArray(ms)) ms=[ms];
   if(!cur||r.id===cur.id||!ms.length) return;
+  ms=hyKeep(ms); if(!ms.length) return;
   const list=await readList(r);
   const have=new Set(list.map(x=>x.id));
   ms.forEach(m=>{ if(!have.has(m.id)){ const mv={...m}; if(mv.ai==='run') delete mv.ai; list.push(mv); } });
@@ -5843,7 +5848,7 @@ function askFolderMove(g){
 }
 async function moveFolderToRoom(g,r){
   if(!cur||r.id===cur.id||roBlock()) return;
-  const ms=g.items.map(x=>x.m);
+  const ms=hyKeep(g.items.map(x=>x.m)); if(!ms.length) return;   /* 학교 알림은 이 방에 남는다 */
   /* 1) 메모를 고른 방에 넣는다 */
   const list=await readList(r), have=new Set(list.map(x=>x.id));
   ms.forEach(m=>{ if(!have.has(m.id)){ const mv={...m}; if(mv.ai==='run') delete mv.ai; list.push(mv); } });
@@ -6510,9 +6515,9 @@ $('#doHyOff').onclick=async()=>{
     }
     if(r.hy!=null||r.teamFor){ gone.push(r); continue; }   /* 과목 방 · 예전 팀플방 */
     if(r.code||r.name===INBOX) continue;
-    /* 예전에 연결이 풀려 표시가 없어진 과목 방: 학교에서 담은 메모가 절반 이상인 방 */
-    const l=await readList(r), n=l.filter(m=>/^hy[anr]/.test(m.id||'')).length;
-    if(n&&n*2>=l.length) gone.push(r);
+    /* 예전에 연결이 풀려 표시가 없어진 과목 방: 학교에서 담은 메모만 있는 방 */
+    const l=await readList(r);
+    if(l.length&&l.every(m=>/^hy[anr]/.test(m.id||''))) gone.push(r);
   }
   await hyDrop(); await hyWipe(gone);
   const keep=['#setview','#hyview'].filter(x=>$(x).classList.contains('on'));
