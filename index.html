@@ -2576,7 +2576,8 @@ function mvRoom(r,fn){
 const normalize=()=>{
   const inb=r=>r.name==='미분류';
   const pin=rooms.filter(r=>r.pin&&!inb(r)).sort((a,b)=>(a.pinAt||0)-(b.pinAt||0));
-  rooms=[...pin,...rooms.filter(r=>!r.pin&&!inb(r)),...rooms.filter(inb)];
+  const rest=rooms.filter(r=>!r.pin&&!inb(r));
+  rooms=[...pin,...rest.filter(r=>r.hy!=null),...rest.filter(r=>r.hy==null),...rooms.filter(inb)];
 };
 const repin=()=>{
   let t=1; rooms.filter(r=>r.pin).forEach(r=>{r.pinAt=t++;});
@@ -2659,11 +2660,12 @@ function drawRail(){
   br.innerHTML=RAIL_WM;
   br.onclick=()=>{ railDone(); if(!briefOn) openBrief(); };
   hd.appendChild(br); rail.appendChild(hd);
-  let sep=false, miss=false;
+  normalize();   /* 다른 기기에서 받은 목록도 묶음 순서로 */
+  let miss=false, pg=null;
   rooms.forEach(r=>{
-    if(!r.pin && !sep && rooms.some(x=>x.pin)){
-      sep=true; rail.appendChild(el('div','rsep'));
-    }
+    const gk=r.pin?0:r.hy!=null?1:2;   /* 고정 · 과목 방 · 내가 만든 방 */
+    if(pg!=null&&gk!==pg) rail.appendChild(el('div','rsep'));
+    pg=gk;
     const inf=railF.get(r.id); if(!inf) miss=true;
     const hasF=!!inf&&inf.fs.length>0;
     const isCur=!!cur&&cur.id===r.id, isOpen=hasF&&railOpenSet.has(r.id);
@@ -6266,7 +6268,7 @@ function openOut(){ const pv=me&&me.app_metadata&&me.app_metadata.provider;
   $('#outWho').textContent=nm?nm+' 계정으로 로그인되어 있어요.':'로그인되어 있어요.'; open('#shOut'); }
 $('#doOut').onclick=async()=>{
   const b=$('#doOut'); b.disabled=true;
-  await hyDrop();   /* 학교 토큰도 폐기하고 과목 방을 일반 방으로 */
+  await hyDrop();   /* 학교 토큰도 폐기한다 (과목 방은 그대로 — 다시 연결하면 이어서 담는다) */
   while(pushing) await sleep(200);
   await pushNow(); await RS.flush();
   if(unsent()){ b.disabled=false; toast('아직 서버에 못 올린 기록이 있어요. 인터넷 연결을 확인해 주세요'); return; }
@@ -6330,8 +6332,6 @@ async function hyLoad(){
 }
 async function hyForget(){
   lsSet(HY_STORE,null); lsSet('damda:hyAt',null); hyLast=null; try{ await idbRaw.del('hy:key'); }catch(e){}
-  /* 과목 방은 연결이 끊기면 다시 이름 바꾸기·삭제가 된다 */
-  if(rooms.some(r=>r.hy!=null)){ rooms.forEach(r=>{ delete r.hy; }); await saveRooms(); drawRooms(); }
 }
 async function hyCall(body){
   if(!SB&&window.__hyMock) return window.__hyMock(body);   /* 화면 시험용 (서버 없이 띄운 경우에만) */
@@ -6356,6 +6356,7 @@ const hyName=n=>(String(n||'').replace(/^\s*[0-9A-Za-z-]*\d[0-9A-Za-z-]*_+\s*/,'
   .replace(/\s*[\[(（][^\])）]*\d[^\])）]*[\])）]\s*/g,' ').replace(/\s+/g,' ').trim()||String(n||'과목')).slice(0,20);
 const hm2=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
 async function hyImport(d){
+  const oldTeam=rooms.filter(r=>r.teamFor); if(oldTeam.length) await hyWipe(oldTeam,true);   /* 예전 팀플방 (팀플 기능은 뺐다) */
   const seen=new Set(await S.get('hyseen')||[]);
   const per=new Map((d.courses||[]).map(c=>[c.id,[]]));
   const tsOf=s=>{ const t=Date.parse(s||''); return isNaN(t)?Date.now():Math.min(t,Date.now()); };
@@ -6372,10 +6373,7 @@ async function hyImport(d){
     per.get(f.course)?.push({id:'hyr'+f.id,ts:Date.now(),text:'[자료] '+f.title+(f.file&&f.file!==f.title?' · '+f.file:'')+(f.url?'\n'+f.url:''),due:null,dueTime:null,done:false});
 
   let added=0, ci=0;
-  /* 이번 학기 목록에서 빠진 과목 방은 일반 방으로 푼다 */
-  const live=new Set((d.courses||[]).map(c=>c.id));
-  if(live.size) for(const r of rooms) if(r.hy!=null&&!live.has(r.hy)) delete r.hy;
-  /* 듣는 과목마다 방을 하나씩 (같은 이름의 내 방이 있으면 그 방을 쓴다) */
+  /* 듣는 과목마다 과목 방을 하나씩 */
   for(const c of d.courses||[]){
     const items=per.get(c.id)||[];
     let r=rooms.find(x=>x.hy===c.id);
@@ -6383,9 +6381,10 @@ async function hyImport(d){
       if(r.name!==want&&!r.name.startsWith(want.slice(0,17)+' ')) r.name=roomByName(want,r)?uniqName(want):want; }
     if(!r){
       const nm=hyName(c.name), ex=roomByName(nm);
-      if(ex&&!ex.code&&ex.hy==null){ r=ex; r.hy=c.id; }
-      else{ r={id:'r'+Date.now().toString(36)+(ci),name:uniqName(nm),preview:'',at:null,code:null,pin:false,_due:0,color:COLORS[7],hy:c.id};
-        rooms.push(r); normalize(); }
+      /* 같은 이름의 내 방이 있으면 그 방을 과목 방으로 쓴다 (연결을 끊으면 원래 방으로 돌려놓는다) */
+      if(ex&&!ex.code&&ex.hy==null&&!ex.teamFor){ r=ex; r.hyOwn={color:r.color||null}; r.hy=c.id; r.color=COLORS[7]; }
+      else{ r={id:'r'+Date.now().toString(36)+(ci),name:uniqName(nm),preview:'',at:null,code:null,pin:false,_due:0,color:COLORS[7],hy:c.id}; rooms.push(r); }
+      normalize();
     }
     ci++;
     const list=await readList(r), at=new Map(list.map(m=>[m.id,m]));
@@ -6487,7 +6486,7 @@ $('#hyForm').onsubmit=async e=>{
 };
 /* 연결 끊기: 과목 방(과 거기 딸렸던 예전 팀플방)을 이 기기 목록에서 없앤다. 다시 연결하면 처음부터 다시 담는다.
    예전 팀플방은 서버 공유방이라 서버 기록은 건드리지 않고 목록에서만 뺀다 */
-async function hyWipe(gone){
+async function hyWipe(gone,keepSeen){
   const ids=new Set(gone.map(r=>r.id));
   for(const r of gone){
     if(r.code){ RS.forget(r.code); await S.del('room:'+r.code,true); }
@@ -6496,15 +6495,28 @@ async function hyWipe(gone){
     for(const k of ['grp:','open:','fold:','grpnm:','grpman:','grpcls:','grpai:']) await S.del(k+r.id);
   }
   rooms=rooms.filter(r=>!ids.has(r.id));
-  await S.del('hyseen');   /* 담았다가 지운 기록도 비운다 → 다시 연결하면 전부 다시 담는다 */
+  if(!keepSeen) await S.del('hyseen');   /* 담았다가 지운 기록도 비운다 → 다시 연결하면 전부 다시 담는다 */
   const wasCur=cur&&ids.has(cur.id);
   await saveRooms(); drawRooms(); if(wasCur) openBrief();
 }
 $('#doHyOff').onclick=async()=>{
   const b=$('#doHyOff'); b.disabled=true;
-  const hy=new Set(rooms.filter(r=>r.hy!=null).map(r=>r.id));
-  const gone=rooms.filter(r=>hy.has(r.id)||r.teamFor);   /* 예전 팀플방은 모두 과목 방에 딸렸던 방 */
+  const gone=[];
+  for(const r of rooms){
+    if(r.hyOwn){   /* 원래 내 방이던 과목 방: 학교에서 담은 것만 빼고 내 방으로 돌려놓는다 */
+      const l=await readList(r), keep=l.filter(m=>!/^hy[anr]/.test(m.id||''));
+      if(keep.length!==l.length) await saveList(r,keep);
+      if(r.hyOwn.color) r.color=r.hyOwn.color; delete r.hyOwn; delete r.hy; continue;
+    }
+    if(r.hy!=null||r.teamFor){ gone.push(r); continue; }   /* 과목 방 · 예전 팀플방 */
+    if(r.code||r.name===INBOX) continue;
+    /* 예전에 연결이 풀려 표시가 없어진 과목 방: 학교에서 담은 메모가 절반 이상인 방 */
+    const l=await readList(r), n=l.filter(m=>/^hy[anr]/.test(m.id||'')).length;
+    if(n&&n*2>=l.length) gone.push(r);
+  }
   await hyDrop(); await hyWipe(gone);
+  const keep=['#setview','#hyview'].filter(x=>$(x).classList.contains('on'));
+  await refreshView(); keep.forEach(x=>$(x).classList.add('on'));   /* 열려 있던 방 화면도 바뀐 대로 */
   b.disabled=false; close('#shHyOff'); drawHy(); toast('학교 연결을 끊었어요');
 };
 /* 다른 기기에서 바뀐 기록을 받아 화면을 다시 그린다 — 쓰고 있던 입력창은 건드리지 않는다 */
