@@ -3,7 +3,7 @@ import { handle, kindOf, take, clean } from '../supabase/functions/ai/index.ts';
 
 let pass = 0, fail = 0;
 const check = (name, ok, info) => { ok ? pass++ : fail++; console.log((ok ? '✅ ' : '❌ ') + name + (ok ? '' : '  ' + JSON.stringify(info))); };
-const req = (body, h = {}) => new Request('http://f/', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { origin: 'https://pikachu515.github.io', ...h } });
+const req = (body, h = {}) => new Request('http://f/', { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body), headers: { origin: 'https://jshyunii76.github.io', ...h } });
 let counted = 0;
 const GEN = { path: 'models/gemini-2.5-flash:generateContent', body: { contents: [{ role: 'user', parts: [{ text: 'hi' }] }] } };
 
@@ -37,7 +37,7 @@ check('정상: 200 + Gemini 답 그대로', r.status === 200 && (await r.json())
 check('Gemini 로 보낸 본문은 다시 만든 것', JSON.parse(sent.o.body).contents[0].parts[0].text === 'hi');
 check('Gemini 로 키를 머리에 실어 보냄 (주소엔 없음)', sent.o.headers['x-goog-api-key'] === 'K' && !sent.url.includes('K'), sent.url);
 check('Gemini 주소 = 기본 주소 + 경로', sent.url === 'https://generativelanguage.googleapis.com/v1beta/' + GEN.path);
-check('CORS: 담다 주소 허용', r.headers.get('access-control-allow-origin') === 'https://pikachu515.github.io');
+check('CORS: 담다 주소 허용', r.headers.get('access-control-allow-origin') === 'https://jshyunii76.github.io');
 
 sent = null;
 r = await handle(req(GEN), { fetcher: gem, key: '', count: async () => 10 });

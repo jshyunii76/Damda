@@ -4,10 +4,7 @@
 //   (비싼 모델·검색 도구·아주 긴 출력·큰 사진 여러 장으로 비용을 키우지 못하게)
 // - 키는 Supabase 비밀값 GEMINI_API_KEY 에만 둔다 (코드·화면에 없음). 메모 내용은 로그에 남기지 않는다
 
-const ORIGINS = [
-  'https://jshyunii76.github.io', 'https://pikachu515.github.io',
-  'http://localhost:8765', 'http://127.0.0.1:8765',
-];
+const ORIGINS = ['https://jshyunii76.github.io'];   /* 담다 사이트에서만 */
 const G_BASE = 'https://generativelanguage.googleapis.com/v1beta/';
 const MAX_BODY = 6 * 1024 * 1024, TIMEOUT = 60000;
 /* 앱(index.html 의 G_TEXT·G_EMB)과 같은 목록 */
