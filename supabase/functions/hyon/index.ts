@@ -2,18 +2,39 @@
 // - login : 한양인 아이디·비밀번호로 한 번 로그인해 Canvas 액세스 토큰('담다')을 만들어 돌려준다.
 //           비밀번호는 이 요청을 처리하는 동안 메모리에만 있고, 저장하거나 기록(로그)하지 않는다.
 //           로그인 세션은 토큰을 만든 뒤 바로 로그아웃한다.
-// - sync  : 토큰으로 과목·과제·공지·강의자료실 목록·성적을 읽어 온다. 토큰도 저장하지 않는다.
+// - sync  : 토큰으로 과목·과제·공지·강의자료실 목록을 읽어 온다. 토큰도 저장하지 않는다.
 // - revoke: 토큰을 폐기한다.
 // 담다에 로그인한 사람만 부를 수 있다.
+// 학교 서버에는 아래 SAFE 목록에 있는 요청만 보낸다. 읽기(GET) 말고는 로그인·토큰 만들기·로그아웃·
+// 토큰 폐기·강의자료실 열기에 꼭 필요한 요청뿐이고, 제출·글쓰기·수정·삭제 같은 요청은 보내기 전에 막는다.
 
 const LMS = 'https://learning.hanyang.ac.kr';
 const API = 'https://api.hanyang.ac.kr';
-const ORIGINS = ['https://jshyunii76.github.io', 'http://localhost:8793', 'http://127.0.0.1:8793'];
+const ORIGINS = ['https://jshyunii76.github.io'];
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36';
 const TOKEN_DAYS = 120;
 
 class Fail extends Error {
   constructor(public code: string, public msg: string | null = null) { super(code); }
+}
+
+/* ---------- 학교 서버로 보내도 되는 요청 ---------- */
+const HOSTS = new Set(['learning.hanyang.ac.kr', 'api.hanyang.ac.kr', 'hy-mooc.hanyang.ac.kr']);
+const SAFE: [string, string, RegExp][] = [
+  ['GET', '*', /^\//],                                           // 읽기, 로그인 화면 이동
+  ['POST', 'api.hanyang.ac.kr', /^\/oauth\/login_submit\.json$/],   // 한양인 로그인
+  ['POST', 'learning.hanyang.ac.kr', /^\/login\/canvas$/],          // Canvas 로그인
+  ['POST', 'learning.hanyang.ac.kr', /^\/profile\/tokens$/],        // '담다' 토큰 만들기
+  ['POST', 'learning.hanyang.ac.kr', /^\/logout$/],                 // 로그인 세션 끝내기
+  ['POST', 'learning.hanyang.ac.kr', /^\/learningx\/lti\/[a-z_]+$/],   // 강의자료실 열기(LTI)
+  ['DELETE', 'learning.hanyang.ac.kr', /^\/login\/oauth2\/token$/],  // 토큰 폐기
+];
+function safeFetch(url: string, init: RequestInit = {}) {
+  const u = new URL(url), m = (init.method || 'GET').toUpperCase();
+  const ok = u.protocol === 'https:' && HOSTS.has(u.hostname) && !u.username && !u.password &&
+    SAFE.some(([mm, h, re]) => mm === m && (h === '*' || h === u.hostname) && re.test(u.pathname));
+  if (!ok) throw new Fail('flow');
+  return fetch(url, { ...init, method: m });
 }
 
 /* ---------- 쿠키 (요청 하나 안에서만 쓰고 버린다) ---------- */
@@ -52,7 +73,7 @@ async function hit(jar: Jar, url: string, o: { method?: string; body?: BodyInit;
   const h = new Headers({ 'User-Agent': UA, ...(o.headers || {}) });
   const ck = jar.header(url);
   if (ck) h.set('Cookie', ck);
-  const res = await fetch(url, { method: o.method || 'GET', body: o.body, headers: h, redirect: 'manual', signal: AbortSignal.timeout(12000) });
+  const res = await safeFetch(url, { method: o.method || 'GET', body: o.body, headers: h, redirect: 'manual', signal: AbortSignal.timeout(12000) });
   jar.take(url, res);
   return res;
 }
@@ -180,7 +201,7 @@ async function capi(token: string, path: string, all = false) {
   let url: string | null = LMS + '/api/v1' + path;
   const out: unknown[] = [];
   for (let p = 0; url && p < 6; p++) {
-    const r = await fetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+    const r = await safeFetch(url, { headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
     if (r.status === 401) { await r.body?.cancel(); throw new Fail('token'); }
     if (!r.ok) { await r.body?.cancel(); return all ? out : null; }
     const j = await r.json();
@@ -230,21 +251,17 @@ async function learningx(token: string, cid: number, tool: string) {
 async function sync(token: string, since?: string) {
   type C = { id: number; name: string; course_code?: string; access_restricted_by_date?: boolean };
   const cs = ((await capi(token, '/courses?enrollment_state=active&per_page=100', true)) as C[]).filter(c => c && c.id && c.name && !c.access_restricted_by_date);
-  const enr = (await capi(token, '/users/self/enrollments?type[]=StudentEnrollment&state[]=active&per_page=100', true)) as { course_id: number; grades?: { current_score?: number; current_grade?: string } }[];
-  const grade = new Map(enr.map(e => [e.course_id, e.grades || null]));
   const out = { courses: [] as unknown[], tasks: [] as unknown[], notices: [] as unknown[], files: [] as unknown[] };
 
   let tool = '';
   await Promise.all(cs.map(async c => {
-    const g = grade.get(c.id);
-    out.courses.push({ id: c.id, name: c.name, code: c.course_code || '', score: g?.current_score ?? null, grade: g?.current_grade ?? null });
-    type A = { id: number; name: string; due_at: string | null; created_at: string; html_url: string; points_possible?: number; submission?: { submitted_at?: string; workflow_state?: string; score?: number } };
+    out.courses.push({ id: c.id, name: c.name, code: c.course_code || '' });
+    type A = { id: number; name: string; due_at: string | null; created_at: string; html_url: string; submission?: { submitted_at?: string; workflow_state?: string } };
     const as = (await capi(token, `/courses/${c.id}/assignments?include[]=submission&per_page=100`, true)) as A[];
     for (const a of as) {
       const s = a.submission;
       out.tasks.push({ id: a.id, course: c.id, name: a.name, due: a.due_at, at: a.created_at, url: a.html_url,
-        done: !!(s && (s.submitted_at || ['submitted', 'graded', 'pending_review'].includes(s.workflow_state || ''))),
-        score: s?.score ?? null, points: a.points_possible ?? null });
+        done: !!(s && (s.submitted_at || ['submitted', 'graded', 'pending_review'].includes(s.workflow_state || ''))) });
     }
     if (!tool) {
       const tabs = (await capi(token, `/courses/${c.id}/tabs`)) as { label: string; html_url: string }[] | null;
@@ -266,8 +283,8 @@ async function sync(token: string, since?: string) {
     try {
       const lx = await learningx(token, cs[0].id, tool);
       if (lx) await Promise.all(cs.map(async c => {
-        const r = await fetch(`${LMS}/learningx/api/v1/courses/${c.id}/resources_db?user_login=${encodeURIComponent(lx.login)}`,
-          { headers: { Authorization: 'Bearer ' + lx.t, Accept: 'application/json', 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+        const r = await safeFetch(`${LMS}/learningx/api/v1/courses/${c.id}/resources_db?user_login=${encodeURIComponent(lx.login)}`,
+          { headers: { Authorization: 'Bearer ' + lx.t, Accept: 'application/json', 'User-Agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(12000) });
         if (!r.ok) { await r.body?.cancel(); return; }
         const d = await r.json();
         const list = Array.isArray(d) ? d : (d && (d.resources || d.items)) || [];
@@ -283,7 +300,7 @@ async function sync(token: string, since?: string) {
 }
 
 async function revoke(token: string) {
-  const r = await fetch(LMS + '/login/oauth2/token', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token, 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
+  const r = await safeFetch(LMS + '/login/oauth2/token', { method: 'DELETE', headers: { Authorization: 'Bearer ' + token, 'User-Agent': UA }, signal: AbortSignal.timeout(10000) });
   await r.body?.cancel();
   return r.ok || r.status === 401;
 }
