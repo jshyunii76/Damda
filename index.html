@@ -549,8 +549,6 @@ html.kb body{align-items:flex-start}
 #meetview{position:absolute;inset:0;background:#1F2A2E;z-index:27;display:none;flex-direction:column;color:#fff}
 #meetview.on{display:flex}
 #meetview .bar{background:#263338;color:#fff}#meetview .bar .ic svg{stroke:#fff}
-#mtWho{display:flex;gap:6px;flex-wrap:wrap;padding:6px 12px;font-size:12.5px;min-height:20px}
-#mtWho span{background:rgba(255,255,255,.12);border-radius:20px;padding:3px 9px}
 #mtStage{flex:1;position:relative;min-height:0}
 #mtCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
 #mtBar{padding:8px 10px 12px;background:#263338;display:flex;flex-direction:column;gap:8px}
@@ -558,8 +556,8 @@ html.kb body{align-items:flex-start}
 #mtEmo .mic{font-size:13px;color:#fff;font-weight:600}#mtEmo .mic.on{background:#2E9E6B}
 #mtEmo button{font-size:20px;background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:5px 10px;cursor:pointer}
 #mtBar .btns .btn{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
-#mtSeatBox,#mtPollBox,#mtDocBox{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#fff;color:var(--ink);border-radius:16px 16px 0 0;padding:14px;display:none;z-index:2}
-#mtSeatBox.on,#mtPollBox.on,#mtDocBox.on{display:block}
+#mtSeatBox,#mtDocBox{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#fff;color:var(--ink);border-radius:16px 16px 0 0;padding:14px;display:none;z-index:2}
+#mtSeatBox.on,#mtDocBox.on{display:block}
 #mtDocBox .sbh{margin-bottom:8px}
 #mtDocList .dk{width:100%;text-align:left;background:var(--soft);border:0;border-radius:12px;padding:11px 12px;margin:0 0 6px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between}
 #mtDocList .dk span{font-weight:400;color:var(--ink-3);font-size:12.5px}
@@ -570,7 +568,6 @@ html.kb body{align-items:flex-start}
 #mtDocList .doc ul{margin:2px 0;padding-left:18px}
 #mtDocList .doc details{margin-top:6px;font-size:13px;color:var(--ink-2)}#mtDocList .doc summary{cursor:pointer;color:var(--ink-3)}
 #mtDocList .doc .btn{margin-top:8px;padding:8px 12px}
-#mtPollBox .sbh{margin-bottom:8px}#mtPollQ,#mtPollOpts{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px;margin-top:6px}
 #mtSeatBox .sbh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}#mtSeatBox .sbh span{font-size:12px;color:var(--ink-3)}
 .seat{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0}
 .seat.hl{box-shadow:0 0 0 2px #E9B44C}.seat .st{font-size:12.5px;color:var(--ink-2);margin:2px 0 6px}
@@ -1180,25 +1177,16 @@ body.rzing *{user-select:none!important}
       <button class="ic" id="mtTheme" aria-label="회의실 테마 바꾸기"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1.2.4-2.4 1.7-2.4H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>
       <button class="ic" id="mtInvite" aria-label="팀원 초대"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg></button>
     </div>
-    <div id="mtWho"></div>
     <div id="mtStage"><canvas id="mtCv"></canvas></div>
     <div id="mtBar">
       <div id="mtEmo"><button id="mtMic" class="mic" aria-pressed="false">🎤 음성 켜기</button><button data-e="👋">👋</button><button data-e="👍">👍</button><button data-e="😂">😂</button><button data-e="🎉">🎉</button><button data-e="🤔">🤔</button></div>
-      <div class="btns" style="margin:0"><button class="btn" id="mtSum">AI 회의 정리</button><button class="btn" id="mtDoc">회의록</button><button class="btn" id="mtPoll">투표</button></div>
+      <div class="btns" style="margin:0"><button class="btn" id="mtSum">AI 회의 정리</button><button class="btn" id="mtDoc">회의록</button></div>
     </div>
     <div id="mtSeatBox">
       <div class="sbh"><b>할 일</b></div>
       <div id="mtSeatList"></div>
       <div class="sbadd"><input id="mtSeatNew" maxlength="30" placeholder="할 일 추가" autocomplete="off"><button class="btn" id="mtSeatAdd">추가</button></div>
       <button class="btn ghost" id="mtSeatClose" style="width:100%;margin-top:8px">닫기</button>
-    </div>
-    <div id="mtPollBox">
-      <div class="sbh"><b>투표</b></div>
-      <div id="mtPollList"></div>
-      <input id="mtPollQ" maxlength="40" placeholder="투표 이름" autocomplete="off">
-      <textarea id="mtPollOpts" rows="3" placeholder="항목 (한 줄에 하나씩)"></textarea>
-      <div class="btns" style="margin:6px 0 0"><button class="btn" id="mtPollAdd">투표 올리기</button></div>
-      <button class="btn ghost" id="mtPollClose" style="width:100%;margin-top:8px">닫기</button>
     </div>
     <div id="mtDocBox">
       <div class="sbh"><b>회의록</b></div>
@@ -2353,7 +2341,7 @@ const MEET=(()=>{
   const ICE=[{urls:'stun:stun.l.google.com:19302'}];
   let mic=null, meLevel=null, ac=null, pcs=new Map(), vAt=0;
   /* 자리(목차): 목록은 방 기록(type 'seat'), 앉음·줄은 회의 중 프레즌스로만 (나가면 풀림) */
-  let seats=[], mySeat=null, sitAt=0, seatFocus=null, seatsAt=0, homeDue=[], asked=false;
+  let seats=[], mySeat=null, sitAt=0, seatFocus=null, seatsAt=0, homeDue=[], todo=[], asked=false;
   const SEATPOS=[[4,4.2],[16,4.2],[4,6.8],[16,6.8],[4,9.4],[16,9.4],[10,3.1],[10,10.2]];   /* 가운데 테이블 둘레: 왼쪽 3 · 오른쪽 3 · 위 1 · 아래 1 */
   const meta=()=>({n:myName(),av,v:!!mic,seat:mySeat,sitAt,mt:inMeet?1:0});
   function meter(stream){
@@ -2449,7 +2437,7 @@ const MEET=(()=>{
     }
     for(const k of [...pcs.keys()]) if(!peers.has(k)) hang(k,true);
   }
-  let ch=null, room=null, me_=null, peers=new Map(), raf=0, tick=0, last=0, keys=new Set(), target=null, sentAt=0, sentPos='', board=[], av=null, t0=0;
+  let ch=null, room=null, me_=null, peers=new Map(), raf=0, tick=0, last=0, sentAt=0, sentPos='', board=[], av=null, t0=0;
   const cv=()=>$('#mtCv');
   const blocked=(x,y)=>x<12||y<2*T+6||x>W*T-12||y>H*T-6||BLOCK.some(([bx,bym,bw,bh])=>x>bx*T-8&&x<(bx+bw)*T+8&&y>bym*T&&y<(bym+bh)*T+8);
   function myName(){ const d=room&&memCache, m=d&&d.find(x=>x.uid===me.id), nk=String(lsGet(NICK)||'').trim(); return (nk||(m&&m.name)||RS.myName()).slice(0,10); }   /* 캐릭터 이름이 있으면 그 이름 */
@@ -2457,7 +2445,7 @@ const MEET=(()=>{
   async function open(r){
     if(!r||!r.rid){ toast('공유방에서만 회의실을 열 수 있어요'); return; }
     if(!SB||!me||!navigator.onLine){ toast('인터넷에 연결하고 로그인해야 회의실에 들어갈 수 있어요'); return; }
-    leave(); const tok=++openTok; room=r; log=[]; aiSay=null; aiT=0; mySeat=null; sitAt=0; seatFocus=null; seats=[]; homeDue=[]; asked=false; $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.remove('on'); recNo=false; loadSeats();   /* 받아 적은 대화는 이 방 회의에서만 */
+    leave(); const tok=++openTok; room=r; log=[]; aiSay=null; aiT=0; mySeat=null; sitAt=0; seatFocus=null; seats=[]; homeDue=[]; todo=[]; asked=false; $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.remove('on'); recNo=false; loadSeats();   /* 받아 적은 대화는 이 방 회의에서만 */
     const d=await S.get('room:'+r.code,true)||{}; if(tok!==openTok) return; memCache=d.mem||[];
     av=await myAvatar(); if(tok!==openTok) return;
     const sp=[...me.id].reduce((a,c)=>a+c.charCodeAt(0),0)%7;   /* 사람마다 문 앞 다른 자리 */
@@ -2466,7 +2454,7 @@ const MEET=(()=>{
     homeDue=home?(await readList(home)).filter(m=>m&&m.lms&&m.lms.uid&&!m.done&&m.due&&m.due>=todayKey()).sort((a,b)=>(b.lms.team?1:0)-(a.lms.team?1:0)||(a.due<b.due?-1:1)):[];
     if(tok!==openTok) return; mkBoard(d.messages||[]);
     try{ theme=localStorage.getItem('damda:meetTheme:'+r.rid)||'office'; }catch(e){} if(!MEET_THEMES[theme]) theme='office';
-    $('#mtTitle').textContent=r.name; $('#meetview').classList.add('on'); $('#mtPollBox').classList.remove('on');
+    $('#mtTitle').textContent=r.name; $('#meetview').classList.add('on');
     try{ await SB.realtime.setAuth(); }catch(e){}            /* 방 멤버만 들어오는 채널 (supabase/meet.sql) */
     if(tok!==openTok) return;
     ch=SB.channel('meet:'+r.rid,{config:{private:true,broadcast:{self:false},presence:{key:me.id}}});
@@ -2474,16 +2462,16 @@ const MEET=(()=>{
       .on('presence',{event:'sync'},()=>sync())
       .subscribe(async st=>{ if(st==='SUBSCRIBED'&&ch){ await ch.track(meta()); sendPos(true); }
         else if(st==='CHANNEL_ERROR'&&ch){ toast('회의실에 들어가지 못했어요. 이 방 멤버인지 확인해 주세요'); } });
-    t0=performance.now(); last=t0; raf=requestAnimationFrame(loop); who();
+    t0=performance.now(); last=t0; raf=requestAnimationFrame(loop);
     /* 움직임·음성 연결은 그리기와 따로 돈다 — 화면이 가려져 그리기가 멈춰도 계속 */
-    tick=setInterval(()=>{ const now=performance.now(); if(!$('#meetview').classList.contains('on')){ leave(); return; } step(Math.min(.05,(now-last)/1000)); last=now; manageVoice(now); meetCheck(); if(now-seatsAt>3000){ seatsAt=now; loadSeats(); if($('#mtPollBox').classList.contains('on')) drawPolls(); } },33);
+    tick=setInterval(()=>{ const now=performance.now(); if(!$('#meetview').classList.contains('on')){ leave(); return; } step(Math.min(.05,(now-last)/1000)); last=now; manageVoice(now); meetCheck(); if(now-seatsAt>3000){ seatsAt=now; loadSeats(); } },33);
   }
   let openTok=0;
   function leave(){
     openTok++; unlisten(); inMeet=false; autoMic=false; voiceOff();
     cancelAnimationFrame(raf); raf=0; clearInterval(tick); tick=0;
     if(ch){ try{ ch.untrack&&ch.untrack(); SB.removeChannel(ch); }catch(e){} }
-    ch=null; peers=new Map(); keys.clear(); target=null;
+    ch=null; peers=new Map();
   }
   function sync(){
     if(!ch) return;
@@ -2495,9 +2483,8 @@ const MEET=(()=>{
       p.mt=!!meta.mt; peers.set(k,p);
       if(!peers.has(k+'#seen')){ peers.set(k+'#seen',1); sendPos(true); }   /* 새로 온 사람에게 내 위치를 알린다 */
     }
-    who(); seatCheck();
+    seatCheck();
   }
-  function who(){ $('#mtWho').replaceChildren(...[[myName()+' (나)'],...[...peers].filter(([k])=>!k.includes('#')).map(([,p])=>[p.n])].map(([n])=>{ const s=el('span'); s.textContent=n; return s; })); }
   function onMsg(m){
     if(!m||!m.u||m.u===me.id) return;
     if(m.t==='rtc'){ if(m.to===me.id) onRtc(m); return; }
@@ -2513,15 +2500,7 @@ const MEET=(()=>{
     sentPos=k; sentAt=now; send({t:'pos',x:Math.round(me_.x),y:Math.round(me_.y),d:me_.dir,j:force?1:0});
   }
   function step(dt){
-    if(mySeat&&(keys.size||target)) stand();
-    let vx=0, vy=0;
-    if(keys.has('l')) vx--; if(keys.has('r')) vx++; if(keys.has('u')) vy--; if(keys.has('d')) vy++;
-    if(!vx&&!vy&&target){ const dx=target.x-me_.x, dy=target.y-me_.y, d=Math.hypot(dx,dy); if(d<3) target=null; else { vx=dx/d; vy=dy/d; } }
-    const n=Math.hypot(vx,vy); me_.moving=n>0;
-    if(n){ vx/=n; vy/=n; const nx=me_.x+vx*SPEED*dt, ny=me_.y+vy*SPEED*dt;
-      if(!blocked(nx,me_.y)) me_.x=nx; else if(target) target=null;
-      if(!blocked(me_.x,ny)) me_.y=ny; else if(target) target=null;
-      if(vx) me_.dir=vx>0?1:-1; sendPos(false); }
+    me_.moving=false;
     for(const [k,p] of peers){ if(k.includes('#')) continue; const dx=p.tx-p.x, dy=p.ty-p.y; p.moving=Math.hypot(dx,dy)>1.5; p.x+=dx*Math.min(1,dt*10); p.y+=dy*Math.min(1,dt*10); p.sayT-=dt; p.emoT+=dt; }
     me_.sayT-=dt; me_.emoT+=dt;
   }
@@ -2594,6 +2573,7 @@ const MEET=(()=>{
   const isTask=m=>m&&m.type==='memo'&&!m.done&&/^\[할 일\]/.test(m.text||'');
   const ttl=m=>String(m.text||'').split('\n')[0].replace(/^\[할 일\]\s*/,'');
   const aname=m=>String((m.lms&&m.lms.text)||m.text||'').split('\n')[0].replace(/^\[[^\]]+\]\s*/,'');
+  const akey=m=>'lms:'+m.lms.uid;   /* 할 일로 나눈 과제는 할 일에 표시가 남는다 (kickOf) */
   function mkBoard(msgs){
     const a=msgs.filter(m=>m&&m.due&&!m.done&&m.due>=todayKey()).map(m=>({due:m.due,l:md(m.due)+' '+(isTask(m)?ttl(m):mlabel(m))}));
     const b=homeDue.slice(0,2).map(m=>({due:m.due,l:md(m.due)+' 📌 '+aname(m)}));
@@ -2602,11 +2582,12 @@ const MEET=(()=>{
   async function loadSeats(){
     if(!room) return; const r=room, d=await S.get('room:'+r.code,true)||{}; if(r!==room) return;
     const nx=(d.messages||[]).filter(isTask).slice(0,8).map(m=>({id:m.id,title:ttl(m),link:m.link||'',due:m.due||'',who:m.who||null}));
-    const changed=JSON.stringify(nx)!==JSON.stringify(seats);
-    seats=nx; mkBoard(d.messages||[]);
+    const split=new Set((d.messages||[]).map(m=>m&&m.kickOf).filter(Boolean)), td=homeDue.filter(m=>!split.has(akey(m)));
+    const changed=JSON.stringify([nx,td.map(akey)])!==JSON.stringify([seats,todo.map(akey)]);
+    seats=nx; todo=td; mkBoard(d.messages||[]);
     if(changed&&$('#mtSeatBox').classList.contains('on')) drawSeats();
     if(mySeat&&!seats.some(x=>x.id===mySeat)){ mySeat=null; sitAt=0; retrack(); }
-    if(!seats.length&&homeDue.length&&!asked){ asked=true; aiSay='과제 읽고 할 일 나눠 줄까요?'; aiT=8; }
+    if(todo.length&&seats.length<8&&!asked){ asked=true; aiSay=seats.length?'새 과제가 있어요. 할 일 나눠 줄까요?':'과제 읽고 할 일 나눠 줄까요?'; aiT=8; }
   }
   const people=()=>[{k:me.id,n:myName(),seat:mySeat,sitAt},...[...peers].filter(([k])=>!k.includes('#')).map(([k,p])=>({k,n:p.n,seat:p.seat,sitAt:p.sitAt}))];
   /* 같은 책상에 둘이 앉으면 먼저 앉은 사람 (같으면 ID 순) — 모든 기기가 같은 답을 낸다 */
@@ -2621,7 +2602,7 @@ const MEET=(()=>{
   async function sit(id){
     const o=ownerOf(id); if(o&&o.k!==me.id){ toast(iga(o.n)+' 앉아 있어요'); return; }
     mySeat=id; sitAt=Date.now();
-    const i=seats.findIndex(x=>x.id===id), pos=SEATPOS[i]; if(pos){ me_.x=pos[0]*T; me_.y=pos[1]*T+44; target=null; sendPos(true); }   /* 책상에 앉음 (일어나면 책상 앞에 선다) */
+    const i=seats.findIndex(x=>x.id===id), pos=SEATPOS[i]; if(pos){ me_.x=pos[0]*T; me_.y=pos[1]*T+44; sendPos(true); }   /* 책상에 앉음 (일어나면 책상 앞에 선다) */
     retrack(); const st=seats[i];
     if(st&&!(st.who&&st.who.uid===me.id)) await setTask(id,{who:{uid:me.id,name:myName()}});   /* 앉으면 내가 담당 */
     toast(`'${seatTitle(id)}' 맡았어요`);
@@ -2652,17 +2633,17 @@ const MEET=(()=>{
     if(!room||isRO(room)) return; const r=room, n=8-seats.length; if(n<=0){ toast('책상은 8개까지예요'); return; }
     toast(aiKey?'담다가 과제를 읽는 중… (과제 설명이 구글 Gemini로 보내져요)':'기본 계획표로 나누는 중…'); aiSay='과제 읽는 중…'; aiT=20;
     const p=await KICK.planFor(aname(m),(m.lms&&m.lms.desc)||m.desc||'',m.due,r); if(r!==room) return;
-    const ts=(p.tasks||[]).slice(0,n).map(x=>({t:x.t,due:x.due}));
+    const ts=(p.tasks||[]).slice(0,n).map(x=>({t:x.t,due:x.due,from:akey(m)}));
     await addTasks(r,ts); await loadSeats(); drawSeats();
     aiSay=`할 일 ${ts.length}개를 책상에 놓았어요`; aiT=6;
   }
-  function openSeats(focus){ seatFocus=focus||null; $('#mtSeatBox').classList.add('on'); $('#mtPollBox').classList.remove('on'); $('#mtDocBox').classList.remove('on');
+  function openSeats(focus){ seatFocus=focus||null; $('#mtSeatBox').classList.add('on'); $('#mtDocBox').classList.remove('on');
     drawSeats(); loadSeats(); }
   function drawSeats(){
     const box=$('#mtSeatList'); box.replaceChildren(); const ro=!room||isRO(room), mem=roomMem(room);
-    if(!seats.length&&homeDue.length&&!ro){   /* 비어 있으면: 과제 읽고 나눠 줄까요? */
-      const d=el('div','seat ask'), h=el('b'), row=el('div','row'); h.textContent='과제 읽고 할 일 나눠 줄까요?';
-      for(const m of homeDue.slice(0,3)){ const b=el('button','pri'); b.type='button'; b.textContent=aname(m)+' · ~'+md(m.due); b.onclick=()=>{ b.disabled=true; plan(m); }; row.appendChild(b); }
+    if(todo.length&&seats.length<8&&!ro){   /* 아직 안 나눈 과제: 읽고 나눠 줄까요? */
+      const d=el('div','seat ask'), h=el('b'), row=el('div','row'); h.textContent=seats.length?'새 과제가 있어요. 할 일 나눠 줄까요?':'과제 읽고 할 일 나눠 줄까요?';
+      for(const m of todo.slice(0,3)){ const b=el('button','pri'); b.type='button'; b.textContent=aname(m)+' · ~'+md(m.due); b.onclick=()=>{ b.disabled=true; plan(m); }; row.appendChild(b); }
       d.append(h,row); box.appendChild(d);
     }
     for(const st of seats){
@@ -2726,19 +2707,6 @@ const MEET=(()=>{
   let log=[], aiSay=null, aiT=0;
   function heard(n,s){ log.push({n,s,t:Date.now()}); if(log.length>400) log.shift(); }
   function emo(e){ me_.emo=e; me_.emoT=0; send({t:'emo',e}); }
-  /* 투표: 팀플방 기록에 남는다 */
-  async function drawPolls(){
-    if(!room) return; const r=room, list=await readList(r); if(r!==room) return;
-    const ps=list.filter(m=>m&&m.type==='poll').slice(-8).reverse();
-    const ctx={room:r,list,save:async nl=>{ await saveList(r,nl); if(cur&&cur.id===r.id&&!briefOn){ msgs=nl; drawStream(true); } drawPolls(); }};
-    $('#mtPollList').replaceChildren(...ps.map(m=>{ const d=el('div','seat'), h=el('b'); h.textContent=m.title||String(m.text||'').replace(/^🗳\s*/,''); d.append(h,POLL.node(m,ctx)); return d; }));
-  }
-  function openPoll(){ $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.remove('on'); $('#mtPollBox').classList.add('on'); drawPolls(); }
-  async function addPoll(){
-    if(!room) return;
-    if(await POLL.create(room,$('#mtPollQ').value,$('#mtPollOpts').value.split(/\n/))===false) return;
-    $('#mtPollQ').value=''; $('#mtPollOpts').value=''; await drawPolls(); toast('투표를 올렸어요');
-  }
   /* 팀원 초대: 이 팀플방 코드 */
   async function invite(){
     if(!room||!room.code) return; const url=inviteUrl(room.code), text=`'${room.name}' 초대예요. 눌러서 들어와요 👉`;
@@ -2779,7 +2747,7 @@ const MEET=(()=>{
   }
   /* 회의록: 날짜마다 한 장, 그날 회의가 여러 번이면 회차로 쌓인다 */
   let docOpen=null;
-  function openDocs(focus){ if(focus) docOpen=focus; $('#mtSeatBox').classList.remove('on'); $('#mtPollBox').classList.remove('on'); $('#mtDocBox').classList.add('on'); drawDocs(); }
+  function openDocs(focus){ if(focus) docOpen=focus; $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.add('on'); drawDocs(); }
   async function drawDocs(){
     if(!room) return; const r=room, list=await readList(r); if(r!==room) return;
     const ds=list.filter(m=>m&&m.type==='meetdoc'&&Array.isArray(m.sessions)).sort((a,b)=>a.date<b.date?1:-1);
@@ -2802,16 +2770,25 @@ const MEET=(()=>{
   }
   function nextTheme(){ if(!room) return; const ks=Object.keys(MEET_THEMES); theme=ks[(ks.indexOf(theme)+1)%ks.length];
     try{ localStorage.setItem('damda:meetTheme:'+room.rid,theme); }catch(e){} }
-  /* 입력 */
-  const KEYMAP={ArrowLeft:'l',a:'l',A:'l',ArrowRight:'r',d:'r',D:'r',ArrowUp:'u',w:'u',W:'u',ArrowDown:'d',s:'d',S:'d'};
-  document.addEventListener('keydown',e=>{ if(!$('#meetview').classList.contains('on')||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k=KEYMAP[e.key]; if(k){ keys.add(k); target=null; e.preventDefault(); } });
-  document.addEventListener('keyup',e=>{ const k=KEYMAP[e.key]; if(k) keys.delete(k); });
-  addEventListener('blur',()=>keys.clear());
+  /* 누르면 순간이동: 가운데 책상(회의) · 할 일 책상. 빈 곳을 누르면 아무 일도 없다 */
+  const TSPOT=[[8.5,5.32,1],[10,5.32,1],[11.5,5.32,-1],[8.5,7.95,1],[10,7.95,1],[11.5,7.95,-1]];
+  function jump(x,y,d){ me_.x=x; me_.y=y; if(d) me_.dir=d; sendPos(true); }
+  function goTable(){
+    if(mySeat) stand();
+    if(atTable()) return;
+    const busy=([x,y])=>[...peers].some(([k,p])=>!k.includes('#')&&Math.hypot(p.tx-x*T,p.ty-y*T)<12);
+    const sp=TSPOT.find(s_=>!busy(s_))||TSPOT[0]; jump(sp[0]*T,sp[1]*T,sp[2]);
+  }
+  function goDesk(st){
+    const i=seats.indexOf(st), pos=SEATPOS[i]; if(!pos) return;
+    if(mySeat!==st.id){ if(mySeat) stand(); jump(pos[0]*T,pos[1]*T+44); }
+    openSeats(st.id);
+  }
   function tap(e){ const r=cv().getBoundingClientRect(); const x=(e.clientX-r.left-C.ox)/C.sc, y=(e.clientY-r.top-C.oy)/C.sc;
-    const st=seatAt(x,y); if(st){ openSeats(st.id); return; }   /* 책상을 누르면 그 할 일 */
-    if(Math.abs(x-13.4*T)<=22&&y>=3*T-56&&y<=3*T+6){ openSeats(); return; }   /* 담다를 누르면 할 일 */
-    if(x>=0&&y>=0&&x<=W*T&&y<=H*T) target={x,y}; }
-  return {open,leave,emo,summarize,openDocs,openPoll,addPoll,invite,nextTheme,voice,tap,openSeats,addSeat,sit,stand,setLink,setTask,seatsState:()=>({seats:seats.map(x=>({id:x.id,t:x.title,who:x.who&&x.who.name,due:x.due,owner:(ownerOf(x.id)||{}).n||null})),mySeat,board}),get state(){ return {me:me_,voice:{on:!!mic,pcs:[...pcs].map(([k,x])=>({k,st:x.pc.connectionState,audio:!!x.audio,vol:x.audio?Math.round(x.audio.volume*100)/100:null,lv:x.level?Math.round(x.level()*1000)/1000:0}))},peers:[...peers].filter(([k])=>!k.includes('#')).map(([k,p])=>({k,n:p.n,x:Math.round(p.x),y:Math.round(p.y),say:p.sayT>0?p.say:null})),board}; }};
+    const st=seatAt(x,y); if(st){ goDesk(st); return; }
+    if(x>7.5*T-20&&x<12.5*T+20&&y>5.5*T-28&&y<7.5*T+28){ goTable(); return; }
+    if(Math.abs(x-13.4*T)<=22&&y>=3*T-56&&y<=3*T+6) openSeats(); }   /* 담다를 누르면 할 일 */
+  return {open,leave,emo,summarize,openDocs,invite,nextTheme,voice,tap,openSeats,addSeat,sit,stand,setLink,setTask,seatsState:()=>({seats:seats.map(x=>({id:x.id,t:x.title,who:x.who&&x.who.name,due:x.due,owner:(ownerOf(x.id)||{}).n||null})),mySeat,board}),get state(){ return {me:me_,voice:{on:!!mic,pcs:[...pcs].map(([k,x])=>({k,st:x.pc.connectionState,audio:!!x.audio,vol:x.audio?Math.round(x.audio.volume*100)/100:null,lv:x.level?Math.round(x.level()*1000)/1000:0}))},peers:[...peers].filter(([k])=>!k.includes('#')).map(([k,p])=>({k,n:p.n,x:Math.round(p.x),y:Math.round(p.y),say:p.sayT>0?p.say:null})),board}; }};
 })();
 $('#btnMeet').onclick=async()=>{ const b=$('#btnMeet'); if(!cur||b._busy) return; b._busy=1;
   try{ const t=isTeamRm(cur)?cur:await ensureTeam(cur); if(t) await MEET.open(t); }finally{ b._busy=0; } };
@@ -2819,11 +2796,8 @@ $('#mtClose').onclick=()=>{ $('#meetview').classList.remove('on'); MEET.leave();
 $('#mtCv').addEventListener('pointerdown',e=>MEET.tap(e));
 document.querySelectorAll('#mtEmo button').forEach(b=>b.onclick=()=>MEET.emo(b.dataset.e));
 $('#mtSum').onclick=()=>MEET.summarize();
-$('#mtPoll').onclick=()=>MEET.openPoll();
 $('#mtDoc').onclick=()=>MEET.openDocs();
 $('#mtDocClose').onclick=()=>$('#mtDocBox').classList.remove('on');
-$('#mtPollAdd').onclick=()=>MEET.addPoll();
-$('#mtPollClose').onclick=()=>$('#mtPollBox').classList.remove('on');
 $('#mtInvite').onclick=()=>MEET.invite();
 $('#mtTheme').onclick=()=>MEET.nextTheme();
 $('#mtSeatBtn').onclick=()=>MEET.openSeats();
