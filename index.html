@@ -148,8 +148,6 @@ html.kb body{align-items:flex-start}
 .rico svg.rdd{width:auto;height:1em;overflow:visible}
 .rdd path{fill:var(--c,var(--soft-2));stroke:var(--k,var(--accent));stroke-opacity:.5;stroke-width:1.1;
   vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.rico .dot{position:absolute;top:-2px;right:-3px;width:8px;height:8px;border-radius:50%;
-  background:#FF3B30;border:1.5px solid var(--tint)}
 .rpn{flex:0 0 auto;display:inline-flex;color:var(--pin)}
 .rpn svg{width:12px;height:12px;fill:currentColor;stroke:none}
 /* 오른쪽 화살표 — 누르면 폴더 목록을 열고 닫는다 */
@@ -235,9 +233,6 @@ html.kb body{align-items:flex-start}
 .rgrp.rdrag .rrow{background:var(--soft)}
 #rdline{position:absolute;left:10px;right:10px;height:2px;border-radius:1px;background:var(--accent);
   pointer-events:none;z-index:6}
-/* 점은 작아서 밝은 색으로 — 빨강(지남·오늘) · 노랑(3일 안) · 초록(4일 이상) */
-.rico .dot.soon{background:#FFB800}
-.rico .dot.later{background:#1FC27A}
 #stream{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;
   background:var(--field);padding:12px 12px 8px;position:relative}
 @media(min-width:860px){
@@ -3428,7 +3423,7 @@ const zoom=u=>{ $('#lbImg').src=u; lbEl.classList.add('on'); };
 async function loadRooms(){
   rooms=await S.get('rooms')||[];
   if(migrateColors()) await saveRooms();
-  normalize(); repin(); await countDue(); drawRooms();
+  normalize(); repin(); drawRooms();
 }
 const saveRooms=()=>S.set('rooms',rooms);
 
@@ -3440,16 +3435,6 @@ async function readList(r){
 }
 
 /* 방마다 밀린 할 일 (바 아이콘 점) */
-async function countDue(){
-  for(const r of rooms){
-    const list=await readList(r);
-    r._due=list.filter(m=>pending(m)&&ddays(dueOf(m))<0).length;
-    /* 오늘 마감(D-DAY)과 3일 안(D-3~D-1) — 레일 아이콘 점 색에 쓴다 */
-    r._today=list.filter(m=>pending(m)&&ddays(dueOf(m))===0).length;
-    r._soon=list.filter(m=>pending(m)&&ddays(dueOf(m))>=1&&ddays(dueOf(m))<=3).length;
-    r._later=list.filter(m=>pending(m)&&ddays(dueOf(m))>=4).length;
-  }
-}
 
 /* 어느 방이든 목록을 저장하고 방 정보를 갱신한다 */
 async function saveList(r,list){
@@ -3466,7 +3451,7 @@ async function saveList(r,list){
   const shown_=list.filter(x=>x&&x.type!=='vote'&&x.type!=='seat'), last=shown_[shown_.length-1];
   r.preview=last?((last.file&&!last.text)?(last.file.name||'파일'):(last.text||'').split('\n')[0]):'';
   r.at=last?last.ts:null;
-  await saveRooms(); await countDue(); drawRooms();
+  await saveRooms(); drawRooms();
   return ok;
 }
 
@@ -3528,10 +3513,6 @@ const repin=()=>{
 };
 
 const PIN='<svg viewBox="0 0 24 24"><path d="M9 3h6l-1 6 4 3v2h-4v7h-2v-7H8v-2l4-3-3-6z"/></svg>';
-
-/* 방 아이콘 오른쪽 위 점: 지남·오늘 빨강 > 3일 안 노랑 > 4일 이상 초록 */
-const dueDot=r=>(r._due||r._today)?'<span class="dot"></span>'
-  :(r._soon?'<span class="dot soon"></span>':(r._later?'<span class="dot later"></span>':''));
 
 /* ---------- 왼쪽 방 목록 바 ----------
    방 이름을 누르면 그 방의 폴더 목록이 열리고 닫힌다. 방 아이콘을 누르면 그 방으로 간다. */
@@ -3621,7 +3602,7 @@ function drawRail(){
     row.dataset.rid=r.id; row.dataset.drop='room';
     row.setAttribute('role','button'); row.tabIndex=0; row.setAttribute('aria-label',`‘${r.name}’ 방 열기`);
     const ic=el('span','rico');
-    ic.innerHTML=ROOM_IC+dueDot(r);
+    ic.innerHTML=ROOM_IC;
     if(r.color){ ic.style.setProperty('--c',r.color); ic.style.setProperty('--k',lum(r.color)<=0.45?'transparent':fgOf(r.color)); }
     const nm=el('span','rnm'); nm.textContent=r.name;
     row.append(ic,nm);
@@ -3908,7 +3889,7 @@ $('#doDel').onclick=async()=>{
   await S.del('grp:'+delTarget.id); await S.del('open:'+delTarget.id); await S.del('fold:'+delTarget.id); await S.del('grpnm:'+delTarget.id); await S.del('grpman:'+delTarget.id); await S.del('grpcls:'+delTarget.id); await S.del('grpai:'+delTarget.id);
   rooms=rooms.filter(x=>x.id!==delTarget.id);
   const wasCur=cur&&cur.id===delTarget.id;
-  await saveRooms(); await countDue(); drawRooms(); close('#shDel');
+  await saveRooms(); drawRooms(); close('#shDel');
   toast(delTarget.rid?'방에서 나왔어요':'삭제했어요'); delTarget=null;
   if(wasCur) openBrief();
 };
@@ -5717,7 +5698,7 @@ async function setSentWhen(x,due,time,start){
   start=due?(start||null):null; time=due?(time||null):null;
   if((m.due||null)===due&&(m.dueTime||null)===time&&(m.dueStart||null)===start) return;
   m.due=due; m.dueTime=time; m.dueStart=start; m.dueDays=null; m.dueOpen=null; m.dueMDay=null; m.doneDays=null;
-  await saveList(r,a); await countDue(); drawRooms();
+  await saveList(r,a); drawRooms();
   lastRoute={m,r};
   if(cur&&cur.id===r.id){ msgs=await readList(cur); drawStream(true); }
   if(briefOn){ briefData=await buildBrief(); drawBrief(false); }
@@ -5814,7 +5795,7 @@ async function rehome(x,to){
   /* 자동으로 만든 방이 이 메모 하나로 비게 되면 방도 지운다 */
   if(!a.length&&(from.ai||from.name===INBOX)&&!from.code&&from.hy==null){
     await S.del(key(from)); rooms=rooms.filter(r=>r.id!==from.id);
-    await saveRooms(); await countDue(); drawRooms();
+    await saveRooms(); drawRooms();
   }else await saveList(from,a);
   lastRoute={m:mv,r:to};
   rtShow(`‘${to.name}’ 방으로 옮겼어요`);
@@ -7183,7 +7164,7 @@ async function joinCode(c,name){
     normalize(); await saveRooms(); drawRooms(); close('#shJoin');
     toast(x.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요 · 기록을 받는 중…');
     if(joinLink){ joinLink=false; const nr=rooms.find(r=>r.code===c); if(nr) openRoom(nr.id); }
-    await RS.sync(); await countDue(); drawRooms();
+    await RS.sync(); drawRooms();
     return;
   }
   const d=await S.get('room:'+c,true);
@@ -7193,7 +7174,7 @@ async function joinCode(c,name){
   await S.set('room:'+c,d,true);
   rooms.unshift({id:'r'+Date.now(),name:d.name,preview:'',at:null,code:c,pin:false,_due:0,
     _members:d.members,joined:true,_perm:d.perm||'edit'});
-  normalize(); await saveRooms(); await countDue(); drawRooms(); close('#shJoin');
+  normalize(); await saveRooms(); drawRooms(); close('#shJoin');
   toast(d.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요');
 }
 
