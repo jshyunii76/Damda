@@ -392,16 +392,16 @@ html.kb body{align-items:flex-start}
 /* 추가 메모를 펼치면 말풍선 바로 아래 오른쪽 끝에 맞춰 붙는다 (말풍선 크기는 그대로) — 맞닿는 오른쪽 모서리만 줄인다 */
 .msg.noteon .b{border-bottom-right-radius:5px}
 .notebox{display:none;max-width:min(82%,520px);box-sizing:border-box;margin-top:4px;padding:9px 12px;word-break:break-word;
-  background:#F2F4F5;border:0;box-shadow:0 2px 6px rgba(27,32,36,.16);border-radius:var(--r) 5px var(--r) var(--r);
+  background:#F7F8F9;border:0;box-shadow:0 2px 6px rgba(27,32,36,.16);border-radius:var(--r) 5px var(--r) var(--r);
   cursor:pointer}
 .msg.noteon .notebox{display:block}
-.notebox:hover{background:#E9EDEF}
+.notebox:hover{background:#EFF2F3}
 /* 학교에서 가져온 공지·과제·자료: 내 메모와 구별되게 왼쪽에, 추가 메모와 같은 연한 회색 말풍선 */
 .msg.sch{align-items:flex-start}
 .msg.sch .brow{flex-direction:row-reverse;justify-content:flex-end}
 .msg.sch .bcol{align-items:flex-start}
 .msg.sch .side{justify-items:start}
-.msg.sch .b{background:#F2F4F5;border-radius:4px var(--r) var(--r) var(--r);box-shadow:0 2px 6px rgba(27,32,36,.16)}
+.msg.sch .b{background:#F7F8F9;border-radius:4px var(--r) var(--r) var(--r);box-shadow:0 2px 6px rgba(27,32,36,.16)}
 .msg.sch .b.done{box-shadow:0 2px 6px rgba(27,32,36,.12)}
 .msg.sch .b.picked{box-shadow:0 0 0 2px var(--accent)}
 .msg.sch .b.armed{box-shadow:0 6px 18px rgba(27,32,36,.18)}
@@ -419,7 +419,7 @@ html.kb body{align-items:flex-start}
   transition:transform .2s}
 .notebox.full .ar svg{transform:rotate(180deg)}
 .notebox.edit{cursor:text}
-.notebox.edit:hover{background:#F2F4F5}
+.notebox.edit:hover{background:#F7F8F9}
 .notebox .nin{display:block;width:100%;border:0;outline:0;background:transparent;resize:none;padding:0;margin:0;
   font:inherit;color:inherit;line-height:inherit;max-height:calc(1.55em * 15);max-height:15lh;overflow-y:hidden}
 
@@ -600,6 +600,7 @@ html.kb body{align-items:flex-start}
 .hm-pal{position:absolute;left:calc(50% - 250px);bottom:13px;pointer-events:none;
   font-size:16px;font-weight:400;letter-spacing:normal;word-spacing:normal}
 .hm-pal canvas{display:block;width:300px;height:150px}
+.hm-todo .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
 .hm-pal .hit{position:absolute;left:92px;bottom:4px;width:56px;height:76px;pointer-events:auto;cursor:pointer}
 .palrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
 .setlist{padding:8px 10px}
@@ -2331,7 +2332,9 @@ function drawAvatar(g,x,y,av,o={}){
     g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(o.name,x,y+10.5); }
   /* 말풍선 */
   if(o.say){ g.font='10px sans-serif'; const lines=wrapTxt(g,o.say,o.sayW||110), lh=12, bw=Math.max(...lines.map(l=>g.measureText(l).width))+12, bh=lines.length*lh+8, bx=x-bw/2+(o.sayDx||0), byy=tp-10-bh;
-    g.fillStyle='#fff'; g.strokeStyle='rgba(0,0,0,.15)'; g.lineWidth=1; roundRect(g,bx,byy,bw,bh,7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x-4,byy+bh-.5); g.lineTo(x,byy+bh+5); g.lineTo(x+4,byy+bh-.5); g.fill();
+    g.fillStyle='#fff'; g.strokeStyle='rgba(0,0,0,.15)'; g.lineWidth=1; roundRect(g,bx,byy,bw,bh,7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x-5,byy+bh-1); g.lineTo(x,byy+bh+6); g.lineTo(x+5,byy+bh-1); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(x-5,byy+bh); g.lineTo(x,byy+bh+6); g.lineTo(x+5,byy+bh); g.stroke();   /* 꼬리 테두리 */
     g.fillStyle='#1B2024'; g.textAlign='center'; g.textBaseline='top'; lines.forEach((l,i)=>g.fillText(l,bx+bw/2,byy+4+i*lh)); }
   if(o.emo){ g.font='16px sans-serif'; g.textAlign='center'; g.textBaseline='bottom'; g.globalAlpha=Math.max(0,1-o.emoT); g.fillText(o.emo,x+14*dir,tp-2-o.emoT*18); g.globalAlpha=1; }
   g.restore();
@@ -5066,6 +5069,7 @@ function celebrateTask(rect){
   setTimeout(()=>pop.remove(),1300);
 }
 /* 홈의 내 캐릭터: 오늘 남은 할 일을 말풍선으로 알려 준다. 누르면 꾸미기 */
+const PAL_FEET=9.5;   /* 홈 캐릭터 그림에서 발바닥 아래 남는 높이(px) */
 let palAv=null, palRaf=0;
 async function homePal(cv){
   palAv=await myAvatar(); cancelAnimationFrame(palRaf);
@@ -5100,7 +5104,14 @@ function drawBrief(fresh){
   const h=el('div','hm-big hm-todo'); h.innerHTML=`할 일 <b>${pool.length}</b>`;
   const pal=el('div','hm-pal'), pcv=el('canvas'), hit=el('button','hit'); pcv.width=600; pcv.height=300;
   hit.type='button'; hit.style.cssText='border:0;background:transparent;padding:0'; hit.setAttribute('aria-label','내 캐릭터 꾸미기'); hit.onclick=()=>openPal();
-  pal.append(pcv,hit); h.appendChild(pal); box.appendChild(h); homePal(pcv);
+  const bl=el('i','bl'); pal.append(pcv,hit); h.append(bl,pal); box.appendChild(h); homePal(pcv);
+  const feet=()=>{ if(!h.isConnected) return;
+    const cs=getComputedStyle(h), g=document.createElement('canvas').getContext('2d');
+    g.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const desc=Math.max(0,g.measureText('할 일').actualBoundingBoxDescent||0);   /* 글자 밑이 기준선 아래로 내려간 만큼 */
+    const gap=h.getBoundingClientRect().bottom-(bl.getBoundingClientRect().bottom+desc);
+    pal.style.bottom=(gap-PAL_FEET)+'px'; };
+  feet(); requestAnimationFrame(feet); document.fonts&&document.fonts.ready.then(feet);
   if(kick) box.appendChild(kick);
   const ul=el('div','hm-list'); box.appendChild(ul);
   pool.forEach(x=>ul.appendChild(todoRow(x)));
