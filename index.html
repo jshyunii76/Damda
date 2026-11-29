@@ -81,8 +81,8 @@ html.kb body{align-items:flex-start}
 .ic.hl{color:var(--accent)}
 #btnAI.aion svg{fill:#F5C542;stroke:#D9A21B}
 /* 상단 바 아이콘(좌측 바 메뉴, 홈 달력·별, 방 안 홈·달력·폴더·공유, 각 화면의 뒤로가기)은 홈 하단 아이콘과 같은 크기 — 버튼 칸 크기는 그대로 */
-#railTog,#btnHomeCal,#btnHySync,#btnAI,#btnBack,#btnCal,#btnGroup,#btnMeet,#btnShare,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
-#railTog svg,#btnHomeCal svg,#btnHySync svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg,#btnMeet svg,#btnShare svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
+#railTog,#btnHomeCal,#btnHySync,#btnAI,#btnBack,#btnCal,#btnGroup,#btnShare,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
+#railTog svg,#btnHomeCal svg,#btnHySync svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg svg,#btnShare svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
 
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--app);
   transition:transform .22s cubic-bezier(.32,.72,0,1)}
@@ -303,7 +303,7 @@ html.kb body{align-items:flex-start}
   padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 #scChat.sel #selbar{display:flex}
 #scChat.sel #compose,#scChat.sel #pinbar,#scChat.sel #btnCal,
-#scChat.sel #btnGroup,#scChat.sel #btnShare,#scChat.sel #btnMeet{display:none!important}
+#scChat.sel #btnGroup,#scChat.sel #btnShare{display:none!important}
 .sbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;
   font:inherit;font-size:11.5px;font-weight:600;color:var(--ink-2);padding:6px 0;border-radius:10px;cursor:pointer}
 .sbtn:hover{background:var(--mute)}
@@ -425,7 +425,7 @@ html.kb body{align-items:flex-start}
 
 /* ===== 어제·오늘 요약방 ===== */
 #scChat.brief #pinbar,#scChat.brief #btnBack,
-#scChat.brief #btnCal,#scChat.brief #btnShare,#scChat.brief #btnGroup,#scChat.brief #btnMeet{display:none!important}
+#scChat.brief #btnCal,#scChat.brief #btnShare,#scChat.brief #btnGroup{display:none!important}
 /* 홈(요약) 화면에서만: 모든 방 일정 · AI 설정 */
 #btnHomeCal,#btnHySync,#btnAI,#hChat,#whenHint{display:none}
 #scChat:not(.brief) #hFold{display:none!important}
@@ -545,50 +545,10 @@ html.kb body{align-items:flex-start}
 #shHyNote p:last-of-type{margin-bottom:15px}
 #hyErr{min-height:0;margin:0 0 10px;font-size:12.5px;color:var(--strike);white-space:pre-line}
 #hyErr:empty{display:none}
-/* ---------- 팀 회의실 (3바퀴) ---------- */
-#meetview{position:absolute;inset:0;background:#1F2A2E;z-index:27;display:none;flex-direction:column;color:#fff}
-#meetview.on{display:flex}
-#meetview .bar{background:#263338;color:#fff}#meetview .bar .ic svg{stroke:#fff}
-#mtStage{flex:1;position:relative;min-height:0}
-#mtCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;image-rendering:pixelated}
-#mtBar{padding:8px 10px 12px;background:#263338;display:flex;flex-direction:column;gap:8px}
-#mtEmo{display:flex;gap:6px;justify-content:center}
-#mtEmo .mic{font-size:13px;color:#fff;font-weight:600}#mtEmo .mic.on{background:#2E9E6B}
-#mtEmo button{font-size:20px;background:rgba(255,255,255,.1);border:0;border-radius:10px;padding:5px 10px;cursor:pointer}
-#mtBar .btns .btn{background:rgba(255,255,255,.1);border-color:transparent;color:#fff}
-#mtSeatBox,#mtDocBox{position:absolute;left:0;right:0;bottom:0;max-height:72%;overflow:auto;background:#fff;color:var(--ink);border-radius:16px 16px 0 0;padding:14px;display:none;z-index:2}
-#mtSeatBox.on,#mtDocBox.on{display:block}
-#mtDocBox .sbh{margin-bottom:8px}
-#mtDocList .dk{width:100%;text-align:left;background:var(--soft);border:0;border-radius:12px;padding:11px 12px;margin:0 0 6px;font:inherit;font-size:14.5px;font-weight:600;color:var(--ink);cursor:pointer;display:flex;justify-content:space-between}
-#mtDocList .dk span{font-weight:400;color:var(--ink-3);font-size:12.5px}
-#mtDocList .doc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.55}
-#mtDocList .doc h4{margin:10px 0 2px;font-size:13px;color:var(--accent)}#mtDocList .doc h4:first-child{margin-top:0}
-#mtDocList .doc .ses{border-top:1px dashed var(--line);padding-top:8px;margin-top:8px}#mtDocList .doc .ses:first-child{border:0;padding:0;margin:0}
-#mtDocList .doc .tm{font-size:12.5px;color:var(--ink-3)}
-#mtDocList .doc ul{margin:2px 0;padding-left:18px}
-#mtDocList .doc details{margin-top:6px;font-size:13px;color:var(--ink-2)}#mtDocList .doc summary{cursor:pointer;color:var(--ink-3)}
-#mtDocList .doc .btn{margin-top:8px;padding:8px 12px}
-#mtSeatBox .sbh{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}#mtSeatBox .sbh span{font-size:12px;color:var(--ink-3)}
-.seat{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin:6px 0}
-.seat.hl{box-shadow:0 0 0 2px #E9B44C}.seat .st{font-size:12.5px;color:var(--ink-2);margin:2px 0 6px}
-.seat .row{display:flex;gap:6px;flex-wrap:wrap}.seat .row button,.seat .row a{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 10px;cursor:pointer;color:var(--ink);text-decoration:none}
-.seat .row .pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.seat input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit;font-size:14px;margin-top:6px}
-#mtSeatBox .sbadd{display:flex;gap:6px;margin-top:8px}#mtSeatNew{flex:1;min-width:0;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;font-size:14px}#mtSeatBox .sbadd .btn{flex:0 0 auto;padding:8px 14px}
-.seat .row select,.seat .row input[type=date]{font:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 8px;color:var(--ink);width:auto;margin:0}
-.seat .ttl{display:flex;align-items:center;gap:6px}.seat .ttl b{flex:1}
-.seat.ask{background:var(--soft);border-color:transparent}.seat.ask .row button{text-align:left}
-.palnm{display:flex;align-items:center;justify-content:center;gap:2px;font-size:16px;font-weight:700;min-height:34px}
-.palnm .ic{padding:5px}.palnm .ic svg{width:18px;height:18px;stroke-width:1.9}
-.palnm input{width:150px;font:inherit;font-size:16px;font-weight:600;text-align:center;border:1px solid var(--line);border-radius:8px;padding:5px 8px}
-#mtCols,#mtAccs,#avCols,#avAccs,#obCols,#obAccs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.obstep{display:none;width:100%}.obstep.on{display:block}#obPrev{image-rendering:pixelated}
+.obstep{display:none;width:100%}.obstep.on{display:block}
 .obdots{display:flex;gap:6px;justify-content:center;margin:0 0 6px}.obdots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.obdots i.on{background:var(--accent);width:18px;border-radius:4px}
-.maj{display:flex;flex-direction:column;align-items:center;gap:2px;width:68px;padding:4px 2px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;font:inherit;font-size:10.5px;color:var(--ink)}
-.maj.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.maj canvas{width:40px;height:50px;image-rendering:pixelated}
-.avrow{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin-top:4px}.avrow>span{font-size:12px;color:var(--ink-3);width:40px}
 .sw{min-width:26px;height:26px;border-radius:8px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;font:inherit;font-size:11.5px;background:#fff;padding:0 6px}
-.sw.on{box-shadow:0 0 0 2px var(--ink)}#mtPrev,#avPrev{image-rendering:pixelated}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
 .msg.other{align-items:flex-start}.msg.other .brow{flex-direction:row-reverse}.msg.other .b{background:var(--bubble);border:1px solid var(--line)}
 .msg .who{font-size:11.5px;color:var(--ink-3);margin:0 0 3px 6px;font-weight:600}
 .mwho{display:inline-block;margin-top:4px;font-size:12px;background:var(--soft);color:var(--accent);border-radius:20px;padding:2px 8px;font-weight:600}
@@ -597,15 +557,7 @@ html.kb body{align-items:flex-start}
 .poll .slot .c{margin-left:auto;font-weight:700;color:var(--accent)}.poll .slot .nm{font-size:11.5px;color:var(--ink-3)}
 .poll .fix{margin-top:6px;font-size:13px;padding:7px 10px}
 .lmslink{display:inline-block;margin-top:4px;font-size:12.5px;color:var(--accent);text-decoration:none;font-weight:600}
-/* 홈 캐릭터: 날짜·'할 일'은 가운데 그대로 두고, 캐릭터는 그 왼쪽에. 발끝을 '할 일' 글자 밑에 맞추고 말풍선은 날짜 위로 */
-.hm>.hm-date{margin-top:58px}
 .hm-todo{position:relative}
-.hm-pal{position:absolute;left:calc(50% - 250px);bottom:13px;pointer-events:none;
-  font-size:16px;font-weight:400;letter-spacing:normal;word-spacing:normal}
-.hm-pal canvas{display:block;width:300px;height:150px}
-.hm-todo .bl{display:inline-block;width:0;height:0;vertical-align:baseline}
-.hm-pal .hit{position:absolute;left:92px;bottom:4px;width:56px;height:76px;pointer-events:auto;cursor:pointer}
-.palrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0}
 .setlist{padding:8px 10px}
 /* 가운데에 뜨는 확인 창 */
 .sheet.pop{align-items:center;padding:16px}
@@ -690,7 +642,7 @@ html.kb body{align-items:flex-start}
 .gnote b{display:block;color:var(--ink);font-size:13px}
 /* 그룹만 보이는 방 */
 #scChat.grp #pinbar,#scChat.grp #hSearch,
-#scChat.grp #btnCal,#scChat.grp #btnShare,#scChat.grp #btnMeet{display:none!important}
+#scChat.grp #btnCal,#scChat.grp #btnShare{display:none!important}
 #scChat.grp #btnGroup{color:var(--accent);background:rgba(255,255,255,.6)}
 /* 폴더 채팅방은 윗줄을 조금 짙게 — 전체 채팅방과 한눈에 구분 */
 #scChat.grp #chatMain>.bar{background:var(--soft-2);border-bottom-color:#BCD6CA}
@@ -1082,9 +1034,6 @@ body.rzing *{user-select:none!important}
         <svg viewBox="0 0 24 24"><path d="M3 17.7V6.3a1.8 1.8 0 0 1 1.8-1.8h4.3l2.1 2.2h8A1.8 1.8 0 0 1 21 8.5v9.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 17.7z"/></svg>
       </button>
       <button class="selall" id="btnSelAll">전체 선택</button>
-      <button class="ic" id="btnMeet" aria-label="팀플방" style="display:none">
-        <svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16.5" cy="9" r="3"/><path d="M3 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6M11.5 19c.6-3 2.6-4.6 5-4.6s4.4 1.6 5 4.6"/></svg>
-      </button>
       <button class="ic" id="btnShare" aria-label="공유 코드">
         <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg>
       </button>
@@ -1169,31 +1118,6 @@ body.rzing *{user-select:none!important}
     <div class="setlist" id="hyBody"></div>
   </section>
 
-  <section id="meetview" aria-label="팀 회의실">
-    <div class="bar">
-      <button class="ic" id="mtClose" aria-label="나가기"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
-      <h1 id="mtTitle">회의실</h1>
-      <button class="ic" id="mtSeatBtn" aria-label="할 일"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="5" rx="1.5"/><path d="M6 14v5M18 14v5M8 9V6h8v3"/></svg></button>
-      <button class="ic" id="mtTheme" aria-label="회의실 테마 바꾸기"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-1 1.6-2.1-.4-1.2.4-2.4 1.7-2.4H18a3 3 0 0 0 3-3C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="14.5" cy="7" r="1.2"/></svg></button>
-      <button class="ic" id="mtInvite" aria-label="팀원 초대"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg></button>
-    </div>
-    <div id="mtStage"><canvas id="mtCv"></canvas></div>
-    <div id="mtBar">
-      <div id="mtEmo"><button id="mtMic" class="mic" aria-pressed="false">🎤 음성 켜기</button><button data-e="👋">👋</button><button data-e="👍">👍</button><button data-e="😂">😂</button><button data-e="🎉">🎉</button><button data-e="🤔">🤔</button></div>
-      <div class="btns" style="margin:0"><button class="btn" id="mtSum">AI 회의 정리</button><button class="btn" id="mtDoc">회의록</button></div>
-    </div>
-    <div id="mtSeatBox">
-      <div class="sbh"><b>할 일</b></div>
-      <div id="mtSeatList"></div>
-      <div class="sbadd"><input id="mtSeatNew" maxlength="30" placeholder="할 일 추가" autocomplete="off"><button class="btn" id="mtSeatAdd">추가</button></div>
-      <button class="btn ghost" id="mtSeatClose" style="width:100%;margin-top:8px">닫기</button>
-    </div>
-    <div id="mtDocBox">
-      <div class="sbh"><b>회의록</b></div>
-      <div id="mtDocList"></div>
-      <button class="btn ghost" id="mtDocClose" style="width:100%;margin-top:8px">닫기</button>
-    </div>
-  </section>
 
   <section id="calview">
     <div class="bar">
@@ -1237,7 +1161,7 @@ body.rzing *{user-select:none!important}
 
   <div class="sheet" id="shAI"><div class="card">
     <h2>AI 담다</h2>
-    <p>켜면 팀플 계획 나누기·회의 정리·메모 정리를 AI가 해 줘요. 메모와 사진이 Google Gemini로 보내지고, 무료 등급에선 Google이 받은 내용을 서비스 개선에 쓸 수 있어요.</p>
+    <p>켜면 메모를 알맞은 방에 넣고, 사진 속 일정을 날짜로 넣고, 폴더로 정리해 줘요. 메모와 사진이 Google Gemini로 보내지고, 무료 등급에선 Google이 받은 내용을 서비스 개선에 쓸 수 있어요.</p>
     <div class="aistat" id="aiStat"></div>
     <button class="btn" id="aiSrvTog" style="width:100%;margin:0 0 6px">키 없이 바로 켜기</button>
     <p class="pdesc">키 없이 쓰면 하루 60번까지예요. 더 쓰려면 내 Gemini 키를 넣으세요.</p>
@@ -1290,27 +1214,17 @@ body.rzing *{user-select:none!important}
 
 
   <div class="sheet" id="shOnb"><div class="card" style="align-items:center;text-align:center;max-height:92vh;overflow:auto">
-    <div class="obdots"><i></i><i></i><i></i></div>
-    <div class="obstep" data-s="0"><h2>나는 무슨 전공?</h2><p>팀플방·회의실에서 이 캐릭터로 보여요.</p>
-      <canvas id="obPrev" width="120" height="120"></canvas><div id="obCols" class="palrow"></div><div id="obAccs" class="palrow"></div></div>
-    <div class="obstep" data-s="1"><h2>AI 담다 켜기</h2>
-      <p>키 없이 바로 써요. 팀 과제를 할 일·담당·마감으로 나눠 주고, 회의를 정리하고, 마감 전에 대신 독촉해 줘요.</p>
+    <div class="obdots"><i></i><i></i></div>
+    <div class="obstep" data-s="0"><h2>AI 담다 켜기</h2>
+      <p>키 없이 바로 써요. 메모를 알맞은 방에 넣고, 사진 속 일정을 날짜로 넣어 줘요.</p>
       <button class="btn" id="obAiOn" style="width:100%;margin:6px 0">켜기</button>
       <p class="pdesc">켜면 메모와 사진이 Google Gemini로 보내져요. 하루 60번까지 무료 · 별 버튼에서 언제든 끌 수 있어요.</p></div>
-    <div class="obstep" data-s="2"><h2>학교 연동</h2>
-      <p>과제·공지가 과목방에 저절로 들어오고, 팀 과제는 눌러서 바로 팀플방을 만들어요.</p>
+    <div class="obstep" data-s="1"><h2>학교 연동</h2>
+      <p>과제·공지가 과목방에 저절로 들어와요.</p>
       <button class="btn" id="obLms" style="width:100%;margin:6px 0">학교 연결하기</button></div>
     <div class="btns"><button class="btn ghost" id="obSkip">건너뛰기</button><button class="btn" id="obNext">다음</button></div>
   </div></div>
 
-  <div class="sheet" id="shPal"><div class="card" style="align-items:center;text-align:center">
-    <h2>내 캐릭터</h2>
-    <canvas id="avPrev" width="120" height="120"></canvas>
-    <div class="palnm" id="palNmRow"><span id="palNm"></span><button class="ic" id="palNmEd" aria-label="캐릭터 이름 바꾸기"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
-    <div id="avCols" class="palrow"></div><div id="avAccs" class="palrow"></div>
-    <p>전공을 고르면 옷과 소품이 바뀌어요. 팀 회의실에서도 이 모습으로 보여요.</p>
-    <div class="btns"><button class="btn" id="avOk">다 했어요</button></div>
-  </div></div>
 
 
   <div class="sheet" id="shOut"><div class="card">
@@ -1678,7 +1592,6 @@ let SB=null, me=null;
 const OWNER='damda:owner', PEND='damda:pend', FPEND='damda:fpend', OWN='damda:own';
 const syncAtKey=()=>'damda:syncAt:'+me.id;
 const lsGet=k=>{ try{ return localStorage.getItem(k); }catch(e){ return null; } };
-const NICK='damda:nick';   /* 캐릭터 이름 (캐릭터 설정에서 정함). 팀플방에서도 이 이름으로 보인다 */
 const lsSet=(k,v)=>{ try{ v==null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){} };
 const jget=(k,d)=>{ try{ return JSON.parse(lsGet(k))||d; }catch(e){ return d; } };
 const syncable=kk=>/^[ps]:/.test(kk)&&!kk.startsWith('s:room:');   /* 공유방은 RS(공유방 동기화)가 따로 맞춘다 */
@@ -1915,8 +1828,7 @@ const RS=(()=>{
   const cget=code=>{ try{ return JSON.parse(lsGet('s:room:'+code))||null; }catch(e){ return null; } };
   const cset=(code,d)=>{ lsSet('s:room:'+code,JSON.stringify(d)); delete mem['s:room:'+code]; };
   const B=(code,rid)=>(rbase[code]=rbase[code]||{rid,h:{}});
-  const myName=()=>{ const m=(me&&me.user_metadata)||{}, nk=String(lsGet(NICK)||'').trim();
-    if(nk) return nk.slice(0,20);
+  const myName=()=>{ const m=(me&&me.user_metadata)||{};
     return String(m.name||m.full_name||m.nickname||m.preferred_username||((me&&me.email)||'').split('@')[0]||'나').trim().slice(0,20); };
   const fileOf=m=>m&&m.file&&m.file.id&&isFileId(m.file.id)?m.file.id:null;
 
@@ -2160,820 +2072,24 @@ const RS=(()=>{
   };
 })();
 
-/* 팀 과제 열쇠: 같은 과제는 같은 팀플방 하나로 */
+/* 과제 열쇠 */
 const LMSP={keyOf:(host,uid)=>host+' '+uid,
   hash:s=>{ let h=0; for(const c of String(s)) h=(h*31+c.codePointAt(0))|0; return (h>>>0).toString(36); }};   /* 표·회의 메모 id (같은 사람·같은 투표면 같은 값) */
-/* 팀플방: 학교 연동 전공방마다 하나. 서버 공유방이지만 방 목록에는 안 보이고, 전공방의 팀플방 아이콘으로만 들어간다 */
-const teamOf=r=>r?rooms.find(x=>x.teamFor===r.id)||null:null;
-const isTeamRm=r=>!!(r&&r.teamFor&&rooms.some(y=>y.id===r.teamFor));
-async function ensureTeam(src){
-  if(!src) return null;
-  const t0=teamOf(src); if(t0) return t0;
-  if(!SYNC_ON||!(SB&&me)){ toast('팀플방은 로그인해야 쓸 수 있어요'); return null; }
-  if(!navigator.onLine){ toast('인터넷에 연결하면 팀플방에 들어갈 수 있어요'); return null; }
-  const name=uniqName((src.name+' 팀플').slice(0,24));
-  let code=null, rid=null, err=null;
-  for(let i=0;i<5&&!rid;i++){
-    code=makeCode();
-    const {data,error}=await SB.rpc('create_room',{p_code:code,p_name:name,p_perm:'edit',p_display:RS.myName()});
-    if(!error) rid=data; else if(error.code!=='23505'){ err=error; break; }
-  }
-  if(!rid){ console.warn(err); toast('팀플방을 열지 못했어요. 잠시 후 다시 해 주세요'); return null; }
-  if(teamOf(src)) return teamOf(src);
-  const t={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,preview:'',at:null,code,rid,pin:false,_due:0,color:src.color,ai:false,teamFor:src.id,_members:1,_perm:'edit'};
-  await S.set('room:'+code,{name,messages:[],perm:'edit',rid,mem:[{uid:me.id,name:RS.myName(),role:'owner'}]},true);
-  RS.adopt(code,rid);
-  rooms.push(t); normalize(); await saveRooms(); drawRooms();
-  return t;
-}
-/* ---------- 팀 회의실 (3바퀴): 공유방 멤버가 캐릭터로 모이는 2D 방 ----------
-   위치처럼 자주 바뀌는 값은 Broadcast, 누가 들어와 있는지는 Presence (Supabase 권장 방식).
-   위치·말은 서버에 저장하지 않는다. 자리·투표·회의 정리만 팀플방 기록에 남는다 */
-const AV_COLORS=['#2E6A63','#E07A5F','#3D5A80','#E9B44C','#81B29A','#B5838D','#6D597A','#4EA5D9'];
-const AV_ACCS=[['none','없음'],['sprout','새싹'],['cap','모자'],['glasses','안경'],['ribbon','리본'],['phones','헤드폰']];
-/* 담다 캐릭터: 로고의 말풍선(D)을 닮은 동글한 몸 + 얼굴 + 꾸미기.
-   o.face: smile(기본) · laugh · wow · think · wave — 이모지를 보내면 잠깐 그 표정이 된다. 말하는 동안은 입이 움직인다 */
-/* 전공 도트 캐릭터. av = {m:전공, sk:피부, hc:머리색, hs:머리모양} (예전 {c,a} 도 그려짐)
-   16×22 칸 격자에 사각형을 쌓아 그린다: 테두리 한 번, 색 한 번 → 도트 느낌. 외부 그림 파일 없음 */
-const MAJORS={
-  biz:{n:'경영·경제',top:'#2F3E5C',pants:'#262B36',prop:'case'},
-  cs:{n:'컴퓨터·IT',top:'#5B6472',pants:'#363E4C',prop:'laptop'},
-  design:{n:'디자인·미술',top:'#F4ECDF',pants:'#3D5A80',hat:'beret',prop:'palette'},
-  eng:{n:'공학',top:'#E9832C',pants:'#3B5068',hat:'hardhat',prop:'wrench'},
-  med:{n:'의학·간호',top:'#FFFFFF',inner:'#3FA7A0',pants:'#3FA7A0',prop:'clip'},
-  sci:{n:'자연과학',top:'#FFFFFF',inner:'#6C8EBF',pants:'#4A5568',hat:'goggles',prop:'flask'},
-  hum:{n:'인문·어문',top:'#8C5E3C',inner:'#F4F1DE',pants:'#4A3B2F',prop:'book'},
-  soc:{n:'사회·미디어',top:'#1F2A44',inner:'#E5E5E5',pants:'#2D3748',prop:'mic'},
-  law:{n:'법·행정',top:'#1B1B24',pants:'#1B1B24',prop:'gavel'},
-  edu:{n:'교육',top:'#6A994E',inner:'#F4F1DE',pants:'#4A4A4A',prop:'pointer'},
-  music:{n:'음악·예술',top:'#6D597A',pants:'#2E2A3A',hat:'phones',prop:'note'},
-  sport:{n:'체육',top:'#2D6CDF',pants:'#2D6CDF',hat:'band',prop:'ball'}};
-const MAJOR_KEYS=Object.keys(MAJORS);
-const SKINS=['#FFE3C8','#F2C094','#C68A5E'], HAIRS=['#2B2B2B','#5A3A22','#B5652B','#E8C15A','#C2C7CF'], HSTYLE=['짧은','긴','묶은'];
-const EMO_FACE={'👋':'wave','👍':'smile','😂':'laugh','🎉':'laugh','🤔':'think','😮':'wow'};
-function shadeHex(c,k){ const n=parseInt(c.slice(1),16); const f=v=>Math.max(0,Math.min(255,Math.round(v*k))); return '#'+[n>>16,(n>>8)&255,n&255].map(f).map(v=>v.toString(16).padStart(2,'0')).join(''); }
-function avNorm(av){
-  av=av&&typeof av==='object'?av:{}; const m=typeof av.m==='string'&&Object.prototype.hasOwnProperty.call(MAJORS,av.m)?av.m:null;   /* 남이 보낸 값이라 그대로 믿지 않는다 */
-  return {m, sk:SKINS[av.sk|0]||SKINS[0], hc:HAIRS[av.hc==null?1:av.hc|0]||HAIRS[1], hs:Math.abs(av.hs|0)%3,
-    top:m?MAJORS[m].top:(AV_COLORS.includes(av.c)?av.c:'#2E6A63'), pants:m?MAJORS[m].pants:'#3A4250'};
-}
-function drawAvatar(g,x,y,av,o={}){
-  const A=avNorm(av), M=A.m?MAJORS[A.m]:{}, t=o.t||0, dir=o.dir||1, face=o.face||'smile', mv=!!o.moving, sit=!!o.sit;
-  const u=1.6, step=mv?Math.round(Math.sin(t*14)):0, bob=mv?(Math.abs(Math.sin(t*14))>.7?-u:0):(Math.sin(t*2.2)>.6?-u*.5:0);
-  const X=x-8*u, Y=y-22*u+bob, OUT='#1E1A22';
-  const R=[], D=[];   /* R: 테두리 있는 덩어리, D: 테두리 없는 세부 */
-  const r=(x,y,w,h,c)=>R.push([x,y,w,h,c]), d=(x,y,w,h,c)=>D.push([x,y,w,h,c]);
-  const work=sit&&!o.idle, wave=face==='wave'&&!sit, k=work?Math.round(Math.sin(t*16)):0;
-  g.save();
-  if(!sit){ g.fillStyle='rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(x,y,9,3,0,0,Math.PI*2); g.fill(); }
-  /* 뒤: 후드·긴 머리 */
-  if(A.m==='cs') r(2,2,12,10,shadeHex(A.top,.9));
-  if(A.hs===1) r(2,4,12,10,A.hc);
-  if(A.hs===2) r(dir>0?1:13,6,2,6,A.hc);
-  /* 다리·신발 */
-  if(!sit){ r(5,17+(step>0?-1:0),3,4,A.pants); r(8,17+(step<0?-1:0),3,4,A.pants); r(4,21,4,1,'#3A2A22'); r(8,21,4,1,'#3A2A22'); }
-  /* 몸통 (법복은 길게) */
-  r(4,11,8,A.m==='law'?9:6,A.top);
-  /* 팔 */
-  if(work){ r(3,12,2,3,A.top); r(11,12,2,3,A.top); d(5,14+(k>0?-1:0),2,1,A.sk); d(9,14+(k<0?-1:0),2,1,A.sk); }
-  else{ r(2,11,2,5,A.top); d(2,16,2,1,A.sk);
-    if(wave){ r(12,6+(Math.sin(t*14)>0?0:1),2,5,A.top); d(12,5+(Math.sin(t*14)>0?0:1),2,1,A.sk); }
-    else{ r(12,11,2,5,A.top); d(12,16,2,1,A.sk); } }
-  /* 머리 */
-  r(3,3,10,8,A.sk);
-  /* 머리카락 */
-  r(3,1,10,3,A.hc); d(3,4,2,2,A.hc); d(11,4,2,1,A.hc); if(A.hs===1){ d(3,4,1,6,A.hc); d(12,4,1,6,A.hc); }
-  /* 모자 */
-  if(M.hat==='hardhat'){ r(3,0,10,3,'#F2C230'); r(2,3,12,1,'#E0A800'); }
-  if(M.hat==='beret'){ r(4,0,8,2,'#C1403D'); d(7,-1,1,1,'#C1403D'); }
-  if(M.hat==='band') d(3,3,10,1,'#E04848');
-  /* 옷 세부 */
-  if(A.m==='biz'){ d(6,11,4,1,'#FFFFFF'); d(7,12,2,4,'#C0392B'); }
-  if(A.m==='cs'){ d(6,13,4,2,shadeHex(A.top,.85)); d(7,11,1,2,'#DDDDDD'); d(8,11,1,2,'#DDDDDD'); }
-  if(A.m==='design'){ for(const yy of [12,14,16]) d(4,yy,8,1,'#E07A5F'); }
-  if(A.m==='eng'){ d(4,13,8,1,'#F4E04D'); d(4,15,8,1,'#F4E04D'); }
-  if(A.m==='med'||A.m==='sci'){ d(7,11,2,6,M.inner); }
-  if(A.m==='med'){ d(5,11,1,3,'#333'); d(10,11,1,3,'#333'); d(5,14,6,1,'#333'); d(9,15,2,1,'#B0B7C3'); }
-  if(A.m==='hum'||A.m==='edu'||A.m==='soc'){ d(7,11,2,6,M.inner); d(8,13,1,1,'#333'); d(8,15,1,1,'#333'); }
-  if(A.m==='law'){ d(7,11,2,2,'#FFFFFF'); }
-  if(A.m==='sport'){ d(2,11,1,5,'#FFFFFF'); d(13,11,1,5,'#FFFFFF'); if(!sit){ d(6,17,1,4,'#FFFFFF'); d(9,17,1,4,'#FFFFFF'); } }
-  /* 얼굴 */
-  const ey=7+(face==='think'?-1:0), blink=face!=='laugh'&&(Math.floor(t*10+(o.seed||0))%42)===0, ex=dir>0?0:-1;
-  const eye=(cx)=>{
-    if(face==='laugh'){ d(cx-1,ey+1,1,1,'#1B2024'); d(cx,ey,1,1,'#1B2024'); d(cx+1,ey+1,1,1,'#1B2024'); }
-    else if(blink) d(cx-1,ey+1,2,1,'#1B2024');
-    else if(face==='wow'){ d(cx-1,ey,2,2,'#1B2024'); d(cx-1,ey,1,1,'#FFFFFF'); }
-    else{ d(cx,ey,1,2,'#1B2024'); d(cx,ey,1,1,'#FFFFFF'); }
-  };
-  eye(6+ex); eye(10+ex);
-  d(4,9,1,1,'#F4A3A3'); d(11,9,1,1,'#F4A3A3');
-  const open=o.talk?(Math.sin(t*22)>0):face==='laugh'||face==='wow';
-  if(face==='think') d(7+ex,10,2,1,'#7A2E2E'); else if(open) d(7+ex,9,2,2,'#7A2E2E'); else{ d(7+ex,10,2,1,'#7A2E2E'); }
-  if(A.m==='hum'){ for(const cx of [5,9]){ d(cx+ex,6,3,1,'#333'); d(cx+ex,8,3,1,'#333'); d(cx+ex,6,1,3,'#333'); d(cx+2+ex,6,1,3,'#333'); } }
-  if(M.hat==='goggles'){ d(3,3,10,1,'#333'); d(4,2,3,2,'#7FB3D5'); d(9,2,3,2,'#7FB3D5'); }
-  if(M.hat==='phones'){ d(3,0,10,1,'#2B2B2B'); d(1,5,2,4,'#2B2B2B'); d(13,5,2,4,'#2B2B2B'); }
-  /* 소품 (앉아서 일할 땐 책상 위에 있으니 안 그림) */
-  if(!sit&&!wave){
-    const P=M.prop;
-    if(P==='case'){ r(13,15,5,4,'#7A4E2D'); d(14,14,3,1,'#5A3A22'); }
-    if(P==='laptop'){ r(13,14,5,4,'#9AA3AE'); d(14,15,3,2,'#BFE6FF'); }
-    if(P==='palette'){ r(13,14,5,4,'#E9D8B4'); d(14,15,1,1,'#E04848'); d(16,15,1,1,'#3D7BD9'); d(15,17,1,1,'#5DBB63'); }
-    if(P==='wrench'){ r(15,12,1,6,'#9AA3AE'); r(14,11,3,2,'#9AA3AE'); }
-    if(P==='clip'){ r(13,13,4,5,'#8C5E3C'); d(13,14,4,3,'#FFFFFF'); d(14,15,2,1,'#AAA'); }
-    if(P==='flask'){ r(14,12,2,2,'#DDE7EE'); r(13,14,4,4,'#DDE7EE'); d(13,16,4,2,'#5DBB63'); }
-    if(P==='book'){ r(13,13,5,5,'#C1403D'); d(17,14,1,3,'#FFFFFF'); }
-    if(P==='mic'){ r(14,11,2,2,'#2B2B2B'); r(14,13,1,4,'#555'); }
-    if(P==='gavel'){ r(13,12,4,2,'#8C5E3C'); r(15,14,1,4,'#6D4C3D'); }
-    if(P==='pointer'){ r(14,8,1,9,'#8C5E3C'); }
-    if(P==='note'){ r(15,11,1,5,'#2B2B2B'); r(13,15,3,2,'#2B2B2B'); d(15,11,2,1,'#2B2B2B'); }
-    if(P==='ball'){ r(13,15,4,4,'#F28C28'); d(14,16,2,1,'#C0621A'); }
-  }
-  /* 그리기: 테두리 → 색 → 세부 */
-  const P=(a)=>[X+a[0]*u,Y+a[1]*u,a[2]*u,a[3]*u];
-  g.fillStyle=OUT; for(const a of R){ const [px,py,pw,ph]=P(a); g.fillRect(px-u*.6,py-u*.6,pw+u*1.2,ph+u*1.2); }
-  for(const a of R){ const [px,py,pw,ph]=P(a); g.fillStyle=a[4]; g.fillRect(px,py,pw,ph); }
-  for(const a of D){ const [px,py,pw,ph]=P(a); g.fillStyle=a[4]; g.fillRect(px,py,pw,ph); }
-  const tp=Y+0*u;
-  /* 이름표 */
-  if(o.name){ g.font='bold 9px sans-serif'; const tw=g.measureText(o.name).width+8;
-    g.fillStyle=o.me?'rgba(46,106,99,.92)':'rgba(0,0,0,.55)'; roundRect(g,x-tw/2,y+4,tw,12,6); g.fill();
-    g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(o.name,x,y+10.5); }
-  /* 말풍선 */
-  if(o.say){ g.font='10px sans-serif'; const lines=wrapTxt(g,o.say,o.sayW||110), lh=12, bw=Math.max(...lines.map(l=>g.measureText(l).width))+12, bh=lines.length*lh+8, bx=x-bw/2+(o.sayDx||0), byy=tp-10-bh;
-    g.fillStyle='#fff'; g.strokeStyle='rgba(0,0,0,.15)'; g.lineWidth=1; roundRect(g,bx,byy,bw,bh,7); g.fill(); g.stroke();
-    g.beginPath(); g.moveTo(x-5,byy+bh-1); g.lineTo(x,byy+bh+6); g.lineTo(x+5,byy+bh-1); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(x-5,byy+bh); g.lineTo(x,byy+bh+6); g.lineTo(x+5,byy+bh); g.stroke();   /* 꼬리 테두리 */
-    g.fillStyle='#1B2024'; g.textAlign='center'; g.textBaseline='top'; lines.forEach((l,i)=>g.fillText(l,bx+bw/2,byy+4+i*lh)); }
-  if(o.emo){ g.font='16px sans-serif'; g.textAlign='center'; g.textBaseline='bottom'; g.globalAlpha=Math.max(0,1-o.emoT); g.fillText(o.emo,x+14*dir,tp-2-o.emoT*18); g.globalAlpha=1; }
-  g.restore();
-}
-/* 꾸미기 화면 (회의실·홈 같이 씀): pre = '#mt' 또는 '#av' */
-function dressUI(pre,get,set){
-  const draw=()=>{ const av=get(), cv=$(pre+'Prev'), g=cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height);
-    g.imageSmoothingEnabled=false; g.setTransform(2.6,0,0,2.6,0,0); drawAvatar(g,23,40,av,{t:performance.now()/1000,dir:1,face:'smile'});
-    $(pre+'Cols').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===av.m));
-    $(pre+'Accs').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===(av[b.dataset.k]|0))); };
-  const mini=(m)=>{ const c=el('canvas'); c.width=40; c.height=50; const g=c.getContext("2d"); g.setTransform(1.25,0,0,1.25,0,0);
-    drawAvatar(g,14,38,{...get(),m},{t:0,dir:1}); return c; };
-  $(pre+'Cols').replaceChildren(...MAJOR_KEYS.map(m=>{ const b=el('button','maj'); b.dataset.m=m; b.append(mini(m)); const sp=el('span'); sp.textContent=MAJORS[m].n; b.append(sp);
-    b.onclick=()=>{ set({...get(),m}); draw(); }; return b; }));
-  const row=(label,k,vals)=>{ const w=el('div','avrow'), l=el('span'); l.textContent=label; w.append(l);
-    vals.forEach((v,i)=>{ const b=el('button','sw'); b.dataset.k=k; b.dataset.v=i; if(v.startsWith('#')){ b.style.background=v; b.setAttribute('aria-label',label+' '+(i+1)); } else b.textContent=v;
-      b.onclick=()=>{ set({...get(),[k]:i}); draw(); }; w.append(b); }); return w; };
-  $(pre+'Accs').replaceChildren(row('피부','sk',SKINS),row('머리색','hc',HAIRS),row('머리','hs',HSTYLE));
-  draw();
-}
-const myAvatar=async()=>{ let av=await S.get('avatar'); if(!av||!MAJORS[av.m]){ av={m:(av&&av.m)||MAJOR_KEYS[Math.floor(Math.random()*MAJOR_KEYS.length)],sk:0,hc:1,hs:0}; } return av; };
-function roundRect(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
-function wrapTxt(g,s,max){ const out=[]; let cur=''; for(const ch of String(s)){ if(g.measureText(cur+ch).width>max){ out.push(cur); cur=ch; if(out.length===2){ cur='…'; break; } } else cur+=ch; } out.push(cur); return out.slice(0,3); }
-
-/* 회의실 테마: 배치는 같고(부딪히는 곳 동일) 색과 소품만 바뀐다. 테마는 내 화면에만 적용 */
-const MEET_THEMES={
-  office:{floor:['#D9B98C','#D2B080'],wall:'#A7C4BC',wall2:'#8FB0A7',board:'#fff',boardInk:'#1B2024',table:['#8C5E3C','#A87148'],chair:'#3D5A80',sofa:['#E07A5F','#F2A28B'],shelf:'#6D4C3D',bg:'#1F2A2E'},
-  cafe:{floor:['#C4956A','#B98A5F'],wall:'#F1E3D3',wall2:'#D9C2A7',board:'#2F3B35',boardInk:'#F4F1DE',table:['#5B3A29','#7A5240'],chair:'#D98E04',sofa:['#7A9E7E','#A3C4A6'],shelf:'#8C5E3C',bg:'#2A211C'},
-  library:{floor:['#5E7D63','#58765D'],wall:'#7B5E57',wall2:'#5E463F',board:'#F7F1E3',boardInk:'#3B2F2F',table:['#6D4C3D','#8A6450'],chair:'#9A3B3B',sofa:['#3D5A80','#6C8EBF'],shelf:'#4A3428',bg:'#1E1A18'},
-  rooftop:{floor:['#A47551','#986A47'],wall:'#9AD0EC',wall2:'#7BBBE0',board:'#FFF8E7',boardInk:'#1B2024',table:['#E9E4D8','#FFFFFF'],chair:'#E07A5F',sofa:['#F2CC8F','#F7DDB0'],shelf:'#6B8F71',bg:'#16324A'}};
-const MEET=(()=>{
-  const T=32, W=20, H=13, EX=3, SPEED=130, BLOCK=[[0,0,20,2],[7.5,5.5,5,2],[0.4,2.2,1.4,1.4]];   /* EX: 게시판 벽을 위로 더 늘린 칸 (걷는 바닥은 그대로) */
-  let theme='office';
-  /* 가까이 가면 음성 (WebRTC). 신호는 회의실 채널(방 멤버만)로 주고받고, 소리는 브라우저끼리 직접 간다.
-     STUN 만 써서 일부 학교·회사·모바일 망에서는 연결이 안 될 수 있다 (TURN 서버 필요) */
-  const ICE=[{urls:'stun:stun.l.google.com:19302'}];
-  let mic=null, meLevel=null, ac=null, pcs=new Map(), vAt=0;
-  /* 자리(목차): 목록은 방 기록(type 'seat'), 앉음·줄은 회의 중 프레즌스로만 (나가면 풀림) */
-  let seats=[], mySeat=null, sitAt=0, seatFocus=null, seatsAt=0, homeDue=[], todo=[], asked=false;
-  const SEATPOS=[[4,4.2],[16,4.2],[4,6.8],[16,6.8],[4,9.4],[16,9.4],[10,3.1],[10,10.2]];   /* 가운데 테이블 둘레: 왼쪽 3 · 오른쪽 3 · 위 1 · 아래 1 */
-  const meta=()=>({n:myName(),av,v:!!mic,seat:mySeat,sitAt,mt:inMeet?1:0});
-  function meter(stream){
-    try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); const src=ac.createMediaStreamSource(stream), an=ac.createAnalyser(); an.fftSize=256; src.connect(an);
-      const a=new Uint8Array(an.fftSize); return ()=>{ an.getByteTimeDomainData(a); let s=0; for(const v of a){ const x=(v-128)/128; s+=x*x; } return Math.sqrt(s/a.length); }; }
-    catch(e){ return ()=>0; }
-  }
-  function micBtn(){ const b=$('#mtMic'); b.classList.toggle('on',!!mic); b.setAttribute('aria-pressed',!!mic); b.textContent=mic?'🎤 음성 끄기':'🎤 음성 켜기'; }
-  async function voice(auto){
-    if(mic){ voiceOff(); autoMic=false; toast('음성을 껐어요'); return; }
-    try{ mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}); }
-    catch(e){ toast('마이크를 쓸 수 없어요. 브라우저에서 마이크를 허용해 주세요'); return; }
-    try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)(); ac.resume&&ac.resume(); }catch(e){}
-    meLevel=meter(mic); micBtn(); if(ch) try{ await ch.track(meta()); }catch(e){}
-    toast(auto?'회의 시작! 마이크가 켜졌어요':'가까이 있는 팀원과 말할 수 있어요');
-  }
-  /* 가운데 책상에 모이면 회의: 마이크를 켜고, 내 말을 받아 적어 팀원에게 보낸다 (각자 자기 말만 받아 적는다) */
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  let inMeet=false, autoMic=false, rec=null, recOn=false, recNo=false, recT=0;
-  const atTable=()=>!mySeat&&me_&&me_.x>6.8*T&&me_.x<13.2*T&&me_.y>4.5*T&&me_.y<8.7*T;
-  const meetN=()=>(inMeet?1:0)+[...peers].filter(([k,p])=>!k.includes('#')&&p.mt).length;
-  async function meetCheck(){
-    const a=atTable(); if(a===inMeet) return;
-    inMeet=a; if(ch) try{ ch.track(meta()); }catch(e){}
-    if(a){ aiSay='회의 시작! 받아 적을게요 ✍️'; aiT=4;
-      if(!mic){ autoMic=true; await voice(true); if(!mic){ autoMic=false; } }
-      listen(); }
-    else{ unlisten(); if(autoMic&&mic) voiceOff(); autoMic=false; }
-  }
-  function listen(){
-    if(!inMeet||recOn||recNo) return;
-    if(!SR){ recNo=true; toast('이 브라우저는 받아 적기를 못 해요. 크롬이나 사파리에서 열어 주세요'); return; }
-    try{
-      rec=new SR(); rec.lang='ko-KR'; rec.continuous=true; rec.interimResults=true;
-      rec.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){ const r=e.results[i], x=String(r[0]&&r[0].transcript||'').trim(); if(!x) continue;
-        if(r.isFinal){ const s=x.slice(0,200); me_.say=s.slice(0,60); me_.sayT=5; send({t:'tr',s}); heard(myName(),s); }
-        else{ me_.say=x.slice(-60); me_.sayT=2; } } };
-      rec.onerror=e=>{ if(e.error==='not-allowed'||e.error==='service-not-allowed'){ recNo=true; toast('마이크를 허용해야 받아 적을 수 있어요'); } };
-      rec.onend=()=>{ recOn=false; rec=null; if(inMeet&&!recNo){ clearTimeout(recT); recT=setTimeout(listen,400); } };   /* 끊기면 다시 듣는다 */
-      rec.start(); recOn=true;
-    }catch(e){ recOn=false; rec=null; }
-  }
-  function unlisten(){ clearTimeout(recT); const r=rec; rec=null; recOn=false; if(r) try{ r.onend=null; r.stop(); }catch(e){} }
-  function voiceOff(){
-    for(const k of [...pcs.keys()]) hang(k);
-    if(mic) mic.getTracks().forEach(t=>t.stop()); mic=null; meLevel=null; micBtn();
-    if(ch) try{ ch.track(meta()); }catch(e){}
-  }
-  function newPc(k){
-    const pc=new RTCPeerConnection({iceServers:ICE}), x={pc,audio:null,level:null,q:[]};
-    pc.onicecandidate=e=>{ if(e.candidate) send({t:'rtc',to:k,kind:'ice',c:e.candidate.toJSON?e.candidate.toJSON():e.candidate}); };
-    pc.ontrack=e=>{ const a=new Audio(); a.autoplay=true; a.playsInline=true; a.srcObject=e.streams[0]; a.play().catch(()=>{}); x.audio=a; x.level=meter(e.streams[0]); };
-    pc.onconnectionstatechange=()=>{ if(pc.connectionState==='failed') hang(k,true); };
-    if(mic) mic.getTracks().forEach(t=>pc.addTrack(t,mic));
-    pcs.set(k,x); return x;
-  }
-  async function call(k){
-    const x=newPc(k);
-    try{ await x.pc.setLocalDescription(await x.pc.createOffer()); send({t:'rtc',to:k,kind:'offer',sdp:x.pc.localDescription.toJSON?x.pc.localDescription.toJSON():x.pc.localDescription}); }
-    catch(e){ hang(k,true); }
-  }
-  function hang(k,quiet){
-    const x=pcs.get(k); if(!x) return; pcs.delete(k);
-    try{ x.pc.close(); }catch(e){} if(x.audio){ x.audio.pause(); x.audio.srcObject=null; }
-    if(!quiet) send({t:'rtc',to:k,kind:'bye'});
-  }
-  async function onRtc(m){
-    const k=m.u;
-    try{
-      if(m.kind==='bye'){ hang(k,true); return; }
-      if(m.kind==='offer'){
-        if(!mic){ send({t:'rtc',to:k,kind:'bye'}); return; }
-        hang(k,true); const x=newPc(k);
-        await x.pc.setRemoteDescription(m.sdp); for(const c of x.q.splice(0)) await x.pc.addIceCandidate(c);
-        await x.pc.setLocalDescription(await x.pc.createAnswer());
-        send({t:'rtc',to:k,kind:'answer',sdp:x.pc.localDescription.toJSON?x.pc.localDescription.toJSON():x.pc.localDescription}); return;
-      }
-      const x=pcs.get(k); if(!x) return;
-      if(m.kind==='answer'){ await x.pc.setRemoteDescription(m.sdp); for(const c of x.q.splice(0)) await x.pc.addIceCandidate(c); }
-      if(m.kind==='ice'){ if(x.pc.remoteDescription) await x.pc.addIceCandidate(m.c); else x.q.push(m.c); }
-    }catch(e){ console.warn('음성 연결 실패',e&&e.message); hang(k,true); }
-  }
-  /* 가까워지면 잇고(4칸), 멀어지면 끊는다(6칸). 둘 중 ID가 작은 쪽이 먼저 건다 (동시에 걸어 꼬이지 않게) */
-  function manageVoice(now){
-    if(now-vAt<400) return; vAt=now;
-    const ON=4*T, OFF=6*T;
-    for(const [k,p] of peers){
-      if(k.includes('#')) continue;
-      const d=Math.hypot(p.x-me_.x,p.y-me_.y), has=pcs.has(k);
-      if(!mic||!p.v||d>OFF){ if(has) hang(k,!mic||!p.v); continue; }
-      if(!has&&d<ON&&me.id<k) call(k);
-      const x=pcs.get(k); if(x&&x.audio) x.audio.volume=Math.max(0,Math.min(1,1-(d-ON*.5)/(OFF-ON*.5)));
-    }
-    for(const k of [...pcs.keys()]) if(!peers.has(k)) hang(k,true);
-  }
-  let ch=null, room=null, me_=null, peers=new Map(), raf=0, tick=0, last=0, sentAt=0, sentPos='', board=[], av=null, t0=0;
-  const cv=()=>$('#mtCv');
-  const blocked=(x,y)=>x<12||y<2*T+6||x>W*T-12||y>H*T-6||BLOCK.some(([bx,bym,bw,bh])=>x>bx*T-8&&x<(bx+bw)*T+8&&y>bym*T&&y<(bym+bh)*T+8);
-  function myName(){ const d=room&&memCache, m=d&&d.find(x=>x.uid===me.id), nk=String(lsGet(NICK)||'').trim(); return (nk||(m&&m.name)||RS.myName()).slice(0,10); }   /* 캐릭터 이름이 있으면 그 이름 */
-  let memCache=null;
-  async function open(r){
-    if(!r||!r.rid){ toast('공유방에서만 회의실을 열 수 있어요'); return; }
-    if(!SB||!me||!navigator.onLine){ toast('인터넷에 연결하고 로그인해야 회의실에 들어갈 수 있어요'); return; }
-    leave(); const tok=++openTok; room=r; log=[]; aiSay=null; aiT=0; mySeat=null; sitAt=0; seatFocus=null; seats=[]; homeDue=[]; todo=[]; asked=false; $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.remove('on'); recNo=false; loadSeats();   /* 받아 적은 대화는 이 방 회의에서만 */
-    const d=await S.get('room:'+r.code,true)||{}; if(tok!==openTok) return; memCache=d.mem||[];
-    av=await myAvatar(); if(tok!==openTok) return;
-    const sp=[...me.id].reduce((a,c)=>a+c.charCodeAt(0),0)%7;   /* 사람마다 문 앞 다른 자리 */
-    me_={x:(7+sp)*T,y:11.9*T+(sp%2)*10,dir:sp%2?-1:1,moving:false,say:null,sayT:0,emo:null,emoT:9,seed:3};
-    const home=rooms.find(x=>x.id===r.teamFor);   /* 이 팀플방이 딸린 과목방의 과제 (최종 마감 · 할 일 나누기) */
-    homeDue=home?(await readList(home)).filter(m=>m&&m.lms&&m.lms.uid&&!m.done&&m.due&&m.due>=todayKey()).sort((a,b)=>(b.lms.team?1:0)-(a.lms.team?1:0)||(a.due<b.due?-1:1)):[];
-    if(tok!==openTok) return; mkBoard(d.messages||[]);
-    try{ theme=localStorage.getItem('damda:meetTheme:'+r.rid)||'office'; }catch(e){} if(!MEET_THEMES[theme]) theme='office';
-    $('#mtTitle').textContent=r.name; $('#meetview').classList.add('on');
-    try{ await SB.realtime.setAuth(); }catch(e){}            /* 방 멤버만 들어오는 채널 (supabase/meet.sql) */
-    if(tok!==openTok) return;
-    ch=SB.channel('meet:'+r.rid,{config:{private:true,broadcast:{self:false},presence:{key:me.id}}});
-    ch.on('broadcast',{event:'m'},({payload})=>onMsg(payload))
-      .on('presence',{event:'sync'},()=>sync())
-      .subscribe(async st=>{ if(st==='SUBSCRIBED'&&ch){ await ch.track(meta()); sendPos(true); }
-        else if(st==='CHANNEL_ERROR'&&ch){ toast('회의실에 들어가지 못했어요. 이 방 멤버인지 확인해 주세요'); } });
-    t0=performance.now(); last=t0; raf=requestAnimationFrame(loop);
-    /* 움직임·음성 연결은 그리기와 따로 돈다 — 화면이 가려져 그리기가 멈춰도 계속 */
-    tick=setInterval(()=>{ const now=performance.now(); if(!$('#meetview').classList.contains('on')){ leave(); return; } step(Math.min(.05,(now-last)/1000)); last=now; manageVoice(now); meetCheck(); if(now-seatsAt>3000){ seatsAt=now; loadSeats(); } },33);
-  }
-  let openTok=0;
-  function leave(){
-    openTok++; unlisten(); inMeet=false; autoMic=false; voiceOff();
-    cancelAnimationFrame(raf); raf=0; clearInterval(tick); tick=0;
-    if(ch){ try{ ch.untrack&&ch.untrack(); SB.removeChannel(ch); }catch(e){} }
-    ch=null; peers=new Map();
-  }
-  function sync(){
-    if(!ch) return;
-    const st=ch.presenceState(), here=new Set(Object.keys(st));
-    for(const k of [...peers.keys()]) if(!here.has(k.split('#')[0])) peers.delete(k);
-    for(const k of here){ if(k===me.id) continue; const meta=(st[k]||[])[0]||{};
-      const p=peers.get(k)||{x:10*T,y:11*T,tx:10*T,ty:11*T,dir:1,moving:false,say:null,sayT:0,emo:null,emoT:9,seed:k.length};
-      p.n=String(meta.n||'?').slice(0,10); p.av=meta.av; p.v=!!meta.v; p.seat=typeof meta.seat==='string'?meta.seat:null; p.sitAt=+meta.sitAt||0;
-      p.mt=!!meta.mt; peers.set(k,p);
-      if(!peers.has(k+'#seen')){ peers.set(k+'#seen',1); sendPos(true); }   /* 새로 온 사람에게 내 위치를 알린다 */
-    }
-    seatCheck();
-  }
-  function onMsg(m){
-    if(!m||!m.u||m.u===me.id) return;
-    if(m.t==='rtc'){ if(m.to===me.id) onRtc(m); return; }
-    const p=peers.get(m.u); if(!p) return;
-    if(m.t==='pos'&&isFinite(m.x)&&isFinite(m.y)){ p.tx=Math.max(0,Math.min(W*T,m.x)); p.ty=Math.max(0,Math.min(H*T,m.y)); p.dir=m.d>0?1:-1; if(m.j){ p.x=p.tx; p.y=p.ty; } }
-    if(m.t==='tr'&&typeof m.s==='string'){ const x=m.s.slice(0,200); p.say=x.slice(0,60); p.sayT=5; heard(p.n,x); }   /* 팀원이 회의 책상에서 한 말 */
-    if(m.t==='emo'&&typeof m.e==='string'&&m.e.length<=4){ p.emo=m.e; p.emoT=0; }
-  }
-  const send=msg=>{ if(ch) try{ ch.send({type:'broadcast',event:'m',payload:{...msg,u:me.id}}); }catch(e){} };
-  function sendPos(force){
-    const k=Math.round(me_.x)+','+Math.round(me_.y), now=performance.now();
-    if(!force&&(k===sentPos||now-sentAt<100)) return;
-    sentPos=k; sentAt=now; send({t:'pos',x:Math.round(me_.x),y:Math.round(me_.y),d:me_.dir,j:force?1:0});
-  }
-  function step(dt){
-    me_.moving=false;
-    for(const [k,p] of peers){ if(k.includes('#')) continue; const dx=p.tx-p.x, dy=p.ty-p.y; p.moving=Math.hypot(dx,dy)>1.5; p.x+=dx*Math.min(1,dt*10); p.y+=dy*Math.min(1,dt*10); p.sayT-=dt; p.emoT+=dt; }
-    me_.sayT-=dt; me_.emoT+=dt;
-  }
-  function drawRoom(g,t){
-    const th=MEET_THEMES[theme];
-    /* 바닥 */
-    for(let y=2;y<H;y++) for(let x=0;x<W;x++){ g.fillStyle=th.floor[(x+y)%2]; g.fillRect(x*T,y*T,T,T);
-      if(theme==='rooftop'){ g.fillStyle='rgba(0,0,0,.08)'; g.fillRect(x*T,y*T+T/2-1,T,2); } else { g.fillStyle='rgba(0,0,0,.05)'; g.fillRect(x*T,y*T+T-2,T,2); } }
-    if(theme==='library'){ g.fillStyle='rgba(255,255,255,.05)'; for(let y=2;y<H;y+=2) g.fillRect(0,y*T,W*T,2); }
-    /* 벽 */
-    g.fillStyle=th.wall; g.fillRect(0,-EX*T,W*T,(2+EX)*T); g.fillStyle=th.wall2; g.fillRect(0,2*T-8,W*T,8);
-    if(theme==='rooftop'){
-      g.fillStyle='#fff'; for(const [cx,cy,r] of [[2.4,.7,.35],[3,.6,.45],[3.6,.75,.3],[16.5,.8,.4],[17.2,.65,.5]]){ g.beginPath(); g.arc(cx*T,(cy-EX*.5)*T,r*T,0,Math.PI*2); g.fill(); }
-      g.fillStyle='#8E9AAF'; for(let x=0;x<W;x+=.5) g.fillRect(x*T,1.55*T,3,.45*T); g.fillRect(0,1.55*T,W*T,3);
-      g.strokeStyle='#5A6570'; g.lineWidth=1; g.beginPath(); g.moveTo(0,1.9*T); for(let x=0;x<=W;x+=1) g.quadraticCurveTo((x+.5)*T,2.25*T,(x+1)*T,1.9*T); g.stroke();
-      for(let x=.5;x<W;x+=1){ g.fillStyle=Math.sin(t*3+x)>0?'#FFE08A':'#FFC94A'; g.beginPath(); g.arc(x*T,2.05*T,3,0,Math.PI*2); g.fill(); }
-    }else{ g.save(); g.translate(0,-EX*T*.5);   /* 창문·책장은 늘어난 벽 가운데쯤 */
-      if(theme==='library'){
-      for(let bx=.3;bx<W-.3;bx+=2.4){ if(bx>5&&bx<14.6) continue; g.fillStyle=th.shelf; g.fillRect(bx*T,.2*T,2.2*T,1.6*T);
-        for(let k=0;k<9;k++){ g.fillStyle=['#C1666B','#4F6D7A','#E9B44C','#6A994E','#A68A64'][(k+Math.round(bx))%5]; g.fillRect(bx*T+4+k*7,.3*T+(k%3)*2,5,.65*T); g.fillRect(bx*T+4+k*7,1.05*T,5,.6*T); } }
-    }else{
-      for(const wx of [1.5,15.5]){ g.fillStyle=theme==='cafe'?'#FCE9C9':'#DDF1F7'; g.fillRect(wx*T,.4*T,2.6*T,1.1*T); g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(wx*T,.4*T,2.6*T,1.1*T); g.beginPath(); g.moveTo((wx+1.3)*T,.4*T); g.lineTo((wx+1.3)*T,1.5*T); g.stroke();
-        if(theme==='cafe'){ g.fillStyle='#C1666B'; for(let k=0;k<6;k++){ g.beginPath(); g.moveTo((wx+k*.44)*T,.4*T); g.lineTo((wx+k*.44+.22)*T,.62*T); g.lineTo((wx+k*.44+.44)*T,.4*T); g.fill(); } } }
-    } g.restore(); }
-    /* 게시판: 이 방의 다가오는 마감 */
-    g.fillStyle=th.board; roundRect(g,5.5*T,(.25-EX)*T,9*T,(1.6+EX)*T,6); g.fill(); g.strokeStyle=theme==='cafe'?'#8C5E3C':'#5A6570'; g.lineWidth=theme==='cafe'?5:2; g.stroke();
-    g.fillStyle=theme==='cafe'?'#F2CC8F':'#2E6A63'; g.font='bold 12px sans-serif'; g.textAlign='left'; g.textBaseline='top'; g.fillText('📌 우리 팀 마감',5.8*T,(.32-EX)*T);
-    g.fillStyle=th.boardInk; g.font='12px sans-serif';
-    (board.length?board:['아직 마감이 없어요']).slice(0,7).forEach((l,i)=>g.fillText(fit(g,l,8.4*T),5.8*T,(.32-EX+.62+i*.52)*T));
-    /* 가운데 회의 책상 (5×2칸) + 의자 6개 (책상 너비 안쪽) */
-    for(const cx of [8.5,10,11.5]) for(const cy of [5.5*T-16,7.5*T+2]){ g.fillStyle=th.chair; roundRect(g,cx*T-11,cy,22,14,theme==='cafe'?7:5); g.fill(); }
-    g.fillStyle='rgba(0,0,0,.15)'; roundRect(g,7.5*T+4,5.5*T+8,5*T,2*T,12); g.fill();
-    g.fillStyle=th.table[0]; roundRect(g,7.5*T,5.5*T,5*T,2*T,theme==='cafe'?30:12); g.fill(); g.fillStyle=th.table[1]; roundRect(g,7.5*T+4,5.5*T+4,5*T-8,2*T-10,theme==='cafe'?26:10); g.fill();
-    const mt=meetN();
-    if(mt){ g.strokeStyle=`rgba(46,200,120,${.55+Math.sin(t*3)*.25})`; g.lineWidth=3; roundRect(g,7.5*T-3,5.5*T-3,5*T+6,2*T+6,14); g.stroke();
-      g.fillStyle='rgba(255,255,255,.9)'; g.font='bold 12px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText('🎙 회의 중 · '+mt+'명',10*T,6.45*T); }
-    plant(g,1.1*T,2.9*T,t); plant(g,18.7*T,11.9*T,t+1);
-    g.fillStyle=th.shelf; g.fillRect(9*T,H*T-6,2*T,6);
-  }
-  function plant(g,x,y,t){ g.fillStyle='#C0703A'; g.fillRect(x-9,y,18,14); g.fillStyle='#5DBB63'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(x+Math.cos(i*1.3+Math.sin(t)*.05)*7,y-6+Math.sin(i*2)*4,7,4,i,0,Math.PI*2); g.fill(); } }
-  const fit=(g,s,w)=>{ let x=String(s); while(x.length>1&&g.measureText(x).width>w) x=x.slice(0,-2)+'…'; return x; };
-  function loop(now){
-    if(!$('#meetview').classList.contains('on')){ leave(); return; }
-    const t=(now-t0)/1000;
-    const c=cv(), pr=window.devicePixelRatio||1, cw=c.clientWidth, chh=c.clientHeight;
-    if(c.width!==Math.round(cw*pr)||c.height!==Math.round(chh*pr)){ c.width=Math.round(cw*pr); c.height=Math.round(chh*pr); }
-    /* 늘 방 전체를 보여 준다 (벽이 위로 EX칸 더 있다) */
-    const g=c.getContext('2d'), sc=Math.min(cw/(W*T),chh/((H+EX)*T));
-    const ox=(cw-W*T*sc)/2, oy=(chh-(H+EX)*T*sc)/2+EX*T*sc;
-    g.setTransform(pr,0,0,pr,0,0); g.fillStyle=MEET_THEMES[theme].bg; g.fillRect(0,0,cw,chh); $('#meetview').style.background=MEET_THEMES[theme].bg;
-    g.setTransform(pr*sc,0,0,pr*sc,pr*ox,pr*oy); C.sc=sc; C.ox=ox; C.oy=oy;
-    drawRoom(g,t); drawSeatsOnMap(g,t); const sat=seatedSet();
-    const look=p=>({dir:p.dir,moving:p.moving,say:p.sayT>0?p.say:null,talk:p.sayT>3.6,emo:p.emoT<1.2?p.emo:null,emoT:p.emoT/1.2,face:p.emoT<2.2?(EMO_FACE[p.emo]||'smile'):'smile',seed:p.seed});
-    const all=[...[...peers].filter(([k])=>!k.includes('#')&&!sat.has(k)).map(([k,p])=>({p:{...p,k},o:{name:p.n,...look(p)}})),
-      ...(sat.has(me.id)?[]:[{p:{...me_,av},o:{name:myName(),me:1,...look({...me_,seed:3})}}])].sort((a,b)=>a.p.y-b.p.y);
-    /* 담다: 게시판 옆에 서 있다 */
-    aiT-=1/60; all.push({p:{x:13.4*T,y:3*T,av:{m:'cs',sk:1,hc:4,hs:0}},o:{name:'담다',dir:-1,say:aiT>0?aiSay:(log.length?'메모 '+log.length+'줄':null),face:aiT>0?'smile':'think',seed:7}}); all.sort((a,b)=>a.p.y-b.p.y);
-    for(const {p,o} of all){
-      g.save(); g.translate(p.x,p.y); g.scale(1.35,1.35);
-      /* 말하는 중이면 발밑에 초록 고리, 음성을 켠 사람은 이름 옆 🎤 */
-      const lv=o.me?(meLevel?meLevel():0):(pcs.get(p.k)&&pcs.get(p.k).level?pcs.get(p.k).level():0);
-      if(lv>.03){ g.strokeStyle=`rgba(46,200,120,${Math.min(1,lv*12)})`; g.lineWidth=2.5; g.beginPath(); g.ellipse(0,0,15,6,0,0,Math.PI*2); g.stroke(); }
-      drawAvatar(g,0,0,p.av,{...o,t,name:o.name+((o.me?mic:p.v)?' 🎤':'')});
-      g.restore();
-    }
-    raf=requestAnimationFrame(loop);
-  }
-  const C={sc:1,ox:0,oy:0};
-  /* ---- 할 일 = 책상: 팀플방의 '[할 일]' 메모가 곧 책상이다 (앞의 8개가 자리에 놓인다). 앉으면 내가 담당 ---- */
-  const isTask=m=>m&&m.type==='memo'&&!m.done&&/^\[할 일\]/.test(m.text||'');
-  const ttl=m=>String(m.text||'').split('\n')[0].replace(/^\[할 일\]\s*/,'');
-  const aname=m=>String((m.lms&&m.lms.text)||m.text||'').split('\n')[0].replace(/^\[[^\]]+\]\s*/,'');
-  const akey=m=>'lms:'+m.lms.uid;   /* 할 일로 나눈 과제는 할 일에 표시가 남는다 (kickOf) */
-  function mkBoard(msgs){
-    const a=msgs.filter(m=>m&&m.due&&!m.done&&m.due>=todayKey()).map(m=>({due:m.due,l:md(m.due)+' '+(isTask(m)?ttl(m):mlabel(m))}));
-    const b=homeDue.slice(0,2).map(m=>({due:m.due,l:md(m.due)+' 📌 '+aname(m)}));
-    board=a.concat(b).sort((x,y)=>x.due<y.due?-1:1).slice(0,7).map(x=>x.l);
-  }
-  async function loadSeats(){
-    if(!room) return; const r=room, d=await S.get('room:'+r.code,true)||{}; if(r!==room) return;
-    const nx=(d.messages||[]).filter(isTask).slice(0,8).map(m=>({id:m.id,title:ttl(m),link:m.link||'',due:m.due||'',who:m.who||null}));
-    const split=new Set((d.messages||[]).map(m=>m&&m.kickOf).filter(Boolean)), td=homeDue.filter(m=>!split.has(akey(m)));
-    const changed=JSON.stringify([nx,td.map(akey)])!==JSON.stringify([seats,todo.map(akey)]);
-    seats=nx; todo=td; mkBoard(d.messages||[]);
-    if(changed&&$('#mtSeatBox').classList.contains('on')) drawSeats();
-    if(mySeat&&!seats.some(x=>x.id===mySeat)){ mySeat=null; sitAt=0; retrack(); }
-    if(todo.length&&seats.length<8&&!asked){ asked=true; aiSay=seats.length?'새 과제가 있어요. 할 일 나눠 줄까요?':'과제 읽고 할 일 나눠 줄까요?'; aiT=8; }
-  }
-  const people=()=>[{k:me.id,n:myName(),seat:mySeat,sitAt},...[...peers].filter(([k])=>!k.includes('#')).map(([k,p])=>({k,n:p.n,seat:p.seat,sitAt:p.sitAt}))];
-  /* 같은 책상에 둘이 앉으면 먼저 앉은 사람 (같으면 ID 순) — 모든 기기가 같은 답을 낸다 */
-  const ownerOf=id=>people().filter(x=>x.seat===id).sort((a,b)=>(a.sitAt-b.sitAt)||(a.k<b.k?-1:1))[0]||null;
-  const seatTitle=id=>(seats.find(x=>x.id===id)||{}).title||'할 일';
-  function retrack(){ if(ch) try{ ch.track(meta()); }catch(e){} seatCheck(); }
-  function seatCheck(){
-    if(!me) return;
-    if(mySeat){ const o=ownerOf(mySeat); if(o&&o.k!==me.id){ mySeat=null; sitAt=0; toast(iga(o.n)+' 먼저 앉았어요'); if(ch) try{ ch.track(meta()); }catch(e){} } }
-    if($('#mtSeatBox').classList.contains('on')) drawSeats();
-  }
-  async function sit(id){
-    const o=ownerOf(id); if(o&&o.k!==me.id){ toast(iga(o.n)+' 앉아 있어요'); return; }
-    mySeat=id; sitAt=Date.now();
-    const i=seats.findIndex(x=>x.id===id), pos=SEATPOS[i]; if(pos){ me_.x=pos[0]*T; me_.y=pos[1]*T+44; sendPos(true); }   /* 책상에 앉음 (일어나면 책상 앞에 선다) */
-    retrack(); const st=seats[i];
-    if(st&&!(st.who&&st.who.uid===me.id)) await setTask(id,{who:{uid:me.id,name:myName()}});   /* 앉으면 내가 담당 */
-    toast(`'${seatTitle(id)}' 맡았어요`);
-  }
-  function stand(){ if(!mySeat) return; mySeat=null; sitAt=0; retrack(); }
-  async function saveSeats(fn){
-    if(!room||isRO(room)){ toast('보기만 할 수 있는 방이에요'); return false; }
-    const list=await readList(room), nl=fn(list); await saveList(room,nl);
-    if(cur&&cur.id===room.id&&!briefOn){ msgs=nl; drawStream(true); }
-    await loadSeats(); drawSeats(); return true;
-  }
-  const setTask=(id,patch)=>saveSeats(l=>l.map(m=>m&&m.id===id?{...m,...patch}:m));
-  async function addSeat(t){
-    t=String(t||'').trim().slice(0,30); if(!t) return false;
-    if(seats.length>=8){ toast('책상은 8개까지예요'); return false; }
-    if(!room||isRO(room)){ toast('보기만 할 수 있는 방이에요'); return false; }
-    await addTasks(room,[{t}]); await loadSeats(); drawSeats(); return true;
-  }
-  async function setLink(id,url){
-    url=String(url||'').trim();
-    if(url&&!/^https:\/\/\S+$/i.test(url)){ toast('https:// 로 시작하는 주소를 넣어 주세요'); return; }
-    await setTask(id,{link:url});
-  }
-  async function doneSeat(id){ if(mySeat===id) stand(); await setTask(id,{done:true}); toast(`'${seatTitle(id)}' 완료!`); }
-  async function delSeat(id){ if(ownerOf(id)){ toast('누가 앉아 있는 책상은 지울 수 없어요'); return; } await saveSeats(l=>l.filter(m=>!(m&&m.id===id))); }
-  /* 과제를 읽고 할 일을 나눠 책상에 놓는다 */
-  async function plan(m){
-    if(!room||isRO(room)) return; const r=room, n=8-seats.length; if(n<=0){ toast('책상은 8개까지예요'); return; }
-    toast(aiKey?'담다가 과제를 읽는 중… (과제 설명이 구글 Gemini로 보내져요)':'기본 계획표로 나누는 중…'); aiSay='과제 읽는 중…'; aiT=20;
-    const p=await KICK.planFor(aname(m),(m.lms&&m.lms.desc)||m.desc||'',m.due,r); if(r!==room) return;
-    const ts=(p.tasks||[]).slice(0,n).map(x=>({t:x.t,due:x.due,from:akey(m)}));
-    await addTasks(r,ts); await loadSeats(); drawSeats();
-    aiSay=`할 일 ${ts.length}개를 책상에 놓았어요`; aiT=6;
-  }
-  function openSeats(focus){ seatFocus=focus||null; $('#mtSeatBox').classList.add('on'); $('#mtDocBox').classList.remove('on');
-    drawSeats(); loadSeats(); }
-  function drawSeats(){
-    const box=$('#mtSeatList'); box.replaceChildren(); const ro=!room||isRO(room), mem=roomMem(room);
-    if(todo.length&&seats.length<8&&!ro){   /* 아직 안 나눈 과제: 읽고 나눠 줄까요? */
-      const d=el('div','seat ask'), h=el('b'), row=el('div','row'); h.textContent=seats.length?'새 과제가 있어요. 할 일 나눠 줄까요?':'과제 읽고 할 일 나눠 줄까요?';
-      for(const m of todo.slice(0,3)){ const b=el('button','pri'); b.type='button'; b.textContent=aname(m)+' · ~'+md(m.due); b.onclick=()=>{ b.disabled=true; plan(m); }; row.appendChild(b); }
-      d.append(h,row); box.appendChild(d);
-    }
-    for(const st of seats){
-      const o=ownerOf(st.id), mine=o&&o.k===me.id;
-      const d=el('div','seat'+(seatFocus===st.id?' hl':'')), tl=el('div','ttl'), h=el('b'), stx=el('div','st'), row=el('div','row');
-      h.textContent=st.title; tl.appendChild(h);
-      if(!ro){ const ed=el('button','ic'); ed.type='button'; ed.setAttribute('aria-label','이름 바꾸기'); ed.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
-        ed.onclick=()=>{ const i=el('input'); i.value=st.title; i.maxLength=30; tl.replaceChildren(i); i.focus();
-          const go=async()=>{ const v=i.value.trim(); if(v&&v!==st.title) await setTask(st.id,{text:'[할 일] '+v}); else drawSeats(); };
-          i.onkeydown=e=>{ if(e.key==='Enter') go(); if(e.key==='Escape') drawSeats(); }; i.onblur=go; };
-        tl.appendChild(ed); }
-      stx.textContent=o?(mine?'내가 작업 중':o.n+' 작업 중'):'비어 있음';
-      const btn=(t,f,pri)=>{ const b=el('button',pri?'pri':''); b.type='button'; b.textContent=t; b.onclick=f; row.appendChild(b); };
-      if(mine) btn('일어나기',stand,1); else if(!o) btn('앉아서 맡기',()=>sit(st.id),1);
-      if(!ro){
-        const ws=el('select'); ws.setAttribute('aria-label','담당'); ws.innerHTML='<option value="">담당 없음</option>'+mem.map(x=>`<option value="${esc(x.uid)}">${esc(x.name)}</option>`).join('');
-        if(st.who&&!mem.some(x=>x.uid===st.who.uid)) ws.insertAdjacentHTML('beforeend',`<option value="${esc(st.who.uid)}">${esc(st.who.name)}</option>`);
-        ws.value=st.who?st.who.uid:''; ws.onchange=()=>{ const w=mem.find(x=>x.uid===ws.value)||(st.who&&st.who.uid===ws.value?st.who:null); setTask(st.id,{who:w?{uid:w.uid,name:w.name}:null}); };
-        const di=el('input'); di.type='date'; di.value=st.due||''; di.setAttribute('aria-label','마감'); di.onchange=()=>setTask(st.id,{due:di.value||null,dueTime:di.value?'23:59':null});
-        row.append(ws,di);
-      }
-      if(st.link){ const a=el('a'); a.href=st.link; a.target='_blank'; a.rel='noopener'; a.textContent='문서 열기 ↗'; row.appendChild(a); }
-      if(!ro){
-        btn(st.link?'링크 바꾸기':'문서 링크',()=>{ if(d.querySelector('input[type=url]')) return; const i=el('input'); i.type='url'; i.placeholder='https://'; i.value=st.link||'';
-          i.onkeydown=e=>{ if(e.key==='Enter') setLink(st.id,i.value); }; const ok=el('button','pri'); ok.textContent='저장'; ok.type='button'; ok.onclick=()=>setLink(st.id,i.value); d.append(i,ok); i.focus(); });
-        btn('완료',()=>doneSeat(st.id));
-        if(!o) btn('지우기',()=>delSeat(st.id));
-      }
-      d.append(tl,stx,row); box.appendChild(d);
-    }
-    $('#mtSeatBox .sbadd').style.display=ro?'none':'';
-  }
-  /* 작업대: 위판(나무) + 앞판(이름표). 주인이 있으면 그 사람이 책상 뒤에 앉아 노트북으로 일하고, 화면이 켜진다 */
-  function drawSeatsOnMap(g,t){
-    const ppl=new Map(people().map(x=>[x.k,x]));
-    seats.forEach((st,i)=>{ const pos=SEATPOS[i]; if(!pos) return; const x=pos[0]*T, y=pos[1]*T, o=ownerOf(st.id), wn=st.who&&st.who.name;
-      const wood=MEET_THEMES[theme].table;
-      /* 앉은 사람 (책상보다 먼저 그려서 아랫몸은 책상에 가려진다) */
-      if(o){ const av=o.k===me.id?av_():((peers.get(o.k)||{}).av); g.save(); g.translate(x,y-2); g.scale(1.35,1.35);
-        drawAvatar(g,0,0,av,{t,sit:true,dir:1,seed:i,say:o.k===me.id?(me_.sayT>0?me_.say:null):((peers.get(o.k)||{}).sayT>0?peers.get(o.k).say:null)}); g.restore(); }
-      /* 그림자·위판·앞판 */
-      g.fillStyle='rgba(0,0,0,.18)'; roundRect(g,x-42,y+4,84,30,6); g.fill();
-      g.fillStyle=wood[1]; roundRect(g,x-40,y-12,80,20,5); g.fill();
-      g.fillStyle=wood[0]; g.fillRect(x-40,y+6,80,20);
-      g.fillStyle='rgba(0,0,0,.15)'; g.fillRect(x-40,y+6,80,2);
-      /* 책상 위 물건: 노트북(켜지면 빛남)·서류·컵 */
-      g.fillStyle='#9AA3AE'; g.fillRect(x-14,y-11,24,13); g.fillStyle=o?`rgba(150,220,255,${.75+Math.sin(t*3)*.15})`:'#6B7480'; g.fillRect(x-12,y-9,20,9);
-      if(o){ g.fillStyle='#2E6A63'; for(let k=0;k<3;k++) g.fillRect(x-10,y-7+k*2.6,4+((Math.floor(t*4)+k)%3)*4,1.4); }
-      g.fillStyle='#FFFFFF'; g.fillRect(x+16,y-8,12,10); g.fillStyle='#D0D4DA'; g.fillRect(x+18,y-6,8,1); g.fillRect(x+18,y-3,7,1);
-      g.fillStyle='#F4F1DE'; g.beginPath(); g.arc(x-30,y-3,4,0,Math.PI*2); g.fill(); g.fillStyle='#6F4E37'; g.beginPath(); g.arc(x-30,y-3,2.6,0,Math.PI*2); g.fill();
-      /* 앞판 이름표 */
-      g.fillStyle=o?'#FFE3CC':'#E3F4E5'; roundRect(g,x-36,y+9,72,14,4); g.fill(); g.strokeStyle=o?'#E07A5F':'#5DBB63'; g.lineWidth=1.5; g.stroke();
-      g.fillStyle='#1B2024'; g.font='bold 9px sans-serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(fit(g,wn?st.title+' · '+wn:st.title,64),x,y+16.5);
-    });
-  }
-  const av_=()=>av;
-  /* 책상에 앉아 있는 사람은 걸어 다니는 캐릭터로 따로 그리지 않는다 */
-  const seatedSet=()=>{ const s_=new Set(); for(const st of seats){ const o=ownerOf(st.id); if(o) s_.add(o.k); } return s_; };
-  function seatAt(x,y){ for(let i=0;i<seats.length;i++){ const pos=SEATPOS[i]; if(pos&&Math.abs(x-pos[0]*T)<=42&&y>=pos[1]*T-40&&y<=pos[1]*T+28) return seats[i]; } return null; }
-  /* 담다가 회의 대화를 받아 적는다 (회의록을 만들기 전까지는 이 기기에만) */
-  let log=[], aiSay=null, aiT=0;
-  function heard(n,s){ log.push({n,s,t:Date.now()}); if(log.length>400) log.shift(); }
-  function emo(e){ me_.emo=e; me_.emoT=0; send({t:'emo',e}); }
-  /* 팀원 초대: 이 팀플방 코드 */
-  async function invite(){
-    if(!room||!room.code) return; const url=inviteUrl(room.code), text=`'${room.name}' 초대예요. 눌러서 들어와요 👉`;
-    if(navigator.share){ try{ await navigator.share({title:'담다 팀플방 초대',text,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-    try{ await navigator.clipboard.writeText(text+' '+url); toast('초대 링크를 복사했어요'); }catch(e){ toast(url); }
-  }
-  /* AI 회의 정리: 받아 적은 대화 → 그날 회의록(요약·결정·할 일·대화)에 한 회차로 붙인다 */
-  const hhmm=ts=>{ const d=new Date(ts); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
-  async function summarize(){
-    if(!room) return;
-    if(!log.length){ toast('아직 받아 적은 말이 없어요. 가운데 책상에 모여 말해 보세요'); return; }
-    if(isRO(room)){ toast('보기만 할 수 있는 방이에요'); return; }
-    const r=room, talk=log.splice(0);   /* 정리하는 동안 들어온 말은 다음 정리로 */
-    const names=[...new Set([myName(),...talk.map(x=>x.n)])];
-    aiSay='회의록 쓰는 중…'; aiT=30; toast('회의록을 만드는 중…');
-    let plan=null;
-    if(aiKey){
-      try{
-        const out=await gText({json:true,temperature:.2,maxTokens:1600,
-          system:'대학 팀플 회의를 음성으로 받아 적은 대화를 회의록으로 정리한다. 받아 적기라 맞춤법·띄어쓰기가 틀릴 수 있으니 뜻으로 읽는다. JSON 하나로만 답한다: {"title":"회의 주제(15자 이내)","summary":["논의한 내용 한 줄",...최대5],"decisions":["결정",...],"tasks":[{"t":"할 일(20자 이내)","who":"참석자 이름 또는 빈 문자열","due":"YYYY-MM-DD 또는 빈 문자열"}]}. 오늘은 '+todayKey()+'. 참석자: '+names.join(', ')+'. 대화에 없는 내용은 지어내지 않는다.',
-          parts:[{text:talk.map(x=>x.n+': '+x.s).join('\n').slice(-28000)}]});
-        plan=JSON.parse(out);
-      }catch(e){ console.warn('회의 정리 실패',e); }
-    }
-    const arr=v=>Array.isArray(v)?v.map(x=>String(x)).filter(Boolean):(v?[String(v)]:[]);   /* AI 가 배열 대신 글로 답해도 */
-    if(!plan||!Array.isArray(plan.tasks)){ const f=KICK.fromTalk(talk,names); plan={title:'',summary:[],decisions:f.decisions,tasks:f.tasks}; }   /* AI 가 꺼져 있으면 '할게·맡을게' 말로 찾기 */
-    const ses={at:talk[0].t,end:talk[talk.length-1].t,who:names,title:String(plan.title||'').slice(0,30),summary:arr(plan.summary).slice(0,8),decisions:arr(plan.decisions).slice(0,10),
-      tasks:(plan.tasks||[]).slice(0,12).map(x=>({t:String(x&&x.t||'').slice(0,40),who:String(x&&x.who||'').slice(0,10),due:/^\d{4}-\d\d-\d\d$/.test(x&&x.due||'')?x.due:''})).filter(x=>x.t),
-      talk:talk.slice(-300).map(x=>({n:String(x.n).slice(0,10),s:String(x.s).slice(0,200),t:x.t}))};
-    const day=todayKey(), id='md'+day.replace(/-/g,'');
-    const list=await readList(r), old=list.find(m=>m&&m.id===id&&m.type==='meetdoc');
-    const doc={...(old||{id,type:'meetdoc',date:day,file:null,ts:Date.now(),due:null,dueStart:null,dueTime:null,done:false}),sessions:[...((old&&old.sessions)||[]),ses]};
-    doc.text='📝 '+md(day)+' 회의록'+(doc.sessions.map(x=>x.title).filter(Boolean).length?' · '+doc.sessions.map(x=>x.title).filter(Boolean).join(', '):'');
-    const nl=old?list.map(m=>m===old?doc:m):list.concat(doc);
-    await saveList(r,nl); if(cur&&cur.id===r.id&&!briefOn){ msgs=nl; drawStream(true); }
-    aiSay='회의록을 남겼어요 📝'; aiT=6;
-    openDocs(id);
-  }
-  /* 회의록: 날짜마다 한 장, 그날 회의가 여러 번이면 회차로 쌓인다 */
-  let docOpen=null;
-  function openDocs(focus){ if(focus) docOpen=focus; $('#mtSeatBox').classList.remove('on'); $('#mtDocBox').classList.add('on'); drawDocs(); }
-  async function drawDocs(){
-    if(!room) return; const r=room, list=await readList(r); if(r!==room) return;
-    const ds=list.filter(m=>m&&m.type==='meetdoc'&&Array.isArray(m.sessions)).sort((a,b)=>a.date<b.date?1:-1);
-    const box=$('#mtDocList'), WD='일월화수목금토';
-    if(!ds.length){ const e=el('p','pdesc'); e.textContent='아직 회의록이 없어요'; box.replaceChildren(e); return; }
-    box.replaceChildren(...ds.flatMap(m=>{
-      const k=el('button','dk'), b=el('b'), n=el('span'); k.type='button';
-      b.textContent=md(m.date)+' ('+WD[new Date(m.date+'T12:00').getDay()]+') 회의록'; n.textContent=m.sessions.length+'회'+(docOpen===m.id?' ▴':' ▾'); k.append(b,n);
-      k.onclick=()=>{ docOpen=docOpen===m.id?null:m.id; drawDocs(); };
-      if(docOpen!==m.id) return [k];
-      const d=el('div','doc');
-      m.sessions.forEach((x,i)=>{ const sd=el('div','ses');
-        const h=el('h4'); h.textContent=(m.sessions.length>1?(i+1)+'차 · ':'')+(x.title||'회의'); const tm=el('div','tm'); tm.textContent=hhmm(x.at)+'–'+hhmm(x.end)+' · 참석 '+(x.who||[]).join(', '); sd.append(h,tm);
-        const sec=(t,items)=>{ if(!items.length) return; const hh=el('h4'); hh.textContent=t; const ul=el('ul'); for(const it of items){ const li=el('li'); li.textContent=it; ul.appendChild(li); } sd.append(hh,ul); };
-        sec('논의',x.summary||[]); sec('결정',x.decisions||[]); sec('할 일',(x.tasks||[]).map(t=>t.t+(t.who?' · '+t.who:'')+(t.due?' · ~'+md(t.due):'')));
-        if((x.talk||[]).length){ const dt=el('details'), sm=el('summary'); sm.textContent='받아 적은 대화 '+x.talk.length+'줄'; const ul=el('ul');
-          for(const l of x.talk){ const li=el('li'); li.textContent=l.n+': '+l.s; ul.appendChild(li); } dt.append(sm,ul); sd.appendChild(dt); }
-        d.appendChild(sd); });
-      return [k,d]; }));
-  }
-  function nextTheme(){ if(!room) return; const ks=Object.keys(MEET_THEMES); theme=ks[(ks.indexOf(theme)+1)%ks.length];
-    try{ localStorage.setItem('damda:meetTheme:'+room.rid,theme); }catch(e){} }
-  /* 누르면 순간이동: 가운데 책상(회의) · 할 일 책상. 빈 곳을 누르면 아무 일도 없다 */
-  const TSPOT=[[8.5,5.32,1],[10,5.32,1],[11.5,5.32,-1],[8.5,7.95,1],[10,7.95,1],[11.5,7.95,-1]];
-  function jump(x,y,d){ me_.x=x; me_.y=y; if(d) me_.dir=d; sendPos(true); }
-  function goTable(){
-    if(mySeat) stand();
-    if(atTable()) return;
-    const busy=([x,y])=>[...peers].some(([k,p])=>!k.includes('#')&&Math.hypot(p.tx-x*T,p.ty-y*T)<12);
-    const sp=TSPOT.find(s_=>!busy(s_))||TSPOT[0]; jump(sp[0]*T,sp[1]*T,sp[2]);
-  }
-  function goDesk(st){
-    const i=seats.indexOf(st), pos=SEATPOS[i]; if(!pos) return;
-    if(mySeat!==st.id){ if(mySeat) stand(); jump(pos[0]*T,pos[1]*T+44); }
-    openSeats(st.id);
-  }
-  function tap(e){ const r=cv().getBoundingClientRect(); const x=(e.clientX-r.left-C.ox)/C.sc, y=(e.clientY-r.top-C.oy)/C.sc;
-    const st=seatAt(x,y); if(st){ goDesk(st); return; }
-    if(x>7.5*T-20&&x<12.5*T+20&&y>5.5*T-28&&y<7.5*T+28){ goTable(); return; }
-    if(Math.abs(x-13.4*T)<=22&&y>=3*T-56&&y<=3*T+6) openSeats(); }   /* 담다를 누르면 할 일 */
-  return {open,leave,emo,summarize,openDocs,invite,nextTheme,voice,tap,openSeats,addSeat,sit,stand,setLink,setTask,seatsState:()=>({seats:seats.map(x=>({id:x.id,t:x.title,who:x.who&&x.who.name,due:x.due,owner:(ownerOf(x.id)||{}).n||null})),mySeat,board}),get state(){ return {me:me_,voice:{on:!!mic,pcs:[...pcs].map(([k,x])=>({k,st:x.pc.connectionState,audio:!!x.audio,vol:x.audio?Math.round(x.audio.volume*100)/100:null,lv:x.level?Math.round(x.level()*1000)/1000:0}))},peers:[...peers].filter(([k])=>!k.includes('#')).map(([k,p])=>({k,n:p.n,x:Math.round(p.x),y:Math.round(p.y),say:p.sayT>0?p.say:null})),board}; }};
-})();
-$('#btnMeet').onclick=async()=>{ const b=$('#btnMeet'); if(!cur||b._busy) return; b._busy=1;
-  try{ const t=isTeamRm(cur)?cur:await ensureTeam(cur); if(t) await MEET.open(t); }finally{ b._busy=0; } };
-$('#mtClose').onclick=()=>{ $('#meetview').classList.remove('on'); MEET.leave(); };
-$('#mtCv').addEventListener('pointerdown',e=>MEET.tap(e));
-document.querySelectorAll('#mtEmo button').forEach(b=>b.onclick=()=>MEET.emo(b.dataset.e));
-$('#mtSum').onclick=()=>MEET.summarize();
-$('#mtDoc').onclick=()=>MEET.openDocs();
-$('#mtDocClose').onclick=()=>$('#mtDocBox').classList.remove('on');
-$('#mtInvite').onclick=()=>MEET.invite();
-$('#mtTheme').onclick=()=>MEET.nextTheme();
-$('#mtSeatBtn').onclick=()=>MEET.openSeats();
-$('#mtSeatClose').onclick=()=>$('#mtSeatBox').classList.remove('on');
-$('#mtSeatAdd').onclick=async()=>{ if(await MEET.addSeat($('#mtSeatNew').value)) $('#mtSeatNew').value=''; };
-$('#mtSeatNew').onkeydown=e=>{ if(e.key==='Enter'&&!e.isComposing) $('#mtSeatAdd').click(); };
-$('#mtMic').onclick=()=>MEET.voice();
 /* 처음 쓰는 사람 안내: 한 번만 뜬다 (건너뛰어도 다시 안 뜸) */
-const ONB='damda:onb'; let obS=0, obAv=null;
+const ONB='damda:onb'; let obS=0;
 function obShow(i){ obS=i; document.querySelectorAll('#shOnb .obstep').forEach(x=>x.classList.toggle('on',+x.dataset.s===i));
   document.querySelectorAll('#shOnb .obdots i').forEach((x,k)=>x.classList.toggle('on',k===i));
-  $('#obNext').textContent=i===2?'시작하기':i===1?'나중에 할게요':'다음'; $('#obSkip').style.visibility=i===2?'hidden':'';
-  if(i===1&&aiKey){ $('#obAiOn').textContent='켜져 있어요 ✓'; $('#obAiOn').disabled=true; } }
+  $('#obNext').textContent=i===1?'시작하기':'나중에 할게요'; $('#obSkip').style.visibility=i===1?'hidden':'';
+  if(i===0&&aiKey){ $('#obAiOn').textContent='켜져 있어요 ✓'; $('#obAiOn').disabled=true; } }
 async function maybeOnboard(){
   let seen=false; try{ seen=!!localStorage.getItem(ONB); localStorage.setItem(ONB,'1'); }catch(e){ seen=true; }
-  if(seen||await S.get('avatar')) return;
-  obAv=await myAvatar(); open('#shOnb'); obShow(0); dressUI('#ob',()=>obAv,v=>{ obAv=v; });
+  if(seen||await S.get('avatar')) return;   /* 예전에 캐릭터를 고른 사람은 이미 써 본 사람 */
+  open('#shOnb'); obShow(0);
 }
-async function obSaveAv(){ if(obAv){ await S.set('avatar',obAv); palAv=obAv; } }
-$('#obNext').onclick=async()=>{ if(obS===0) await obSaveAv(); if(obS<2) obShow(obS+1); else $('#shOnb').classList.remove('on'); };
-$('#obSkip').onclick=async()=>{ await obSaveAv(); $('#shOnb').classList.remove('on'); };
-$('#obAiOn').onclick=()=>{ setAiSrv(true); toast('AI 담다를 켰어요'); obShow(2); };
+$('#obNext').onclick=()=>{ if(obS<1) obShow(obS+1); else $('#shOnb').classList.remove('on'); };
+$('#obSkip').onclick=()=>$('#shOnb').classList.remove('on');
+$('#obAiOn').onclick=()=>{ setAiSrv(true); toast('AI 담다를 켰어요'); obShow(1); };
 $('#obLms').onclick=()=>{ $('#shOnb').classList.remove('on'); openHy(); if(!lsGet(HY_STORE)) open('#shHyNote'); };
-$('#avOk').onclick=async()=>{ await S.set('avatar',palAv); $('#shPal').classList.remove('on'); toast('캐릭터를 바꿨어요'); };
-
-/* ---------- 5바퀴: AI 팀플 매니저 ---------- */
-const addDays=(k,n)=>{ const d=new Date(k+'T00:00'); d.setDate(d.getDate()+n); return dkey(d); };
-const roomMem=r=>(r&&r._mem&&r._mem.length?r._mem:(me?[{uid:me.id,name:RS.myName()}]:[]));
-/* 할 일을 방에 넣는다 (담당자 who, 원래 과제 from) */
-async function addTasks(r,tasks,extra){
-  const list=await readList(r); let ts=Date.now();
-  const add=(extra||[]).map(t=>({id:'m'+(ts++).toString(36),type:'memo',file:null,ts:ts,due:null,dueStart:null,dueTime:null,done:false,...t}));
-  for(const t of tasks){
-    if(!t.t) continue;
-    add.push({id:'m'+(ts++).toString(36)+Math.random().toString(36).slice(2,4),type:'memo',text:'[할 일] '+t.t,file:null,ts,due:t.due||null,dueStart:null,dueTime:t.due?'23:59':null,done:false,
-      ...(t.who&&t.who.uid?{who:{uid:t.who.uid,name:t.who.name}}:{}),...(t.from?{kickOf:t.from}:{})});
-  }
-  if(isRO(r)) return 0;
-  const nl=list.concat(add); await saveList(r,nl);
-  if(cur&&cur.id===r.id&&!briefOn){ msgs=nl; drawStream(); }
-  return add.length;
-}
-/* 팀 과제 → 할 일 나누기 (팀플방 책상으로 놓인다) */
-const KICK=(()=>{
-  /* AI 계획: 할 일 4~7개, 중간 마감(초안 D-7·검토 D-3), 역할 추천. 실패하면 기본 틀 */
-  async function planFor(title,desc,due,r){
-    const today=todayKey(), last=due&&due>=today?due:addDays(today,14), mem=roomMem(r).map(x=>x.name);
-    if(aiKey){
-      try{
-        const out=await gText({json:true,temperature:.3,maxTokens:1200,
-          system:'대학 팀 과제를 받아 팀플 계획을 짠다. JSON 하나로만: {"note":"과제 핵심 한두 줄(채점·제출 조건)","tasks":[{"t":"할 일(20자 이내)","due":"YYYY-MM-DD","role":"역할 이름"}]}. 할 일 4~7개, 날짜는 오늘('+today+') 이후 최종 마감('+last+') 이하, 초안은 마감 7일 전·검토는 3일 전 무렵, 마지막은 제출. 팀원 '+mem.length+'명. 설명에 없는 조건은 지어내지 않는다.',
-          parts:[{text:'과제: '+title+'\n설명: '+(desc||'(없음)')}]});
-        const o=JSON.parse(out);
-        if(Array.isArray(o.tasks)&&o.tasks.length) return {note:String(o.note||''),tasks:assign(o.tasks.map(x=>({t:String(x.t||'').slice(0,40),due:clampDue(x.due,today,last),role:String(x.role||'')})),r)};
-      }catch(e){ console.warn('AI 계획 실패',e); }
-    }
-    return {note:aiKey?'':'AI가 꺼져 있어서 기본 계획표로 짰어요. 홈 위쪽 별(AI 담다)을 켜면 과제 설명을 읽고 맞춤 계획을 짜요.',tasks:assign(template(today,last),r)};
-  }
-  const clampDue=(d,a,b)=>!/^\d{4}-\d\d-\d\d$/.test(d||'')?b:d<a?a:d>b?b:d;
-  function template(today,last){
-    const span=Math.max(1,Math.round((new Date(last)-new Date(today))/864e5)), at=f=>addDays(today,Math.max(0,Math.min(span,Math.round(span*f))));
-    const later=(x,y)=>x>y?x:y, steps=[['주제·역할 정하기',at(.08),'팀장'],['자료조사',at(.3),'자료조사'],['초안 작성',later(at(.5),addDays(last,-7)),'작성'],
-      ['발표 자료 만들기',later(at(.65),addDays(last,-4)),'PPT'],['검토·피드백',later(at(.8),addDays(last,-3)),'검토'],['최종 정리·제출',last,'팀장']];
-    let prev=today;
-    return steps.map(([t,due,role])=>{ due=later(due,prev); if(due>last) due=last; prev=due; return {t,due,role}; });
-  }
-  /* 역할 → 사람 (돌아가며) */
-  function assign(tasks,r){ const mem=roomMem(r); let i=0; return tasks.map(t=>({...t,who:t.who&&typeof t.who==='string'?(mem.find(x=>x.name===t.who)||null):(mem.length>1?mem[(i++)%mem.length]:null)})); }
-  /* 말에서 할 일·결정 찾기 (AI 키가 없을 때): '자료조사 내가 할게', '우진이 설문지 만들어줘', '주제는 ○○로 가자' */
-  function fromTalk(log,names){
-    const tasks=[], decisions=[];
-    const ASK=/(할게요?|하겠(어요|습니다)?|맡을게요?|맡아\s*줘|맡아\s*주세요|[해아어]\s*줘|[해아어]\s*주세요|담당할게요?)/;
-    const tidy=t=>{ t=t.trim().replace(/^(좋아요?|그럼|응|네|넵|오케이|ok|ㅇㅋ|아|음)[\s,!.]*/i,'')
-      .replace(/(^|\s)(내가|제가|나는|저는|나도|저도|난|전|나|저)(?=\s|$)/g,' ').replace(/\s+/g,' ').trim()
-      .replace(/(는|은|도|를|을|이랑|하고)$/,'').trim();
-      return /(만들|정리하|조사하|준비하|찾|쓰|하)$/.test(t)?t+'기':t; };   /* '설문지 만들' → '설문지 만들기' */
-    for(const x of log){
-      if(/(가자|하자|로\s*정하|로\s*결정|정했|결정했)/.test(x.s)&&!ASK.test(x.s)) decisions.push(x.s.replace(/\s*(로\s*)?(가자|하자).*$/,'').slice(0,40));
-      const m=ASK.exec(x.s); if(!m) continue;
-      const other=names.find(n=>n!==x.n&&n.length>=2&&x.s.includes(n));
-      let t=x.s.slice(0,m.index);
-      if(other) t=t.replace(new RegExp(other.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(이가|이|가|님|아|야|씨)?\\s*'),'');
-      t=tidy(t);
-      if(!t) continue;
-      const who=other||x.n, key=t.replace(/\s/g,'');
-      const same=tasks.find(y=>{ const k=y.t.replace(/\s/g,''); return k.includes(key)||key.includes(k); });   /* 부탁과 대답이 같은 일이면 하나로 */
-      if(same){ if(key.length>same.t.replace(/\s/g,'').length) same.t=t; same.who=who; continue; }
-      tasks.push({t:t.slice(0,30),who,due:''});
-    }
-    return {summary:log.slice(-3).map(x=>x.n+': '+x.s),decisions,tasks};
-  }
-  return {fromTalk,planFor,template};
-})();
-
-/* 투표: 투표 카드(poll) 하나 + 사람마다 자기 표(vote) 하나 — 각자 자기 표만 고쳐서 서로 덮어쓰지 않는다.
-   이름과 항목은 만드는 사람이 정한다 (예전 '회의 시간 투표'의 slots 도 그대로 보인다) */
-const POLL=(()=>{
-  const DOW='일월화수목금토', SLOT=/^\d{4}-\d\d-\d\d \d\d:\d\d$/;
-  const tlabel=s=>{ const d=new Date(s.replace(' ','T')); return `${d.getMonth()+1}/${d.getDate()}(${DOW[d.getDay()]}) ${s.slice(11)}`; };
-  const custom=m=>Array.isArray(m.opts);
-  const optsOf=m=>custom(m)?m.opts.filter(x=>typeof x==='string'&&x.trim()).map(x=>x.slice(0,40)).slice(0,10)
-    :Array.isArray(m.slots)?m.slots.filter(x=>typeof x==='string'&&SLOT.test(x)).slice(0,10):[];
-  const lab=(m,s)=>custom(m)?s:tlabel(s);
-  async function create(r,title,opts){
-    if(!r||isRO(r)){ toast('보기만 할 수 있는 방이에요'); return false; }
-    title=String(title||'').trim().slice(0,40);
-    opts=[...new Set((opts||[]).map(x=>String(x).trim().slice(0,40)).filter(Boolean))].slice(0,10);
-    if(!title){ toast('투표 이름을 적어 주세요'); return false; }
-    if(opts.length<2){ toast('항목을 두 개 이상 적어 주세요'); return false; }
-    await addTasks(r,[],[{id:'p'+Date.now().toString(36),type:'poll',text:'🗳 '+title,title,opts}]);
-  }
-  /* 표는 사람마다 하나. 남 이름으로 넣은 표(서버 작성자 ≠ by)는 세지 않는다 */
-  const votesOf=(list,pid)=>{ const by=new Map(); for(const v of list){ if(!(v&&v.type==='vote'&&v.poll===pid&&typeof v.by==='string')) continue;
-    if(v._by&&(v._by!==v.by||(v._ed&&v._ed!==v.by))) continue; by.set(v.by,{...v,slots:Array.isArray(v.slots)?v.slots:[]}); } return [...by.values()]; };
-  /* ctx: 어느 방의 어떤 목록에 표를 넣을지 — 채팅방에서는 지금 방, 팀플방 화면에서는 팀플방 */
-  const chatCtx=()=>({room:cur,list:msgs,save:async nl=>{ msgs=nl; drawStream(true); await persist(); }});
-  function node(m,ctx){
-    ctx=ctx||chatCtx();
-    const box=el('div','poll'), vs=votesOf(ctx.list,m.id), mine=vs.find(v=>me&&v.by===me.id), os=optsOf(m);
-    const cnt=s=>vs.filter(v=>(v.slots||[]).includes(s)); const best=Math.max(0,...os.map(s=>cnt(s).length));
-    for(const s of os){
-      const b=el('button','slot'+(mine&&(mine.slots||[]).includes(s)?' on':'')+(best&&cnt(s).length===best?' best':'')); b.type='button';
-      const who=cnt(s).map(v=>memName(ctx.room,v.by)).join(', ');
-      b.innerHTML=`<span>${esc(lab(m,s))}</span><span class="nm">${esc(who)}</span><span class="c">${cnt(s).length}</span>`;
-      b.onclick=e=>{ e.stopPropagation(); toggle(m,s,ctx); };
-      box.appendChild(b);
-    }
-    if(m.fixed&&os.includes(m.fixed)){ const f=el('div','mwho'); f.textContent='✅ '+lab(m,m.fixed); box.appendChild(f); }
-    else if(best&&!(ctx.room&&isRO(ctx.room))){ const f=el('button','btn fix'); f.textContent='가장 많은 표로 정하기'; f.onclick=e=>{ e.stopPropagation(); fix(m,ctx); }; box.appendChild(f); }
-    return box;
-  }
-  async function toggle(m,s,ctx){
-    if(!ctx.room||!me||isRO(ctx.room)) return;
-    const id='v'+LMSP.hash(m.id+' '+me.id), old=ctx.list.find(x=>x.id===id);
-    const cur_=new Set(old?old.slots:[]); cur_.has(s)?cur_.delete(s):cur_.add(s);
-    const v={id,type:'vote',poll:m.id,by:me.id,name:(roomMem(ctx.room).find(x=>x.uid===me.id)||{}).name||RS.myName(),slots:[...cur_],text:'',ts:old?old.ts:Date.now()};
-    await ctx.save(old?ctx.list.map(x=>x.id===id?v:x):ctx.list.concat(v));
-  }
-  async function fix(m,ctx){
-    if(!ctx.room||isRO(ctx.room)){ toast('보기만 할 수 있는 방이에요'); return; }
-    if(m.fixed) return;
-    const vs=votesOf(ctx.list,m.id); let best=null, n=-1; for(const s of optsOf(m)){ const c=vs.filter(v=>(v.slots||[]).includes(s)).length; if(c>n){ n=c; best=s; } }
-    if(!best) return;
-    let nl=ctx.list.map(x=>x.id===m.id?{...x,fixed:best}:x);
-    if(!custom(m)){   /* 예전 회의 시간 투표: 정한 시간을 회의 메모로 (두 사람이 동시에 눌러도 하나) */
-      const mid='mf'+LMSP.hash(m.id);
-      if(!nl.some(x=>x.id===mid)) nl=nl.concat({id:mid,type:'memo',text:`[회의] 팀 회의 ${tlabel(best)} · ${n}명 가능`,file:null,ts:Date.now(),due:best.slice(0,10),dueStart:null,dueTime:best.slice(11),done:false});
-    }
-    await ctx.save(nl); toast('정했어요: '+lab(m,best));
-  }
-  return {create,node};
-})();
-
-/* AI 리마인드: 방장 기기가 하루 한 번, 마감 D-1·D-DAY 인데 안 끝난 '담당 있는 할 일'을 방에 알린다.
-   알림 메모 ID 를 할 일+날짜로 정해서 여러 번 실행돼도 한 번만 남는다 */
-const REMIND=(()=>{
-  const RK='damda:remind';
-  async function run(){
-    if(!SB||!me) return;
-    let sent={}; try{ sent=JSON.parse(localStorage.getItem(RK)||'{}'); }catch(e){}
-    for(const r of rooms){
-      if(!r.rid||isRO(r)) continue;
-      const d=await S.get('room:'+r.code,true)||{}; if(!(d.mem||[]).some(x=>x.uid===me.id&&x.role==='owner')) continue;
-      const list=(d.messages||[]).filter(Boolean), today=todayKey(), add=[];
-      for(const m of list){
-        if(!m.who||m.done||!m.due) continue; const n=ddays(m.due); if(n<0||n>1) continue;
-        const id='rm'+LMSP.hash(m.id+' '+today); if(sent[id]||list.some(x=>x.id===id)) continue;   /* 누가 지웠으면 되살리지 않는다 */
-        const t=mlabel(m).replace(/^\[[^\]]+\]\s*/,'');
-        add.push({id,type:'memo',text:`[알림] ${m.who.name}님, '${t}' 마감이 ${n?'내일':'오늘'}이에요. 막히는 거 있으면 방에 남겨 주세요 🙏`,file:null,ts:Date.now(),due:null,dueStart:null,dueTime:null,done:false,remindOf:m.id});
-      }
-      if(add.length){ const nl=list.concat(add); await saveList(r,nl); if(cur&&cur.id===r.id&&!briefOn){ msgs=nl; drawStream(true); }
-        for(const a of add) sent[a.id]=today; try{ localStorage.setItem(RK,JSON.stringify(Object.fromEntries(Object.entries(sent).filter(([,d])=>d>=addDays(today,-3))))); }catch(e){} }
-    }
-  }
-  return {run};
-})();
 
 const urlCache=new Map();
 async function fileURL(f){
@@ -3545,7 +2661,6 @@ function drawRail(){
   hd.appendChild(br); rail.appendChild(hd);
   let sep=false, miss=false;
   rooms.forEach(r=>{
-    if(isTeamRm(r)) return;
     if(!r.pin && !sep && rooms.some(x=>x.pin)){
       sep=true; rail.appendChild(el('div','rsep'));
     }
@@ -3851,7 +2966,7 @@ $('#doDel').onclick=async()=>{
 
 /* ---------- 채팅방 ---------- */
 function closeOverlays(){
-  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#meetview'].forEach(s=>$(s).classList.remove('on'));
+  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview'].forEach(s=>$(s).classList.remove('on'));
 }
 
 async function openRoom(id,jump){
@@ -3860,7 +2975,6 @@ async function openRoom(id,jump){
   briefOn=false; grpF=null; lastGrp=null; $('#scChat').classList.remove('brief','grp'); updBack();
   $('#chatName').textContent=cur.name;
   $('#btnShare').classList.toggle('hl',!!cur.code);
-  $('#btnMeet').style.display=(cur.hy!=null||isTeamRm(cur))?'':'none';
   $('#scChat').classList.remove('hide'); drawRail();
   msgs=[]; folded={}; clearAtt(); pinOpen=true;
   $('#pinbar').innerHTML=''; vecCache.clear(); nVec.clear();
@@ -4107,8 +3221,6 @@ function bubble(m){
   if(m.due){const w=el('div'); w.innerHTML=dueHtml(m); body.appendChild(w.firstChild);}
   /* 담당자 (AI 계획·회의 정리로 나눈 할 일) */
   if(m.who&&m.who.name){ const w=el('span','mwho'); w.textContent='👤 '+(me&&m.who.uid===me.id?'나 ('+m.who.name+')':m.who.name); body.appendChild(w); }
-  /* 회의 시간 투표 */
-  if(m.type==='poll') body.appendChild(POLL.node(m));
   /* Canvas 에서 온 과제: 원래 과제 페이지로 (https 주소만) */
   if(m.lms&&/^https:\/\//i.test(m.lms.url||'')){ const a=el('a','lmslink'); a.href=m.lms.url; a.target='_blank'; a.rel='noopener'; a.textContent='Canvas에서 열기 ↗';
     a.onclick=e=>e.stopPropagation(); body.appendChild(a); }
@@ -5011,28 +4123,6 @@ function celebrateTask(rect){
   document.body.appendChild(pop);
   setTimeout(()=>pop.remove(),1300);
 }
-/* 홈의 내 캐릭터: 오늘 남은 할 일을 말풍선으로 알려 준다. 누르면 꾸미기 */
-const PAL_FEET=9.5;   /* 홈 캐릭터 그림에서 발바닥 아래 남는 높이(px) */
-let palAv=null, palRaf=0;
-async function homePal(cv){
-  palAv=await myAvatar(); cancelAnimationFrame(palRaf);
-  const n=briefData?briefData.all.flatMap(({list})=>list).filter(m=>m&&m.due&&!m.done&&dueOf(m)===todayKey()).length:0;
-  const line=n?`오늘 마감 ${n}개! 같이 해요`:'오늘 마감은 없어요 🙌', t0=performance.now();
-  cv.onclick=()=>openPal();
-  const tick=now=>{ if(!cv.isConnected||!briefOn) return; const g=cv.getContext('2d'), t=(now-t0)/1000;
-    g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(3.8,0,0,3.8,0,0);
-    drawAvatar(g,63,74,palAv,{t,dir:1,say:t<6||(t%14)<4?line:null,sayW:104,sayDx:30,face:t<1.5?'wave':'smile',talk:t<1.2});
-    palRaf=requestAnimationFrame(tick); };
-  palRaf=requestAnimationFrame(tick);
-}
-function openPal(){ open('#shPal'); $('#palNm').textContent=RS.myName().slice(0,10); dressUI('#av',()=>palAv,v=>{ palAv=v; }); }
-$('#palNmEd').onclick=()=>{
-  const w=$('#palNmRow'), sp=$('#palNm'); if(w.querySelector('input')) return;
-  const i=el('input'); i.maxLength=10; i.value=RS.myName().slice(0,10); i.setAttribute('aria-label','캐릭터 이름'); sp.style.display='none'; w.insertBefore(i,sp); i.focus(); i.select();
-  let esc_=false;
-  i.onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); i.blur(); } else if(e.key==='Escape'){ esc_=true; i.blur(); } };
-  i.onblur=()=>{ const v=i.value.trim().slice(0,10); if(!esc_&&v&&v!==RS.myName()){ lsSet(NICK,v); toast('이름을 바꿨어요'); } i.remove(); sp.style.display=''; sp.textContent=RS.myName().slice(0,10); };
-};
 function drawBrief(fresh){
   if(!briefOn||!briefData) return;
   const s=$('#stream'), keep=s.scrollTop;
@@ -5043,23 +4133,12 @@ function drawBrief(fresh){
 
   /* 날짜가 들어간 메모 중 아직 안 한 것. 완료하면 여기서는 빠지고 방에는 완료 표시로 남는다.
      날짜가 지난 일정은 자동으로 빠진다 (오늘 일정은 오늘이 끝날 때까지 남는다). 방의 메모는 그대로 둔다 */
-  /* 팀플방에 복사한 과제는, 내 과목방에 원본이 남아 있으면 홈에 한 번만 보여 준다 */
+  /* 예전 팀플방에 복사한 과제는, 내 과목방에 원본이 남아 있으면 홈에 한 번만 보여 준다 */
   const orig=new Set(briefData.all.flatMap(({r,list})=>r.code?[]:list.filter(m=>m&&m.lms&&m.lms.uid&&!m.done).map(m=>LMSP.keyOf(m.lms.host||'',m.lms.uid))));
   const pool=briefData.all.flatMap(({r,list})=>list
       .filter(m=>m.due&&!m.done&&!meetingLink(m.text)&&ddays(dueOf(m))>=0&&!(m.teamOf&&orig.has(m.teamOf))).map(m=>({r,list,m})))
     .sort((a,b)=>dueKey(a.m)<dueKey(b.m)?-1:(dueKey(a.m)>dueKey(b.m)?1:0));
-  /* 날짜와 '할 일'은 가운데 그대로, 내 캐릭터는 그 왼쪽에 (발끝을 '할 일' 밑에 맞춘다) */
-  const h=el('div','hm-big hm-todo'); h.innerHTML=`할 일 <b>${pool.length}</b>`;
-  const pal=el('div','hm-pal'), pcv=el('canvas'), hit=el('button','hit'); pcv.width=600; pcv.height=300;
-  hit.type='button'; hit.style.cssText='border:0;background:transparent;padding:0'; hit.setAttribute('aria-label','내 캐릭터 꾸미기'); hit.onclick=()=>openPal();
-  const bl=el('i','bl'); pal.append(pcv,hit); h.append(bl,pal); box.appendChild(h); homePal(pcv);
-  const feet=()=>{ if(!h.isConnected) return;
-    const cs=getComputedStyle(h), g=document.createElement('canvas').getContext('2d');
-    g.font=`${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    const desc=Math.max(0,g.measureText('할 일').actualBoundingBoxDescent||0);   /* 글자 밑이 기준선 아래로 내려간 만큼 */
-    const gap=h.getBoundingClientRect().bottom-(bl.getBoundingClientRect().bottom+desc);
-    pal.style.bottom=(gap-PAL_FEET)+'px'; };
-  feet(); requestAnimationFrame(feet); document.fonts&&document.fonts.ready.then(feet);
+  const h=el('div','hm-big hm-todo'); h.innerHTML=`할 일 <b>${pool.length}</b>`; box.appendChild(h);
   const ul=el('div','hm-list'); box.appendChild(ul);
   pool.forEach(x=>ul.appendChild(todoRow(x)));
   /* 지난 회의는 뺀다: 날짜가 지났거나, 오늘인데 시작 시각에서 1시간이 지난 것.
@@ -5417,7 +4496,7 @@ const ROUTE_SYS=`너는 메모 앱 'Damda'에서 새 메모를 넣을 채팅방�
 출력 형식
 {"room":"기존 방 이름 또는 빈 문자열","new":"새 방 이름 또는 빈 문자열"}`;
 const INBOX='미분류', ROUTE_TH=0.62;
-const routable=r=>!isRO(r)&&r.name!==INBOX&&!isTeamRm(r);
+const routable=r=>!isRO(r)&&r.name!==INBOX;
 
 async function vecOf(id){
   if(gVec.has(id)) return gVec.get(id);
@@ -5645,7 +4724,7 @@ function drawRouteSheet(sent){
     :(zoomDraft?zoomRoom||null:(ready&&pv.room?pv.room:(!aiKey||(ready&&!pv.name)?rooms.find(r=>r.name===INBOX)||null:null)));
   const curName=hRoom?(hRoom.room?null:hRoom.name):(zoomDraft?(zoomRoom?null:'회의'):(ready&&pv.name?pv.name:null));
   if(curName){ const b=el('button','on'); b.textContent=curName+' (새 방)'; b.onclick=()=>{ close('#shRoute'); txt.focus(); }; box.appendChild(b); }
-  rooms.filter(r=>!isRO(r)&&!isTeamRm(r)).forEach(r=>{
+  rooms.filter(r=>!isRO(r)).forEach(r=>{
     const b=el('button',curR===r?'on':'');
     b.textContent=r.name;
     b.onclick=()=>{ hRoom={room:r}; close('#shRoute'); updWhen(); txt.focus(); };
@@ -5657,7 +4736,7 @@ function drawRouteSheet(sent){
 }
 function drawSentSheet(x){
   const box=$('#rtRooms'); box.innerHTML='';
-  rooms.filter(r=>!isRO(r)&&!isTeamRm(r)).forEach(r=>{
+  rooms.filter(r=>!isRO(r)).forEach(r=>{
     const b=el('button',r.id===x.r.id?'on':'');
     b.textContent=r.name;
     b.onclick=async()=>{ rtSent=null; close('#shRoute'); if(r.id!==x.r.id) await rehome(x,r); };
@@ -6755,7 +5834,7 @@ $('#doGrpName').onclick=async()=>{
 function askFolderMove(g){
   $('#mvHd').textContent=`‘${g.name}’ 폴더를 다른 방으로`;
   const box=$('#mvList'); box.innerHTML='';
-  const others=rooms.filter(r=>(!cur||r.id!==cur.id)&&!isTeamRm(r));
+  const others=rooms.filter(r=>!cur||r.id!==cur.id);
   if(!others.length) box.innerHTML='<p style="margin:4px 8px 10px">옮길 다른 방이 없어요. 방을 먼저 만들어주세요.</p>';
   others.forEach(r=>box.appendChild(mvRoom(r,async()=>{ close('#shMove'); await moveFolderToRoom(g,r); })));
   open('#shMove');
@@ -7115,8 +6194,8 @@ const inviteUrl=c=>location.origin+location.pathname+'?join='+c;
 const codeOf=v=>{ v=String(v||'').trim(); const m=v.match(/[?&#]join=([A-Za-z0-9]{6})/); return (m?m[1]:v.replace(/\s/g,'')).toUpperCase(); };
 $('#doInvite').onclick=async()=>{
   if(!cur||!cur.code) return; const url=inviteUrl(cur.code);
-  const text=`'${cur.name}' 팀플방 초대예요. 눌러서 들어와요 👉`;
-  if(navigator.share){ try{ await navigator.share({title:'담다 팀플방 초대',text,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  const text=`'${cur.name}' 방 초대예요. 눌러서 들어와요 👉`;
+  if(navigator.share){ try{ await navigator.share({title:'담다 방 초대',text,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
   try{ await navigator.clipboard.writeText(text+' '+url); toast('초대 링크를 복사했어요. 단톡방에 붙여 넣으세요'); }catch(e){ toast(url); }
 };
 /* 링크를 붙여 넣으면 코드만 남긴다 (참여는 이름을 확인하고 직접 누른다) */
@@ -7132,15 +6211,13 @@ async function joinCode(c){
     const x=data&&data[0];
     if(!x){ toast('그 코드의 방을 찾지 못했어요'); return; }
     if(rooms.some(r=>r.rid===x.room_id)){ toast('이미 참여한 방이에요'); close('#shJoin'); return; }
-    /* 팀플방 초대이고 같은 과목 전공방이 있으면 → 그 전공방의 팀플방으로 (방 목록에는 안 보이고 팀플방 아이콘으로 들어간다) */
-    const tb=String(x.name||'').replace(/\s*팀플(\s+\d+)?$/,''), host=tb!==x.name?rooms.find(r=>r.hy!=null&&r.name===tb&&!teamOf(r)):null;
-    const jn=uniqName(host?(host.name+' 팀플').slice(0,24):x.name);   /* 내 방과 이름이 겹치면 번호를 붙인다 (AI 분류가 헷갈리지 않게) */
+    const jn=uniqName(x.name);   /* 내 방과 이름이 겹치면 번호를 붙인다 (AI 분류가 헷갈리지 않게) */
     await S.set('room:'+c,{name:jn,messages:[],perm:x.perm,rid:x.room_id,mem:[]},true);
     const nr={id:'r'+Date.now(),name:jn,preview:'',at:null,code:c,rid:x.room_id,pin:false,_due:0,
-      _members:2,joined:true,_perm:x.perm,...(host?{teamFor:host.id,color:host.color}:{})};
-    if(host) rooms.push(nr); else rooms.unshift(nr);
+      _members:2,joined:true,_perm:x.perm};
+    rooms.unshift(nr);
     normalize(); await saveRooms(); drawRooms(); close('#shJoin');
-    toast(host?`‘${host.name}’ 팀플방에 참여했어요`:x.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요 · 기록을 받는 중…');
+    toast(x.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요 · 기록을 받는 중…');
     if(joinLink){ joinLink=false; openRoom(host?host.id:nr.id); }
     await RS.sync(); drawRooms();
     return;
@@ -7166,7 +6243,7 @@ const loadJS=(src,ms)=>new Promise(res=>{ const s=document.createElement('script
 const lgMsg=(t,busy)=>{ $('#lgMsg').textContent=t||''; $('#login').classList.toggle('busy',!!busy); };
 function showLogin(){
   $('#login').classList.add('on');
-  try{ if(localStorage.getItem('damda:join')) lgMsg('로그인하면 초대받은 팀플방에 들어갈 수 있어요'); }catch(e){}
+  try{ if(localStorage.getItem('damda:join')) lgMsg('로그인하면 초대받은 방에 들어갈 수 있어요'); }catch(e){}
   /* 로그인하다 돌아온 오류 (예: 카카오 동의 화면에서 취소) */
   const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));
   if(q.get('error')){ lgMsg('로그인하지 못했어요. 다시 시도해 주세요.'); console.warn(q.get('error'),q.get('error_description'));
@@ -7318,7 +6395,7 @@ async function hyImport(d){
       if(m){   /* 이미 담은 것: 마감이 바뀌었으면 고치고, 낸 과제는 완료로 (내가 직접 바꾼 완료는 그대로) */
         if(it.due&&(m.due!==it.due||m.dueTime!==it.dueTime)&&!m.dueStart){ m.due=it.due; m.dueTime=it.dueTime; ch=true; }
         if(it.done&&!m.done){ m.done=true; ch=true; }
-        if(it.lms&&JSON.stringify(m.lms||null)!==JSON.stringify(it.lms)){ m.lms=it.lms; ch=true; }   /* 팀플 기능이 읽는 과제 정보 */
+        if(it.lms&&JSON.stringify(m.lms||null)!==JSON.stringify(it.lms)){ m.lms=it.lms; ch=true; }   /* 과제 정보 (Canvas 링크 등) */
         seen.add(it.id); continue;
       }
       if(seen.has(it.id)) continue;   /* 담았다가 내가 지운 것 */
@@ -7458,7 +6535,7 @@ async function boot(){
   /* HY-ON: 마지막으로 가져온 지 6시간이 지났으면 조용히 새로 가져온다 */
   hyBtn();
   if(me&&lsGet(HY_STORE)&&!(Date.now()-Date.parse(lsGet('damda:hyAt')||0)<6*3600e3)) setTimeout(()=>hySync(true),2500);
-  if(SB&&me){ RS.start(); setTimeout(()=>REMIND.run().catch(()=>{}),6000);
+  if(SB&&me){ RS.start();
     /* 초대 링크: 30분 안에 연 것만. 바로 참여하지 않고, 코드·이름이 채워진 참여 화면에서 한 번 누르게 한다
        (모르는 방에 저절로 들어가거나 내 이름이 공개되지 않게) */
     let pj=null; try{ const v=JSON.parse(localStorage.getItem('damda:join')||'null'); localStorage.removeItem('damda:join');
@@ -7466,8 +6543,7 @@ async function boot(){
     if(pj){ const ex=rooms.find(r=>r.code===pj);
       if(ex) openRoom(ex.id);
       else { openJoin(); $('#joinCode').value=pj; joinLink=true; $('#joinHint').textContent='초대 링크로 왔어요. 이 이름이 방 사람들에게 보여요. 맞으면 참여하기를 누르세요.'; } }
-    else maybeOnboard().catch(e=>console.warn(e));
-    document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') setTimeout(()=>REMIND.run().catch(()=>{}),3000); }); }
+    else maybeOnboard().catch(e=>console.warn(e)); }
 }
 (()=>{ try{ const j=new URLSearchParams(location.search).get('join');
   if(j&&/^[A-Za-z0-9]{6}$/.test(j)){ localStorage.setItem('damda:join',JSON.stringify({c:j.toUpperCase(),t:Date.now()})); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){} })();
