@@ -3767,8 +3767,12 @@ function drawBrief(fresh){
   const h=el('div','hm-big'); h.innerHTML=`할 일 <b>${pool.length}</b>`; box.appendChild(h);
   const ul=el('div','hm-list'); box.appendChild(ul);
   pool.forEach(x=>ul.appendChild(todoRow(x)));
+  /* 지난 회의는 뺀다: 날짜가 지났거나, 오늘인데 시작 시각에서 1시간이 지난 것 */
+  const mtPast=m=>{ if(!m.due) return false; const n=ddays(dueOf(m)); if(n!==0) return n<0;
+    if(!m.dueTime) return false; const [hh,mm]=m.dueTime.split(':').map(Number), t=new Date(); t.setHours(hh,mm+60,0,0);
+    return Date.now()>t.getTime(); };
   const meetings=briefData.all.flatMap(({r,list})=>list
-    .filter(m=>!m.done&&(!m.due||ddays(dueOf(m))>=0))
+    .filter(m=>!m.done&&!mtPast(m))
     .map(m=>({r,list,m,url:meetingLink(m.text)})).filter(x=>x.url))
     .sort((a,b)=>(a.m.due?dueKey(a.m):'9999').localeCompare(b.m.due?dueKey(b.m):'9999'));
   if(meetings.length){
