@@ -408,14 +408,7 @@ html.kb body{align-items:flex-start}
 .msg.sch .b.picked{box-shadow:0 0 0 2px var(--accent)}
 .msg.sch .b.armed{box-shadow:0 6px 18px rgba(27,32,36,.18)}
 .msg.sch .stamp{padding:0 0 0 3px}
-.b .schh{display:flex;align-items:center;gap:5px;font-weight:700;font-size:13.5px;margin-bottom:3px;color:var(--ink)}
-.b .schh svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;
-  position:relative;top:1px}   /* 한글 글자는 줄 가운데보다 살짝 아래에 그려져서 아이콘도 그만큼 내린다 */
-.b .schh.n svg{color:#D8A93B;fill:#F3D27A;stroke-width:1.2}
-.b .schh.a svg{color:var(--accent);stroke-width:1.2}
-.b .schh.a .pg{fill:#CFE6DF}
-.b .schh.a .pc{fill:#fff}
-.b .schh.r svg{color:var(--ink-2)}
+.b .schh{font-weight:700;font-size:13.5px;margin-bottom:3px;color:var(--ink)}
 .msg.sch.noteon .b{border-bottom-right-radius:var(--r);border-bottom-left-radius:5px}
 .msg.sch .notebox{border-radius:5px var(--r) var(--r) var(--r)}
 
@@ -3342,11 +3335,6 @@ function openFull(m){ const f=$('#fullTx'); f.innerHTML=linkify(m.text||''); ope
 /* 이름 끝 글자에 받침이 있으면 '이', 없으면 '가' */
 const iga=n=>{ const c=String(n).charCodeAt(String(n).length-1)-0xAC00; return n+(c>=0&&c<11172&&c%28?'이':'가'); };
 const memName=(r,uid)=>{ const x=r&&r._mem&&r._mem.find(y=>y.uid===uid); return x?(x.name||'이름 없음'):'나간 사람'; };
-/* 학교 알림 머리 아이콘: 공지(별)·과제(체크한 클립보드)·자료(클립) */
-const SCH_IC={
-  n:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
-  a:'<svg viewBox="0 0 24 24"><path class="pg" d="M5 3.5h8.5L18 8v12.5H5z"/><path d="M13.5 3.5V8H18M8 12h6M8 15.5h4"/><path class="pc" d="M19.6 10.4l1.5 1.5-6 6-2.1.5.5-2.1z"/></svg>',
-  r:'<svg viewBox="0 0 24 24"><path d="M15.5 7.5l-6.4 6.4a1.8 1.8 0 0 0 2.6 2.6l6.8-6.8a3.6 3.6 0 0 0-5.1-5.1l-7 7a5.4 5.4 0 0 0 7.6 7.6l5.4-5.4"/></svg>'};
 /* 학교 연동으로 담은 메모 (과제 hya·공지 hyn·자료 hyr) */
 function isSch(m){ return /^hy[anr]/.test(String(m&&m.id||'')); }
 function bubble(m){
@@ -3367,10 +3355,10 @@ function bubble(m){
   const body=el('div','body');
   if(f) body.appendChild(fileNode(f));
   let mo=null, txt=m.text||'';
-  /* 학교 알림: 맨 위에 아이콘과 [공지]·[과제]·[자료], 내용은 다음 줄부터 */
+  /* 학교 알림: 맨 위에 [공지]·[과제]·[자료], 내용은 다음 줄부터 */
   const sk=isSch(m)&&/^\[(공지|과제|자료)\][ \t]*/.exec(txt);
   if(sk){ const k=sk[1]==='공지'?'n':sk[1]==='과제'?'a':'r', h=el('div','schh '+k);
-    h.innerHTML=SCH_IC[k]+'['+sk[1]+']'; body.appendChild(h); txt=txt.slice(sk[0].length).replace(/^\n+/,''); }
+    h.textContent='['+sk[1]+']'; body.appendChild(h); txt=txt.slice(sk[0].length).replace(/^\n+/,''); }
   if(txt){
     const cut=cutLong(txt), tx=el('div','tx clamp');
     tx.innerHTML=`<span class="sx">${linkify(cut||txt)}${cut?'…':''}</span>`; body.appendChild(tx);
