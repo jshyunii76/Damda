@@ -546,7 +546,7 @@ html.kb body{align-items:flex-start}
 .stamp.in{padding:0 0 4px 45px;margin-top:0}
 
 /* ===== 홈: 꺼내기(찾기) · 새로 들어온 것 · 방 ===== */
-#scChat.brief #btnHomeCal,#scChat.brief #hSearch,#scChat:not(.brief) #btnCal{display:none!important}
+#scChat.brief #btnHomeCal,#scChat:not(.brief) #btnCal{display:none!important}
 #scChat.brief #stream>.hm.hm2{margin:0 auto;width:100%}
 .hm2{padding:6px 4px 28px;display:flex;flex-direction:column;gap:22px}
 .hm-find{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;border:1px solid var(--line);border-radius:25px;
@@ -610,25 +610,6 @@ html.kb body{align-items:flex-start}
 .rico:empty{display:none}
 #shNew .swlb,#shNew .sws,#shRename .swlb,#shRename .sws{display:none}
 .hm-rm{padding-left:8px}
-
-/* ===== 담기·찾기 한 입력창: 적는 동안 찾은 것 ===== */
-#hSearch{display:none!important}
-#qtray{flex:0 0 auto;max-height:46%;overflow-y:auto;background:var(--app);border-top:1px solid var(--line);padding:6px 12px 8px}
-#qtray:empty{display:none}
-#scChat.brief.qon #stream{display:none}
-#scChat.brief.qon #qtray{flex:1;max-height:none;border-top:0;padding:14px 14px 10px}
-.qhd{display:flex;align-items:baseline;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink-2);padding:6px 4px}
-.qhd b{color:var(--accent)}
-.qhit{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);
-  border-radius:12px;padding:9px 12px;margin:0 0 6px;cursor:pointer}
-.qhit:hover{border-color:var(--soft-2);background:#FBFDFC}
-.qhit.top{border:1.5px solid var(--accent)}
-.qhit .m{font-size:11.5px;color:var(--ink-3);margin-bottom:2px}
-.qhit .m b{color:var(--accent);font-weight:700}
-.qhit .x{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qhit .x mark{background:var(--warn-soft);color:inherit;border-radius:3px;padding:0 1px}
-.qhit.rel{background:var(--app)}
-.qwait{font-size:12.5px;color:var(--ink-3);padding:6px 4px}
 
 /* ===== 방 안: 종류별로 보기 ===== */
 #kindbar{flex:0 0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 12px;background:var(--app);
@@ -1156,7 +1137,6 @@ body.rzing *{user-select:none!important}
     <div id="kindbar" role="tablist" aria-label="종류별로 보기"></div>
     <div id="pinbar"></div>
     <div id="stream"><div id="drop">여기에 놓으면 파일이 들어갑니다</div></div>
-    <div id="qtray" aria-live="polite"></div>
     <div id="compose">
       <div class="att" id="att">
         <img id="attImg" alt="첨부한 파일 미리보기">
@@ -1172,9 +1152,9 @@ body.rzing *{user-select:none!important}
         <div class="pill">
           <button id="hCam" aria-label="사진 찍기"><svg viewBox="0 0 24 24"><path d="M2.4 7.8A1.8 1.8 0 0 1 4.2 6h2.76l1.8-2.4h6.48l1.8 2.4h2.76a1.8 1.8 0 0 1 1.8 1.8v10.8a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8z"/><circle cx="12" cy="12.96" r="4.08"/></svg></button>
           <button id="hFile" aria-label="파일 첨부"><svg viewBox="0 0 24 24"><path d="M20.5 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
-          <textarea id="txt" rows="1" placeholder="담거나 찾기"></textarea>
+          <textarea id="txt" rows="1" placeholder="메시지 입력"></textarea>
           <button id="send" disabled><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
-          <button id="hChat" aria-label="담거나 찾기"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8 8 0 0 1-11.9 7l-4.6 1.4 1.4-4.4a8 8 0 1 1 15.1-4z"/><circle cx="11.6" cy="11.1" r="3.1"/><path d="M13.9 13.4l2.1 2.1"/></svg></button>
+          <button id="hChat" aria-label="메모 쓰기"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8 8 0 0 1-11.9 7l-4.6 1.4 1.4-4.4a8 8 0 1 1 15.1-4z"/></svg></button>
         </div>
       </div>
     </div>
@@ -3106,7 +3086,7 @@ async function openRoom(id,jump){
   $('#chatName').textContent=cur.name;
   $('#btnShare').classList.toggle('hl',!!cur.code);
   $('#scChat').classList.remove('hide'); drawRail();
-  msgs=[]; folded={}; clearAtt(); pinOpen=true; kindF=null; qClear();
+  msgs=[]; folded={}; clearAtt(); pinOpen=true; kindF=null;
   $('#pinbar').innerHTML=''; vecCache.clear(); nVec.clear();
   closeOverlays();
   /* 날짜는 다 펼친 채로 — 내가 눌러서 접은 날짜만 접어 둔다 */
@@ -3115,7 +3095,7 @@ async function openRoom(id,jump){
   S.del('open:'+cur.id);   /* 예전 '펼친 날짜' 기록은 버린다 */
   msgs=await readList(cur); if(cur.code) RS.seen(cur.code);
   $('#scChat').classList.toggle('ro',roNow());
-  $('#txt').placeholder='담거나 찾기';
+  $('#txt').placeholder='메시지 입력';
   hClose(); $('#whenHint').classList.remove('on');
   /* 특정 메모를 눌러 들어온 거면 맨 아래를 거치지 않고 바로 그 메모로 */
   const jm=jump&&msgs.find(x=>x.id===jump.id);
@@ -4245,11 +4225,11 @@ async function buildBrief(){
 
 async function openBrief(){
   if(selMode) exitSel(true);
-  briefOn=true; cur=null; msgs=[]; grpF=null; $('#scChat').classList.remove('grp'); updBack(); qClear();
+  briefOn=true; cur=null; msgs=[]; grpF=null; $('#scChat').classList.remove('grp'); updBack();
   const sc=$('#scChat');
   sc.classList.add('brief'); sc.classList.remove('hide','ro');
   $('#chatName').textContent='';
-  $('#txt').placeholder='담거나 찾기';
+  $('#txt').placeholder=aiKey?'날짜와 메모만 적으면 AI가 담아요':'떠오른 걸 바로 적으세요';
   if(!txt.value.trim()&&!pendImg) hClose();
   updWhen();
   $('#pinbar').innerHTML=''; clearAtt(); closeOverlays();
@@ -4595,7 +4575,7 @@ async function send(){
   }
   msgs.push({id:'m'+Date.now().toString(36),type:'memo',
     text:t,file,ts:Date.now(),due:null,dueStart:null,dueTime:null,done:false});
-  txt.value=''; txt.style.height='auto'; clearAtt(); $('#send').disabled=true; qClear();
+  txt.value=''; txt.style.height='auto'; clearAtt(); $('#send').disabled=true;
   const last=msgs[msgs.length-1];
   /* 홈처럼 '5월 4일', '내일까지'라고 적었으면 그 날짜로 일정에 넣는다 */
   const w=t?parseWhen(t):null;
@@ -4931,7 +4911,7 @@ async function homeSend(){
   /* 미리 보여 준 방을 그대로 쓴다 — 직접 고친 방이 먼저 */
   const pre=hRoom?{...hRoom,manual:true}
     :(aiKey&&pv.text===t&&!pv.busy&&!pv.err?{room:pv.room,name:pv.name}:null);
-  txt.value=''; txt.style.height='auto'; clearAtt(); $('#send').disabled=true; qClear();
+  txt.value=''; txt.style.height='auto'; clearAtt(); $('#send').disabled=true;
   resetDraft();
   const blob=pend?pend.blob:null;
   /* 빨리 여러 개를 적어도 같은 새 방이 두 번 생기지 않게 차례로 처리한다 */
@@ -5122,74 +5102,8 @@ function hOpen(){
   sc.classList.add('hopen');
   txt.focus();
 }
-function hClose(){ $('#scChat').classList.remove('hopen'); txt.style.height='auto'; qClear(); }
+function hClose(){ $('#scChat').classList.remove('hopen'); txt.style.height='auto'; }
 
-/* =====================================================
-   담기·찾기 한 입력창
-   적는 동안 이미 담긴 것 중 맞는 것을 바로 위에 보여 준다 (홈은 모든 방, 방 안은 그 방).
-   찾던 거면 결과를 누르고, 담을 거면 그대로 보낸다
-   ===================================================== */
-let qT=null, qSemT=null, qSeq=0;
-const qOK=m=>m&&m.type!=='vote'&&m.type!=='seat';
-function qPool(){
-  if(briefOn) return (briefData?briefData.all:[]).flatMap(({r,list})=>list.filter(qOK).map(m=>({r,m})));
-  return cur?msgs.filter(qOK).map(m=>({r:cur,m})):[];
-}
-function qClear(){ qSeq++; clearTimeout(qT); clearTimeout(qSemT); const b=$('#qtray'); if(b) b.innerHTML=''; $('#scChat').classList.remove('qon'); }
-function qRow({r,m},q,cls){
-  const b=el('button','qhit'+(cls?' '+cls:''));
-  const lb=mlabel(m);
-  b.innerHTML=`<div class="m">${briefOn?'<b>'+esc(r.name)+'</b> · ':''}${dlabel(dkey(new Date(m.ts)))}${m.file?' · 첨부':''}${m.done?' · 완료':''}</div>`
-    +`<div class="x">${q?sMark(lb,q):esc(lb)}</div>`;
-  b.onclick=()=>qGo(r,m);
-  return b;
-}
-async function qGo(r,m){
-  txt.value=''; txt.style.height='auto'; $('#send').disabled=!pendImg; qClear();
-  if(briefOn){ resetDraft(); hClose(); txt.blur(); markSeen([m.id]); await goMsg(r,m.id,true); return; }
-  const x=msgs.find(y=>y.id===m.id); if(x) jumpTo(x,true);
-}
-function qDraw(list,q,sem){
-  const box=$('#qtray'); box.innerHTML='';
-  const hd=el('div','qhd'); hd.innerHTML=`${sem?'뜻이 비슷한 것':'찾은 것'} <b>${list.length}</b>`; box.appendChild(hd);
-  const top=list[0]; box.appendChild(qRow(top,sem?'':q,'top'));
-  /* 같이 담긴 것(홈에서만): 가장 맞는 것과 같은 방에 앞뒤 일주일 안에 담긴 것 */
-  const skip=new Set(list.map(x=>x.m.id)), t0=top.m.ts||0;
-  const near=!briefOn?[]:qPool().filter(x=>x.r.id===top.r.id&&!skip.has(x.m.id)&&Math.abs((x.m.ts||0)-t0)<=7*864e5)
-    .sort((a,b)=>Math.abs(a.m.ts-t0)-Math.abs(b.m.ts-t0)).slice(0,3);
-  if(near.length){ const h=el('div','qhd'); h.textContent='같이 담긴 것'; box.appendChild(h); near.forEach(x=>box.appendChild(qRow(x,'','rel'))); }
-  if(list.length>1){ const h=el('div','qhd'); h.textContent='다른 결과'; box.appendChild(h); list.slice(1,30).forEach(x=>box.appendChild(qRow(x,sem?'':q))); }
-  $('#scChat').classList.add('qon');
-}
-function qRun(){
-  const q=txt.value.trim(), my=++qSeq;
-  clearTimeout(qSemT);
-  if(q.length<2||selMode){ qClear(); return; }
-  const hits=qPool().filter(({m})=>sHas(m.text,q)||(m.file&&sHas(m.file.name,q))||(m.tags||[]).some(t=>sHas(t,q))
-    ||sHas(m.desc,q)||sHas(m.note,q)).sort((a,b)=>b.m.ts-a.m.ts);
-  if(hits.length){ qDraw(hits,q,false); return; }
-  /* 글자로 못 찾았으면, AI가 켜져 있을 때 뜻으로 찾아 본다 */
-  if(aiKey&&q.length>=3) qSemT=setTimeout(()=>qSem(q,my),500);
-  const box=$('#qtray'); box.innerHTML=''; $('#scChat').classList.remove('qon');
-}
-async function qSem(q,my){
-  try{
-    const all=briefOn, pool=qPool();
-    if(!all) await loadVecs();
-    const qv=await aiEmbed(q); if(my!==qSeq) return;
-    const out=[];
-    for(const x of pool){
-      const v=all?await vecOf(x.m.id):vecCache.get(x.m.id);
-      const nv=all?(x.m.note?await nvecOf(x.m.id):null):nVec.get(x.m.id);
-      if(!v&&!nv) continue;
-      const s=Math.max(v?cos(qv,v):0,nv?cos(qv,nv)*NBOOST:0);
-      if(s>=0.6) out.push({...x,s});
-    }
-    if(my!==qSeq||!out.length) return;
-    out.sort((a,b)=>b.s-a.s); qDraw(out.slice(0,12),q,true);
-  }catch(e){ console.warn(e); }
-}
-txt.addEventListener('input',()=>{ clearTimeout(qT); qT=setTimeout(qRun,120); });
 
 /* 폰 키보드: 키보드가 화면을 덮기만 하는 브라우저(iOS 등)에서는 앱 높이를
    키보드 위로 보이는 만큼으로 줄여, 아래 입력칸이 키보드 바로 위에 오게 한다 */
@@ -5215,7 +5129,7 @@ $('#hCam').onclick=()=>$('#cam').click();
 $('#cam').onchange=e=>{ if(e.target.files[0]) attach(e.target.files[0]); e.target.value=''; };
 document.addEventListener('pointerdown',e=>{
   if(!briefOn||!$('#scChat').classList.contains('hopen')) return;
-  if(e.target.closest('#compose,#qtray,#rtoast,.sheet,#search,#calview')) return;
+  if(e.target.closest('#compose,#rtoast,.sheet,#search,#calview')) return;
   if(document.querySelector('.sheet.on')) return;
   if(!txt.value.trim()&&!pendImg){ hClose(); txt.blur(); }
 });
