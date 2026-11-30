@@ -1281,6 +1281,13 @@ body.rzing *{user-select:none!important}
 .snone{padding:64px 20px 0;text-align:center;font-size:14px;color:var(--ink-3)}
 .snone b{display:block;margin-bottom:4px;font-size:16px;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
 .swait{display:grid;place-items:center;padding:22px 0}
+
+/* 새로 들어온 것: 연필(방·날짜 고치기) */
+.hm-ed{flex:0 0 auto;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink-3);
+  display:grid;place-items:center;cursor:pointer;transition:background .12s,color .12s}
+.hm-ed:hover{background:var(--mute);color:var(--accent)}
+.hm-ed svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hm-in .hm-rm{cursor:inherit}
 </style>
 </head>
 <body>
@@ -4453,7 +4460,10 @@ function celebrateTask(rect){
    홈 = 꺼내기(설명으로 찾기) · 새로 들어온 것(어디에 담겼는지 확인) · 방
    날짜는 따로 모아 보여 주지 않고, 자료와 방 카드에 작은 표시로만 붙인다
    ===================================================== */
-const SEEN_AT='damda:seenAt', SEEN_IDS='damda:seenIds', NEW_DAYS=3, NEW_SHOW=5;
+/* 새로 들어온 것: 확인 단계 없이 최근 며칠 사이 담긴 것을 그대로 보여 준다 (고칠 게 있으면 연필) */
+const NEW_DAYS=3, NEW_SHOW=5;
+try{ localStorage.removeItem('damda:seenAt'); localStorage.removeItem('damda:seenIds'); }catch(e){}   /* 예전 '확인' 기록 */
+const PENCIL_SVG='<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3L17.8 5a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="M13.5 6.5l4 4"/></svg>';
 const SRC_IC=Object.fromEntries(['sch','img','file','link','memo'].map(k=>
   [k,`<svg viewBox="0 0 24 24" aria-hidden="true"><g filter="url(#icEmb)"><use href="#ic-${k}"/></g></svg>`]));
 const SRC_LB={sch:'학교',img:'사진',file:'파일',link:'링크',memo:'메모'};
@@ -4463,47 +4473,9 @@ function kindOf(m){
   if(/https?:\/\/|www\./i.test(m.text||'')) return 'link';
   return 'memo';
 }
-function seenIds(){ try{ return new Set(JSON.parse(lsGet(SEEN_IDS)||'[]')); }catch(e){ return new Set(); } }
-function markSeen(ids){
-  const s=seenIds(); ids.forEach(i=>s.add(i));
-  lsSet(SEEN_IDS,JSON.stringify([...s].slice(-400)));
-}
 function dtag(m){
   const n=ddays(dueOf(m));
   return `<span class="dtag${n<=0?' over':(n<=3?' soon':'')}">${ddText(n)}</span>`;
-}
-/* 홈에서 고른 방으로 옮긴다 — 지금 열린 방과 상관없이 두 방 목록만 고친다 */
-async function homeMove(m,from,to){
-  if(!from||!to||from.id===to.id) return;
-  const a=await readList(from), b=await readList(to);
-  const x=a.find(y=>y&&y.id===m.id); if(!x) return;
-  if(!b.some(y=>y&&y.id===m.id)){ const mv={...x}; if(mv.ai==='run') delete mv.ai; b.push(mv); b.sort((p,q)=>p.ts-q.ts); }
-  if(await saveList(to,b)===false){ toast('옮기지 못했어요'); return; }
-  await saveList(from,a.filter(y=>!y||y.id!==m.id));
-  toast(`‘${to.name}’ 방에 담았어요`);
-  briefData=await buildBrief(); drawBrief(false);
-}
-/* 어울리는 방을 위로: 메모의 낱말이 방 이름이나 그 방에 담긴 글에 얼마나 나오는지 */
-function fitScores(m,from){
-  const words=new Set((String(m.text||'')+' '+(m.file&&m.file.name||'')+' '+(m.tags||[]).join(' ')).toLowerCase()
-    .replace(/https?:\/\/\S+/g,'').match(/[\p{L}\p{N}]{2,}/gu)||[]);
-  const sc=new Map();
-  for(const {r,list} of (briefData?briefData.all:[])){
-    if(r.id===from.id) continue;
-    const hay=(r.name+' '+list.slice(-120).map(x=>x&&((x.text||'')+' '+(x.tags||[]).join(' '))||'').join(' ')).toLowerCase();
-    let s=0; words.forEach(w=>{ if(hay.includes(w)) s+=w.length>=3?2:1; }); sc.set(r.id,s);
-  }
-  return sc;
-}
-function pickRoomFor(m,from){
-  $('#mvHd').textContent='어디에 담을까요?';
-  const box=$('#mvList'); box.innerHTML='';
-  const sc=fitScores(m,from);
-  const list=rooms.filter(r=>r.id!==from.id&&!isRO(r)&&r.name!==INBOX)
-    .map((r,i)=>({r,i,s:sc.get(r.id)||0})).sort((a,b)=>b.s-a.s||a.i-b.i);
-  list.forEach(({r,s},i)=>{ const b=mvRoom(r,async()=>{ close('#shMove'); await homeMove(m,from,r); });
-    if(i===0&&s>0) b.classList.add('rec'); box.appendChild(b); });
-  open('#shMove');
 }
 function newRow({r,m}){
   const row=el('div','hm-in');
@@ -4513,21 +4485,19 @@ function newRow({r,m}){
   const lb=mlabel(m), sk=k==='sch'&&/^\[(공지|과제|자료)\]/.exec(lb);
   const t=el('span','t'); t.innerHTML=sk?`<b>${sk[0]}</b>${esc(lb.slice(sk[0].length))}`:esc(lb);
   const s=el('span','s');
-  const inbox=r.name===INBOX, fixed=k==='sch'||isRO(r);
-  const rm=el('button','hm-rm'+(inbox?' ask':'')+(fixed?' fix':''));
-  if(inbox) rm.innerHTML='<span>방 고르기</span>';
-  else{ const ri=el('span','rico'); ri.innerHTML=ROOM_IC;
-    if(r.color){ ri.style.setProperty('--c',r.color); ri.style.setProperty('--k',lum(r.color)<=0.45?'transparent':fgOf(r.color)); }
-    const nm=el('span'); nm.textContent=r.name; rm.append(ri,nm); }
-  rm.setAttribute('aria-label',inbox?'담을 방 고르기':r.name+' 방, 다른 방으로 옮기기');
-  rm.onclick=e=>{ e.stopPropagation(); if(fixed){ goMsg(r,m.id,true); return; } pickRoomFor(m,r); };
+  const fixed=k==='sch'||isRO(r);   /* 학교에서 담은 것·보기 전용 방은 옮기거나 고칠 수 없다 */
+  const rm=el('span','hm-rm'+(r.name===INBOX?' ask':''));
+  const nm=el('span'); nm.textContent=r.name; rm.appendChild(nm);
   s.append(rm);
   if(m.due&&!m.done) s.insertAdjacentHTML('beforeend',dtag(m));
   tx.append(t,s);
-  const ok=el('button','hm-ok'); ok.innerHTML=CHECK_SVG; ok.setAttribute('aria-label','확인');
-  ok.onclick=e=>{ e.stopPropagation(); markSeen([m.id]); drawBrief(false); };
-  row.append(ic,tx,ok);
-  row.onclick=()=>{ markSeen([m.id]); goMsg(r,m.id,true); };
+  row.append(ic,tx);
+  if(!fixed){
+    const ed=el('button','hm-ed'); ed.type='button'; ed.innerHTML=PENCIL_SVG; ed.setAttribute('aria-label','방·날짜 고치기');
+    ed.onclick=e=>{ e.stopPropagation(); drawRouteSheet({m,r}); open('#shRoute'); };
+    row.appendChild(ed);
+  }
+  row.onclick=()=>goMsg(r,m.id,true);
   return row;
 }
 function roomCard(r,list){
@@ -4555,19 +4525,14 @@ function drawBrief(fresh){
   const box=el('div','hm hm2'); s.appendChild(box);
 
 
-  /* 새로 들어온 것: 최근 며칠 사이 담긴 것 중 아직 확인하지 않은 것 */
-  const seen=seenIds(), since=Math.max(+(lsGet(SEEN_AT)||0),Date.now()-NEW_DAYS*864e5);
+  /* 새로 들어온 것: 최근 며칠 사이 담긴 것 */
+  const since=Date.now()-NEW_DAYS*864e5;
   const fresh_=briefData.all.flatMap(({r,list})=>list
-      .filter(m=>m&&m.type!=='vote'&&m.type!=='seat'&&!m.done&&(m.ts||0)>since&&!seen.has(m.id)).map(m=>({r,m})))
+      .filter(m=>m&&m.type!=='vote'&&m.type!=='seat'&&!m.done&&(m.ts||0)>since).map(m=>({r,m})))
     .sort((a,b)=>b.m.ts-a.m.ts);
   const sec=el('section','hm-sec');
   const hd=el('div','hm-hd');
-  hd.innerHTML=`<h2>새로 들어온 것<b>${fresh_.length||''}</b></h2>`;
-  if(fresh_.length){
-    const all=el('button','act'); all.textContent='모두 확인';
-    all.onclick=()=>{ lsSet(SEEN_AT,String(Date.now())); lsSet(SEEN_IDS,null); drawBrief(false); };
-    hd.appendChild(all);
-  }
+  hd.innerHTML=`<h2>새로 들어온 것${fresh_.length?`<b>${fresh_.length}</b>`:''}</h2>`;
   sec.appendChild(hd);
   if(fresh_.length){
     const wrap=el('div','hm-new');
@@ -4580,7 +4545,7 @@ function drawBrief(fresh){
     }
     sec.appendChild(wrap);
   }else{
-    const none=el('div','hm-none'); none.textContent='모두 확인했어요'; sec.appendChild(none);
+    const none=el('div','hm-none'); none.textContent='최근에 담은 게 없어요'; sec.appendChild(none);
   }
   box.appendChild(sec);
 
