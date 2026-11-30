@@ -1082,7 +1082,7 @@ body.rzing *{user-select:none!important}
 
 /* ===== 다듬기: 홈 =====
    iOS 미리 알림·메모처럼 연한 회색 바탕 위에 흰 카드를 띄우고, 테두리 대신 아주 옅은 그림자로 나눈다 */
-:root{--grp:#F3F6F5;--card-sh:0 1px 2px rgba(27,32,36,.05),0 0 0 1px rgba(27,32,36,.05)}
+:root{--grp:#F4F5F7;--card-sh:0 1px 2px rgba(27,32,36,.05),0 0 0 1px rgba(27,32,36,.05)}
 #scChat.brief .bar{background:var(--grp);border-bottom-color:transparent}
 #scChat.brief #stream,#scChat.brief #compose{background:var(--grp)}
 .hm{padding:6px 14px 26px}
@@ -1206,6 +1206,81 @@ body.rzing *{user-select:none!important}
 #rail .rroom{transition:background .12s}
 #rail .rroom.cur{font-weight:700}
 #rail .rtool{color:var(--accent);font-weight:600}
+
+/* ===== 검색 (새로) — 위 입력칸 · 종류 칩 · 가장 맞는 것 카드 · AI 답 ===== */
+#search{background:var(--grp)}
+.sbar{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:10px 14px 10px 6px;background:var(--grp)}
+.sfield{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px 0 13px;border-radius:14px;
+  background:#fff;box-shadow:0 0 0 1px rgba(27,32,36,.07),0 1px 3px rgba(27,32,36,.05);cursor:text}
+.sfield:focus-within{box-shadow:0 0 0 1.5px var(--accent),0 2px 12px rgba(46,106,99,.12)}
+.sfield>svg{width:19px;height:19px;flex:0 0 auto;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round}
+#sq{flex:1;min-width:0;height:100%;border:0;padding:0 2px;font:inherit;font-size:16px;background:transparent;color:var(--ink);outline:none}
+#sq::placeholder{color:var(--ink-3)}
+#sqX{flex:0 0 auto;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:var(--mute-2);color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer}
+#sqX[hidden]{display:none}
+#sqX svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+#skinds{flex:0 0 auto;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding:0 14px 10px}
+#skinds::-webkit-scrollbar{display:none}
+#skinds:empty{display:none}
+#skinds button{flex:0 0 auto;font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border:0;border-radius:16px;
+  background:#fff;color:var(--ink-2);box-shadow:0 0 0 1px rgba(27,32,36,.06);cursor:pointer}
+#skinds button b{margin-left:4px;font-size:12px;font-weight:600;color:var(--ink-3)}
+#skinds button.on{background:var(--accent);color:#fff;box-shadow:none}
+#skinds button.on b{color:rgba(255,255,255,.75)}
+#sres{flex:1;overflow-y:auto;padding:0 14px 32px}
+#sres .sechd{display:flex;align-items:center;gap:5px;padding:18px 6px 8px;font-size:13px;font-weight:700;color:var(--ink-2)}
+#sres .sechd b{color:var(--ink-3);font-weight:600}
+#sres .sechd:first-child{padding-top:6px}
+#sres .sechd .clr{margin-left:auto;border:0;background:transparent;font:inherit;font-size:12.5px;font-weight:500;color:var(--ink-3);cursor:pointer;padding:2px 4px}
+#sres .sechd .clr:hover{color:var(--ink)}
+#sres mark{background:#FDEBB3;color:inherit;border-radius:4px;padding:0 1px}
+.sgrp{background:#fff;border-radius:16px;overflow:hidden;box-shadow:var(--card-sh)}
+.srow{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;background:transparent;
+  font:inherit;text-align:left;color:var(--ink);cursor:pointer;transition:background .12s}
+.srow+.srow::before{content:'';position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.srow:hover{background:#F8F9FA}
+.srow .sb,.stop .sb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow .st{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sm{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;white-space:nowrap;font-size:12px;color:var(--ink-3)}
+.sm b{color:var(--accent);font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.sm i{font-style:normal;opacity:.55}
+.stop{display:block;width:100%;padding:16px;border:0;border-radius:18px;background:#fff;font:inherit;text-align:left;color:var(--ink);
+  cursor:pointer;box-shadow:0 0 0 1.5px var(--accent),0 8px 24px rgba(46,106,99,.10);transition:transform .15s}
+.stop:active{transform:scale(.99)}
+.stop .sh{display:flex;align-items:flex-start;gap:12px}
+.stop .hm-src{width:40px;height:40px}
+.stop .hm-src svg{width:36px;height:36px}
+.stop .sb{gap:4px;padding-top:1px}
+.stop .st{font-size:17px;font-weight:700;line-height:1.4;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:2;
+  -webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;overflow-wrap:anywhere}
+.stop .sx{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:10px;
+  font-size:14px;line-height:1.55;color:var(--ink-2);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}
+.stop .sth{display:block;width:100%;max-height:200px;object-fit:cover;margin-top:12px;border-radius:12px;background:var(--mute)}
+.sai{margin-top:6px;padding:14px 16px 15px;border-radius:18px;background:#fff;box-shadow:var(--card-sh)}
+.sai .lb{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:12.5px;font-weight:700;color:var(--accent)}
+.sai .lb svg{width:16px;height:16px;fill:var(--accent)}
+.sai .ans{font-size:15.5px;line-height:1.6;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
+.sai .src{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.sai .src button{display:flex;align-items:center;gap:8px;min-width:0;padding:7px 10px;border:0;border-radius:11px;background:var(--mute);
+  font:inherit;font-size:13px;color:var(--ink-2);text-align:left;cursor:pointer}
+.sai .src button:hover{background:var(--mute-2);color:var(--ink)}
+.sai .src button span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sai .src .hm-src{width:20px;height:20px}
+.sai .src .hm-src svg{width:18px;height:18px}
+.sai .sk{height:13px;margin:9px 0 0;border-radius:7px;background:linear-gradient(90deg,var(--mute) 25%,var(--mute-2) 50%,var(--mute) 75%);
+  background-size:200% 100%;animation:sk 1.2s linear infinite}
+.sai .sk+.sk{width:62%}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sai .sk{animation:none}}
+.srec{display:flex;flex-wrap:wrap;gap:7px}
+.srec button{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 13px 7px 10px;border:0;border-radius:999px;
+  background:#fff;box-shadow:0 0 0 1px rgba(27,32,36,.06);font:inherit;font-size:13.5px;color:var(--ink);cursor:pointer}
+.srec button:hover{box-shadow:0 0 0 1px var(--soft-2)}
+.srec svg{width:15px;height:15px;flex:0 0 auto;fill:none;stroke:var(--ink-3);stroke-width:1.9;stroke-linecap:round}
+.snone{padding:64px 20px 0;text-align:center;font-size:14px;color:var(--ink-3)}
+.snone b{display:block;margin-bottom:4px;font-size:16px;color:var(--ink-2);word-break:keep-all;overflow-wrap:anywhere}
+.swait{display:grid;place-items:center;padding:22px 0}
 </style>
 </head>
 <body>
@@ -1301,15 +1376,14 @@ body.rzing *{user-select:none!important}
   </section>
 
   <section id="search">
-    <div class="bar">
-      <button class="ic" id="sClose"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
-      <h1 id="sTitle">찾기</h1>
+    <div class="sbar">
+      <button class="ic" id="sClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+      <label class="sfield"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="sq" type="text" placeholder="찾기" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="sqX" aria-label="지우기" hidden><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></label>
     </div>
+    <div id="skinds" role="tablist" aria-label="종류"></div>
     <div id="sres"></div>
-    <div id="scomp">
-      <div class="spill"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="sq" type="text" placeholder="단어나 설명으로 찾기" autocomplete="off" enterkeyhint="search"></div>
-    </div>
   </section>
 
   <section id="noteview">
@@ -5468,28 +5542,44 @@ ruler.addEventListener('pointerup',endDrag);
 ruler.addEventListener('pointercancel',endDrag);
 $('#tpClear').onclick=()=>{ calTime=null; showTime(); };
 
-/* ---------- 검색 ---------- */
-/* 홈에서 열면 모든 방을, 방 안에서 열면 그 방만 찾는다 */
-let sAll=null;
+/* ---------- 검색 ----------
+   위 입력칸에 적으면 가장 맞는 것을 큰 카드로 먼저 보여 준다 (Spotlight '가장 일치하는 항목'처럼).
+   AI를 켜 두면 글자가 안 맞아도 뜻이 비슷한 메모를 찾고, 질문처럼 적으면 담아 둔 메모를 근거로 한두 문장 답한다.
+   홈에서 열면 모든 방을, 방 안에서 열면 그 방만 찾는다 */
+let sAll=null, sKind='all', sQ='', sHits=[], sSem=null, sAi=null, sTimer=null, aiTimer=null;
+const RECENT_Q='damda:recentQ';
 const sPool=()=>sAll||msgs.filter(m=>m&&m.type!=='seat'&&m.type!=='vote').map(m=>({r:cur,m}));
 async function openSearch(q,all){
-  sAll=null;
+  sAll=null; sKind='all'; sSem=null; sAi=null;
   if(all){ sAll=[]; for(const r of rooms){ (await readList(r)).forEach(m=>{ if(m&&m.type!=='seat'&&m.type!=='vote') sAll.push({r,m}); }); } }
   $('#search').classList.add('on');
-  $('#sTitle').textContent=all?'모든 방에서 찾기':(cur?cur.name+'에서 찾기':'찾기');
-  $('#sq').value=q||''; $('#sres').innerHTML='';
+  $('#sq').placeholder=all?'모든 방에서 찾기':(cur?`‘${cur.name}’에서 찾기`:'찾기');
+  $('#sq').value=q||'';
   $('#sq').focus();
-  if(q) runSearch();
+  runSearch();
 }
 /* 입력창 옆 돋보기: 홈에서는 모든 방, 방에서는 그 방 안에서 찾는다 */
 $('#hSearch').onclick=()=>openSearch('',briefOn);
-$('#sClose').onclick=()=>{ $('#search').classList.remove('on'); sAll=null; };
+$('#sClose').onclick=()=>{ $('#search').classList.remove('on'); sAll=null; clearTimeout(sTimer); clearTimeout(aiTimer); };
+$('#sqX').onclick=()=>{ $('#sq').value=''; runSearch(); $('#sq').focus(); };
 
-let sTimer=null;
+/* 질문처럼 적었을 때만 AI 답을 부른다 (엔터를 누르면 언제든) */
+const askLike=q=>/[?？]\s*$/.test(q)||/(뭐|무엇|언제|어디|어떻게|몇|누구|왜|였지|했지|더라|있었|인가|일까|알려|정리해)/.test(q)||q.trim().split(/\s+/).length>=3;
 $('#sq').addEventListener('input',()=>{
   runSearch();
-  clearTimeout(sTimer);
-  if(aiKey) sTimer=setTimeout(runSemantic,450);
+  clearTimeout(sTimer); clearTimeout(aiTimer);
+  if(aiKey){
+    sTimer=setTimeout(runSemantic,450);
+    aiTimer=setTimeout(()=>{ if(askLike($('#sq').value)) runAsk(); },1100);
+  }
+});
+$('#sq').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing) return;
+  e.preventDefault();
+  const q=$('#sq').value.trim(); if(!q) return;
+  saveRecent(q);
+  if(aiKey){ clearTimeout(aiTimer); runAsk(); }
+  $('#sq').blur();
 });
 
 /* 띄어쓰기를 빼고 비교한다 */
@@ -5512,82 +5602,167 @@ const descWorth=m=>{
   const n=nsp(t).length, lines=t.split('\n').filter(x=>x.trim()).length;
   return n>=80||(lines>=2&&n>=40);
 };
-function hitRow(m,q,sim,byNote,r){
-  const d=el('div','hit');
-  const base=mlabel(m);
-  const mk=q?sMark(base,q):esc(base);
-  d.innerHTML=`<div class="m"><span class="sp">${sAll&&r?'<b class="srm">'+esc(r.name)+'</b> · ':''}${dlabel(dkey(new Date(m.ts)))} · ${hhmm(m.ts)}`
-    +`${m.file?' · 첨부':''}${m.done?' · 완료':''}${byNote?' · 추가 메모에서 찾음':''}</span>`
-    +(sim!=null?`<span class="sim">${Math.min(100,Math.round(sim*100))}%</span>`:'')+`</div>${mk}`
-    +(byNote&&m.note?`<div class="m nt">${esc(m.note.trim().split('\n')[0])}</div>`
-      :(descWorth(m)?`<div class="m" style="margin:4px 0 0">${esc(m.desc)}</div>`:''));
-  d.dataset.id=m.id;
-  d.onclick=async()=>{
-    $('#search').classList.remove('on');
-    if(sAll&&r){
-      sAll=null;
-      if(!cur||cur.id!==r.id){ await openRoom(r.id,{id:m.id,keep:true}); return; }
-      const x=msgs.find(y=>y.id===m.id); if(x) jumpTo(x,true);
-      return;
-    }
-    jumpTo(m,true);
-  };
+
+/* 최근 검색어 */
+const recentQ=()=>{ try{ return JSON.parse(lsGet(RECENT_Q)||'[]'); }catch(e){ return []; } };
+function saveRecent(q){ q=String(q||'').trim(); if(!q) return;
+  lsSet(RECENT_Q,JSON.stringify([q,...recentQ().filter(x=>x!==q)].slice(0,8))); }
+
+/* 종류: 전체 · 메모 · 사진 · 파일 · 링크 · 학교 · 날짜 */
+const SKINDS=[['all','전체',()=>true],['memo','메모',m=>kindOf(m)==='memo'],['img','사진',m=>kindOf(m)==='img'],
+  ['file','파일',m=>kindOf(m)==='file'],['link','링크',m=>kindOf(m)==='link'],['sch','학교',m=>kindOf(m)==='sch'],['due','날짜',m=>!!m.due]];
+const sFilt=()=>(SKINDS.find(x=>x[0]===sKind)||SKINDS[0])[2];
+const sDate=ts=>{ const k=dkey(new Date(ts||0)); if(k===todayKey()) return '오늘'; if(k===ydKey()) return '어제';
+  const [y,m,d]=k.split('-').map(Number); return y===new Date().getFullYear()?`${m}월 ${d}일`:`${y}. ${m}. ${d}.`; };
+function sIcon(m){ const k=kindOf(m); const i=el('span','hm-src '+k); i.innerHTML=SRC_IC[k]; i.title=SRC_LB[k]; return i; }
+const sMeta=(r,m,note)=>`${sAll&&r?`<b>${esc(r.name)}</b><i>·</i>`:''}<span>${sDate(m.ts)}</span>`
+  +(m.due&&!m.done?`<i>·</i><span>${esc(ddText(ddays(dueOf(m))))}</span>`:'')+(note?'<i>·</i><span>추가 메모</span>':'');
+
+async function goHit(r,m){
+  if(sQ) saveRecent($('#sq').value.trim());
+  $('#search').classList.remove('on');
+  if(sAll&&r){
+    sAll=null;
+    if(!cur||cur.id!==r.id){ await openRoom(r.id,{id:m.id,keep:true}); return; }
+    const x=msgs.find(y=>y.id===m.id); if(x) jumpTo(x,true);
+    return;
+  }
+  jumpTo(m,true);
+}
+function sRow({r,m,note},q){
+  const d=el('button','srow'); d.type='button';
+  const b=el('span','sb'), t=mlabel(m);
+  b.innerHTML=`<span class="st">${q?sMark(t,q):esc(t)}</span><span class="sm">${sMeta(r,m,note)}</span>`;
+  d.append(sIcon(m),b);
+  d.onclick=()=>goHit(r,m);
   return d;
 }
-/* 같이 담긴 것: 가장 맞는 자료와 같은 방에, 앞뒤 일주일 안에 담긴 것 */
-function addRelated(box,top,skip){
-  const rid=top.r&&top.r.id, t0=top.m.ts||0; if(!rid) return;
-  const near=sPool().filter(x=>x.r&&x.r.id===rid&&x.m.id!==top.m.id&&!skip.has(x.m.id)&&Math.abs((x.m.ts||0)-t0)<=7*864e5)
-    .sort((a,b)=>Math.abs(a.m.ts-t0)-Math.abs(b.m.ts-t0)).slice(0,4);
-  if(!near.length) return;
-  box.appendChild(sechd('같이 담긴 것'));
-  near.forEach(x=>box.appendChild(hitRow(x.m,'',null,false,x.r)));
+/* 가장 맞는 것: 크게, 본문 몇 줄과 사진까지 */
+function sTop({r,m,note},q){
+  const c=el('button','stop'); c.type='button';
+  const h=el('span','sh'), b=el('span','sb'), t=mlabel(m);
+  b.innerHTML=`<span class="st">${q?sMark(t,q):esc(t)}</span><span class="sm">${sMeta(r,m,note)}</span>`;
+  h.append(sIcon(m),b); c.appendChild(h);
+  const rest=(m.text||'').split('\n').slice(1).join('\n').trim();
+  const sub=note&&m.note?m.note.trim():(rest||(descWorth(m)?m.desc:''));
+  if(sub){ const x=el('span','sx'); x.innerHTML=q?sMark(sub,q):esc(sub); c.appendChild(x); }
+  if(m.file&&isImg(m.file.type||'')){
+    const im=el('img','sth'); im.alt=''; c.appendChild(im);
+    fileURL(m.file).then(u=>{ if(u) im.src=u; else im.remove(); }).catch(()=>im.remove());
+  }
+  c.onclick=()=>goHit(r,m);
+  return c;
 }
-function sechd(t){
-  const h=el('div','sechd'); h.innerHTML=`<span>${t}</span>`; return h;
+function sechd(t,extra){
+  const h=el('div','sechd'); h.innerHTML=`<span>${t}</span>`; if(extra) h.appendChild(extra); return h;
+}
+function sGroup(list,q){ const g=el('div','sgrp'); list.forEach(x=>g.appendChild(sRow(x,q))); return g; }
+/* 같이 담긴 것: 가장 맞는 것과 같은 방에, 앞뒤 일주일 안에 담긴 것 */
+function relatedOf(top,skip){
+  const rid=top.r&&top.r.id, t0=top.m.ts||0; if(!rid) return [];
+  return sPool().filter(x=>x.r&&x.r.id===rid&&x.m.id!==top.m.id&&!skip.has(x.m.id)&&Math.abs((x.m.ts||0)-t0)<=7*864e5)
+    .sort((a,b)=>Math.abs(a.m.ts-t0)-Math.abs(b.m.ts-t0)).slice(0,3);
+}
+const SPARK='<svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/><path d="M19 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg>';
+function aiCard(){
+  const c=el('div','sai');
+  c.innerHTML=`<div class="lb">${SPARK}<span>AI 답</span></div>`;
+  if(sAi.busy){ c.insertAdjacentHTML('beforeend','<div class="sk"></div><div class="sk"></div>'); return c; }
+  const a=el('div','ans'); a.textContent=sAi.answer; c.appendChild(a);
+  if(sAi.src.length){
+    const s=el('div','src');
+    sAi.src.forEach(x=>{ const b=el('button'); b.type='button'; b.appendChild(sIcon(x.m)); const t=el('span'); t.textContent=mlabel(x.m); b.appendChild(t);
+      b.onclick=()=>goHit(x.r,x.m); s.appendChild(b); });
+    c.appendChild(s);
+  }
+  return c;
+}
+function drawSKinds(items){
+  const bar=$('#skinds'); bar.innerHTML='';
+  if(!sQ||!items.length) return;
+  const cnt=SKINDS.map(([k,n,f])=>[k,n,items.filter(x=>f(x.m)).length]).filter(([k,,c])=>k==='all'||c>0);
+  if(cnt.length<=2&&sKind==='all') return;   /* 한 종류뿐이면 칩을 띄우지 않는다 */
+  cnt.forEach(([k,n,c])=>{
+    const b=el('button',sKind===k?'on':''); b.type='button';
+    b.innerHTML=`${n}<b>${c}</b>`;
+    b.onclick=()=>{ sKind=sKind===k&&k!=='all'?'all':k; sRender(); };
+    bar.appendChild(b);
+  });
+}
+/* 아무것도 안 적었을 때: 최근 검색어와 최근에 담은 것 */
+function sEmpty(box){
+  const rq=recentQ();
+  if(rq.length){
+    const clr=el('button','clr'); clr.type='button'; clr.textContent='지우기';
+    clr.onclick=()=>{ lsSet(RECENT_Q,null); sRender(); };
+    box.appendChild(sechd('최근 검색',clr));
+    const w=el('div','srec');
+    rq.forEach(q=>{ const b=el('button'); b.type='button';
+      b.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'; b.appendChild(document.createTextNode(q));
+      b.onclick=()=>{ $('#sq').value=q; runSearch(); if(aiKey){ runSemantic(); if(askLike(q)) runAsk(); } };
+      w.appendChild(b); });
+    box.appendChild(w);
+  }
+  const recent=sPool().slice().sort((a,b)=>(b.m.ts||0)-(a.m.ts||0)).slice(0,6);
+  if(recent.length){ box.appendChild(sechd('최근에 담은 것')); box.appendChild(sGroup(recent,'')); }
+}
+function sRender(){
+  const box=$('#sres'), q=sQ;
+  box.innerHTML='';
+  $('#sqX').hidden=!$('#sq').value;
+  const semOn=!!(sSem&&sSem.q===q);
+  const seen=new Set(sHits.map(x=>x.m.id));
+  const semAll=semOn?sSem.list.filter(x=>!seen.has(x.m.id)):[];
+  drawSKinds([...sHits,...semAll]);
+  if(!q){ sEmpty(box); return; }
+  const f=sFilt();
+  const hits=sHits.filter(x=>f(x.m)), sem=semAll.filter(x=>f(x.m));
+  if(sAi&&sAi.q===q) box.appendChild(aiCard());
+  const all=[...hits.map(x=>({...x,kw:true})),...sem];
+  if(!all.length){
+    if(semOn&&sSem.busy){ const w=el('div','swait'); w.appendChild(el('div','spin')); box.appendChild(w); return; }
+    if(!(sAi&&sAi.q===q)){ const e=el('div','snone'); e.innerHTML=`<b>‘${esc($('#sq').value.trim())}’</b>맞는 게 없어요`; box.appendChild(e); }
+    return;
+  }
+  const top=all[0];
+  box.appendChild(sechd('가장 맞는 것'));
+  box.appendChild(sTop(top,top.kw?q:''));
+  const skip=new Set(all.map(x=>x.m.id));
+  const rel=relatedOf(top,skip);
+  if(rel.length){ box.appendChild(sechd('같이 담긴 것')); box.appendChild(sGroup(rel,'')); }
+  const restKw=hits.filter(x=>x.m.id!==top.m.id);
+  if(restKw.length){ box.appendChild(sechd(`다른 결과 <b>${restKw.length}</b>`)); box.appendChild(sGroup(restKw,q)); }
+  const restSem=sem.filter(x=>x.m.id!==top.m.id);
+  if(restSem.length){ box.appendChild(sechd('뜻이 비슷한 것')); box.appendChild(sGroup(restSem,'')); }
+  else if(semOn&&sSem.busy){ const w=el('div','swait'); w.appendChild(el('div','spin')); box.appendChild(w); }
 }
 
 function runSearch(){
-  const q=$('#sq').value.trim().toLowerCase(), box=$('#sres');
-  box.innerHTML='';
-  if(!q) return;
-  const hits=sPool().filter(({m})=>
+  const q=$('#sq').value.trim().toLowerCase();
+  if(q!==sQ){ $('#sres').scrollTop=0; sKind='all'; }
+  sQ=q;
+  sHits=!q?[]:sPool().filter(({m})=>
     sHas(m.text,q)
     ||(m.file&&sHas(m.file.name,q))
     ||(m.tags||[]).some(t=>sHas(t,q))
     ||sHas(m.desc,q)
     ||sHas(m.note,q)
-  ).sort((a,b)=>b.m.ts-a.m.ts);
-  if(hits.length){
-    box.appendChild(sechd('바로 찾음'));
-    /* 추가 메모에서 걸린 것은 그렇게 표시한다. 가장 맞는 것 아래에 같은 방에 함께 담긴 것을 붙인다 */
-    const row=({r,m})=>hitRow(m,q,null,sHas(m.note,q)&&!sHas(m.text,q),r);
-    const first=row(hits[0]); first.classList.add('top'); box.appendChild(first);
-    addRelated(box,hits[0],new Set(hits.map(x=>x.m.id)));
-    if(hits.length>1){ box.appendChild(sechd('다른 결과')); hits.slice(1).forEach(x=>box.appendChild(row(x))); }
-  }
-  if(!hits.length&&!aiKey){
-    const e=el('div','hint');
-    e.innerHTML='<strong>결과가 없어요</strong>';
-    box.appendChild(e);
-  }
+  ).map(x=>({...x,note:sHas(x.m.note,q)&&!sHas(x.m.text,q)}))
+   /* 제목(첫 줄)에 걸린 것을 먼저, 그다음 최근 것 */
+   .sort((a,b)=>(sHas(mlabel(b.m),q)-sHas(mlabel(a.m),q))||(b.m.ts-a.m.ts));
+  sRender();
 }
 
+/* 뜻으로 찾기: 글자가 안 맞아도 뜻이 비슷한 메모 */
 async function runSemantic(){
-  const q=$('#sq').value.trim();
+  const q=sQ;
   if(!q||q.length<2||!aiKey) return;
-  const box=$('#sres');
-  const old=box.querySelector('.semzone'); if(old) old.remove();
-  /* 글자로 찾은 메모가 있으면 뜻으로는 찾지 않는다 — 글자로 못 찾았을 때만 */
-  if(box.querySelector('.hit')) return;
-  const zone=el('div','semzone');
-  zone.appendChild(sechd('뜻이 비슷한 메모'));
-  const sp=el('div','spin'); zone.appendChild(sp); box.appendChild(zone);
+  sSem={q,busy:true,list:[]}; sRender();
   try{
     const pool=sPool();
     if(!sAll) await loadVecs();
     const qv=await aiEmbed(q);
-    if($('#sq').value.trim()!==q) return;
+    if(sQ!==q) return;
     /* 추가 메모에 적어 둔 내용은 가산점을 줘서 먼저 올린다 */
     const vs=[];
     for(const x of pool){
@@ -5595,26 +5770,55 @@ async function runSemantic(){
       const nv=sAll?(x.m.note?await nvecOf(x.m.id):null):nVec.get(x.m.id);
       if(v||nv) vs.push({x,v,nv});
     }
-    const scored=vs.map(({x,v,nv})=>{
-        const s=v?cos(qv,v):0;
-        const ns=nv?cos(qv,nv)*NBOOST:0;
+    const list=vs.map(({x,v,nv})=>{
+        const s=v?cos(qv,v):0, ns=nv?cos(qv,nv)*NBOOST:0;
         return {m:x.m,r:x.r,s:Math.max(s,ns),note:ns>s};
       })
       .filter(x=>x.s>=0.6)   /* 60% 미만은 관련 없다고 본다 */
-      .sort((a,b)=>b.s-a.s).slice(0,sAll?12:8);
-    sp.remove();
-    if(!scored.length){
-      const e=el('div','hint');
-      e.innerHTML='<strong>비슷한 메모가 없어요</strong>';
-      zone.appendChild(e); return;
-    }
-    const first=hitRow(scored[0].m,'',scored[0].s,scored[0].note,scored[0].r); first.classList.add('top'); zone.appendChild(first);
-    addRelated(zone,scored[0],new Set(scored.map(x=>x.m.id)));
-    scored.slice(1).forEach(x=>zone.appendChild(hitRow(x.m,'',x.s,x.note,x.r)));
+      .sort((a,b)=>b.s-a.s).slice(0,sAll?10:8);
+    if(sQ!==q) return;
+    sSem={q,list}; sRender();
   }catch(e){
-    sp.remove();
-    const d=el('div','hint'); d.innerHTML='<strong>의미 검색 실패</strong>'; d.appendChild(document.createTextNode(aiWhy(e)));
-    zone.appendChild(d);
+    console.warn('의미 검색',e);
+    if(sQ===q){ sSem={q,list:[]}; sRender(); }
+  }
+}
+
+/* AI 답: 찾은 메모(글자·뜻)와 최근 메모를 근거로 한두 문장. 메모에 없는 건 지어내지 않는다 */
+const ASK_SYS=`너는 '담다' 앱의 찾기 도우미다. 사용자가 담아 둔 메모 목록만 보고 질문에 답한다.
+- 답은 한국어 한두 문장으로 짧게. 사용자가 찾는 것을 바로 말한다 (예: 날짜, 준비물, 이름, 장소).
+- 메모에 없는 내용은 지어내지 않는다. 목록으로 답할 수 없으면 answer를 빈 문자열로 둔다.
+- 근거가 된 메모 번호를 중요한 것부터 최대 3개 ids에 넣는다.
+JSON으로만 답한다: {"answer":"...","ids":[1,2]}`;
+async function runAsk(){
+  const q=sQ, raw=$('#sq').value.trim();
+  if(!aiKey||q.length<2) return;
+  if(sAi&&sAi.q===q&&!sAi.busy) return;
+  sAi={q,busy:true}; sRender();
+  try{
+    const seen=new Set(), cand=[];
+    const add=x=>{ if(x&&x.m&&!seen.has(x.m.id)&&cand.length<36){ seen.add(x.m.id); cand.push(x); } };
+    sHits.slice(0,14).forEach(add);
+    if(sSem&&sSem.q===q) sSem.list.forEach(add);
+    sPool().slice().sort((a,b)=>(b.m.ts||0)-(a.m.ts||0)).forEach(add);
+    if(!cand.length){ sAi=null; sRender(); return; }
+    const lines=cand.map((x,i)=>{
+      const t=(x.m.text||(x.m.file?'[파일] '+x.m.file.name:'')).replace(/\s+/g,' ').slice(0,180);
+      const ex=[x.m.desc?'설명: '+x.m.desc.slice(0,80):'',x.m.note?'추가 메모: '+x.m.note.replace(/\s+/g,' ').slice(0,80):'',
+        x.m.due?'날짜: '+x.m.due+(x.m.dueTime?' '+x.m.dueTime:''):''].filter(Boolean).join(' / ');
+      return `${i+1}. [${x.r?x.r.name:''} · ${dkey(new Date(x.m.ts||0))}] ${t}${ex?' ('+ex+')':''}`;
+    });
+    const out=await gText({system:ASK_SYS,parts:[{text:`오늘: ${todayKey()}\n질문: ${raw}\n\n메모 목록\n${lines.join('\n')}`}],
+      json:true,temperature:0.1,maxTokens:400});
+    if(sQ!==q) return;
+    let j=null; try{ j=JSON.parse(out); }catch(e){ const mm=/\{[\s\S]*\}/.exec(out); if(mm) try{ j=JSON.parse(mm[0]); }catch(e2){} }
+    const answer=j&&typeof j.answer==='string'?j.answer.trim():'';
+    if(!answer){ sAi=null; sRender(); return; }
+    const src=(Array.isArray(j.ids)?j.ids:[]).map(n=>cand[(+n)-1]).filter(Boolean).slice(0,3);
+    sAi={q,answer,src}; sRender();
+  }catch(e){
+    console.warn('AI 답',e);
+    if(sQ===q){ sAi=null; sRender(); }
   }
 }
 
