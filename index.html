@@ -527,6 +527,7 @@ html.kb body{align-items:flex-start}
 .hm-ck svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hm-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .hm-tx .t{font-size:15px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hm-tx .t b{font-weight:700}
 .hm-tx .s{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-tx .s .rn{color:var(--accent)}
 .hm-dd{flex:0 0 auto;font-size:12px;font-weight:700;padding:3px 8px;border-radius:7px;background:var(--tint);color:var(--accent)}
@@ -4217,7 +4218,9 @@ function todoRow({r,list,m}){
   ck.onclick=e=>completeHomeTask(e,ck,r,list,m);
   const tx=el('div','hm-tx');
   const whoTx=m.who&&m.who.name?(me&&m.who.uid===me.id?' · 내 담당':' · '+m.who.name+' 담당'):'';
-  tx.innerHTML=`<span class="t">${esc(mlabel(m))}</span><span class="s"><span class="rn">${esc(r.name)}</span>${m.dueTime?' · '+fmtT(m.dueTime):''}${esc(whoTx)}</span>`;
+  const lb=mlabel(m), sk=isSch(m)&&/^\[(공지|과제|자료)\]/.exec(lb);   /* 학교 알림 머리말은 말풍선처럼 굵게 */
+  const tt=sk?`<b>${sk[0]}</b>${esc(lb.slice(sk[0].length))}`:esc(lb);
+  tx.innerHTML=`<span class="t">${tt}</span><span class="s"><span class="rn">${esc(r.name)}</span>${m.dueTime?' · '+fmtT(m.dueTime):''}${esc(whoTx)}</span>`;
   const n=ddays(dueOf(m));
   const d=el('span','hm-dd'+(n<=0?' over':(n<=3?' soon':'')));
   d.textContent=ddText(n);
