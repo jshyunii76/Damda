@@ -69,11 +69,7 @@ body{
 html.kb body{align-items:flex-start}
 
 .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:11px 14px 9px;
-  background:var(--tint);position:relative;z-index:5;
-  box-shadow:0 .5px 0 rgba(47,107,99,.14)}
-/* 경계는 실선 대신 짧고 진한 그림자 */
-.bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:4px;pointer-events:none;
-  background:linear-gradient(rgba(47,107,99,.17),rgba(47,107,99,.05) 55%,rgba(47,107,99,0))}
+  background:var(--tint);border-bottom:1px solid var(--tint-line)}
 .bar h1{margin:0;font-size:19px;font-weight:700;letter-spacing:-.02em;flex:1;min-width:0;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ic{border:0;background:transparent;padding:7px;border-radius:9px;cursor:pointer;
@@ -414,6 +410,8 @@ html.kb body{align-items:flex-start}
 .b .schh svg{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .b .schh.n svg{color:#D8A93B;fill:#F3D27A}
 .b .schh.a svg{color:var(--accent)}
+.b .schh.a .pg{fill:#CFE6DF}
+.b .schh.a .pc{fill:#fff}
 .b .schh.r svg{color:var(--ink-2)}
 .msg.sch.noteon .b{border-bottom-right-radius:var(--r);border-bottom-left-radius:5px}
 .msg.sch .notebox{border-radius:5px var(--r) var(--r) var(--r)}
@@ -654,7 +652,7 @@ html.kb body{align-items:flex-start}
 #scChat.grp #btnCal,#scChat.grp #btnShare{display:none!important}
 #scChat.grp #btnGroup{color:var(--accent);background:rgba(255,255,255,.6)}
 /* 폴더 채팅방은 윗줄을 조금 짙게 — 전체 채팅방과 한눈에 구분 */
-#scChat.grp #chatMain>.bar{background:var(--soft-2)}
+#scChat.grp #chatMain>.bar{background:var(--soft-2);border-bottom-color:#BCD6CA}
 /* 방 - 그룹: 하이픈은 제목과 같은 글씨. 한글 높이 가운데에 오도록 살짝만 올린다 */
 #chatName .gsep,#gvTitle .gsep{margin:0 .32em;position:relative;top:-.09em}
 #chatName .gcnt{margin-left:7px;font-size:12px;font-weight:700;color:var(--accent);background:var(--soft);
@@ -3202,7 +3200,7 @@ const memName=(r,uid)=>{ const x=r&&r._mem&&r._mem.find(y=>y.uid===uid); return 
 /* 학교 알림 머리 아이콘: 공지(별)·과제(체크한 클립보드)·자료(클립) */
 const SCH_IC={
   n:'<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
-  a:'<svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5h6v3H9zM9 13.5l2 2 4-4.5"/></svg>',
+  a:'<svg viewBox="0 0 24 24"><path class="pg" d="M5 3.5h8.5L18 8v12.5H5z"/><path d="M13.5 3.5V8H18M8 12h6M8 15.5h4"/><path class="pc" d="M19.6 10.4l1.5 1.5-6 6-2.1.5.5-2.1z"/></svg>',
   r:'<svg viewBox="0 0 24 24"><path d="M15.5 7.5l-6.4 6.4a1.8 1.8 0 0 0 2.6 2.6l6.8-6.8a3.6 3.6 0 0 0-5.1-5.1l-7 7a5.4 5.4 0 0 0 7.6 7.6l5.4-5.4"/></svg>'};
 /* 학교 연동으로 담은 메모 (과제 hya·공지 hyn·자료 hyr) */
 function isSch(m){ return /^hy[anr]/.test(String(m&&m.id||'')); }
