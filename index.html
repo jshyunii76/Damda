@@ -70,7 +70,7 @@ html.kb body{align-items:flex-start}
 
 .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:11px 14px 9px;
   background:var(--tint);position:relative;z-index:5;
-  box-shadow:inset 0 -1px 0 rgba(255,255,255,.85),0 .5px 0 rgba(47,107,99,.10)}
+  box-shadow:0 .5px 0 rgba(47,107,99,.10)}
 /* 경계는 실선 대신 유리 가장자리처럼: 아래로 옅게 번지는 그림자 */
 .bar::after{content:"";position:absolute;left:0;right:0;top:100%;height:12px;pointer-events:none;
   background:linear-gradient(rgba(47,107,99,.085),rgba(47,107,99,.025) 45%,rgba(47,107,99,0))}
@@ -439,7 +439,7 @@ html.kb body{align-items:flex-start}
 #btnHomeCal,#btnHySync,#btnAI,#hChat,#whenHint{display:none}
 #scChat:not(.brief) #hFold{display:none!important}
 #scChat.brief #btnHomeCal,#scChat.brief #btnHySync,#scChat.brief #btnAI{display:grid}
-#btnHySync.busy svg{animation:sp .9s linear infinite}
+#btnHySync.busy svg{animation:spCcw .9s linear infinite}   /* 아이콘 화살표가 반시계 방향이라 같은 쪽으로 돈다 */
 .pill{flex:1;min-width:0;display:flex;gap:0;align-items:flex-end;
   border:1px solid var(--line);border-radius:25px;background:#fff;box-shadow:0 2px 8px rgba(27,32,36,.12)}
 .pill:focus-within{border-color:var(--accent)}
@@ -711,6 +711,7 @@ html.kb body{align-items:flex-start}
   border-top-color:var(--accent);border-radius:50%;animation:sp .8s linear infinite;
   margin-top:7px}
 @keyframes sp{to{transform:rotate(360deg)}}
+@keyframes spCcw{to{transform:rotate(-360deg)}}
 .sechd{padding:12px 16px 5px;font-size:11.5px;font-weight:700;color:var(--ink-3);
   display:flex;align-items:center;gap:6px}
 /* 바로 찾음과 뜻이 비슷한 메모 사이 경계선은 초록 */
