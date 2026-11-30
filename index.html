@@ -81,8 +81,8 @@ html.kb body{align-items:flex-start}
 .ic.hl{color:var(--accent)}
 #btnAI.aion svg{fill:#F5C542;stroke:#D9A21B}
 /* 상단 바 아이콘(좌측 바 메뉴, 홈 달력·별, 방 안 홈·달력·폴더·공유, 각 화면의 뒤로가기)은 홈 하단 아이콘과 같은 크기 — 버튼 칸 크기는 그대로 */
-#railTog,#btnHomeCal,#btnHySync,#btnAI,#btnBack,#btnCal,#btnGroup,#btnShare,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
-#railTog svg,#btnHomeCal svg,#btnHySync svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg svg,#btnShare svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
+#railTog,#btnHomeCal,#btnHySync,#btnAI,#btnBack,#btnCal,#btnGroup,#sClose,#nvClose,#cvClose,#gvClose,#afClose,#plClose,#stClose,#hyClose{padding:5.4px}
+#railTog svg,#btnHomeCal svg,#btnHySync svg,#btnAI svg,#btnBack svg,#btnCal svg,#btnGroup svg svg,#sClose svg,#nvClose svg,#cvClose svg,#gvClose svg,#afClose svg,#plClose svg,#stClose svg,#hyClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
 
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--app);
   transition:transform .22s cubic-bezier(.32,.72,0,1)}
@@ -303,7 +303,7 @@ html.kb body{align-items:flex-start}
   padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 #scChat.sel #selbar{display:flex}
 #scChat.sel #compose,#scChat.sel #pinbar,#scChat.sel #btnCal,
-#scChat.sel #btnGroup,#scChat.sel #btnShare{display:none!important}
+#scChat.sel #btnGroup{display:none!important}
 .sbtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;
   font:inherit;font-size:11.5px;font-weight:600;color:var(--ink-2);padding:6px 0;border-radius:10px;cursor:pointer}
 .sbtn:hover{background:var(--mute)}
@@ -428,7 +428,7 @@ html.kb body{align-items:flex-start}
 
 /* ===== 어제·오늘 요약방 ===== */
 #scChat.brief #pinbar,#scChat.brief #btnBack,
-#scChat.brief #btnCal,#scChat.brief #btnShare,#scChat.brief #btnGroup{display:none!important}
+#scChat.brief #btnCal,#scChat.brief #btnGroup{display:none!important}
 /* 홈(요약) 화면에서만: 모든 방 일정 · AI 설정 */
 #btnHomeCal,#btnHySync,#btnAI,#hChat,#whenHint{display:none}
 #scChat:not(.brief) #hFold{display:none!important}
@@ -732,7 +732,7 @@ html.kb body{align-items:flex-start}
 .gnote b{display:block;color:var(--ink);font-size:13px}
 /* 그룹만 보이는 방 */
 #scChat.grp #pinbar,#scChat.grp #hSearch,
-#scChat.grp #btnCal,#scChat.grp #btnShare{display:none!important}
+#scChat.grp #btnCal{display:none!important}
 #scChat.grp #btnGroup{color:var(--accent);background:rgba(255,255,255,.6)}
 /* 폴더 채팅방은 윗줄을 조금 짙게 — 전체 채팅방과 한눈에 구분 */
 #scChat.grp #chatMain>.bar{background:var(--soft-2);border-bottom-color:#BCD6CA}
@@ -915,9 +915,6 @@ body.nosel,body.nosel *{-webkit-user-select:none!important;user-select:none!impo
 .emo{border:1px solid var(--line);background:#fff;border-radius:10px;width:38px;height:38px;
   font-size:19px;cursor:pointer;display:grid;place-items:center}
 .emo.on{border-color:var(--accent);background:var(--accent-soft)}
-.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:30px;font-weight:700;
-  letter-spacing:.2em;text-align:center;padding:18px 15px;background:var(--accent-soft);
-  color:var(--accent);border-radius:12px;margin-bottom:10px}
 /* 공유 권한 고르기 */
 .seg{display:flex;gap:3px;background:var(--mute);border-radius:11px;padding:3px;margin-bottom:6px}
 .seg button{flex:1;border:0;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--ink-2);
@@ -1143,9 +1140,6 @@ body.rzing *{user-select:none!important}
         <svg viewBox="0 0 24 24"><path d="M3 17.7V6.3a1.8 1.8 0 0 1 1.8-1.8h4.3l2.1 2.2h8A1.8 1.8 0 0 1 21 8.5v9.2a1.8 1.8 0 0 1-1.8 1.8H4.8A1.8 1.8 0 0 1 3 17.7z"/></svg>
       </button>
       <button class="selall" id="btnSelAll">전체 선택</button>
-      <button class="ic" id="btnShare" aria-label="공유 코드">
-        <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.4 10.8l7.2-4.2M8.4 13.2l7.2 4.2"/></svg>
-      </button>
     </div>
     <div id="kindbar" role="tablist" aria-label="종류별로 보기"></div>
     <div id="pinbar"></div>
@@ -1453,30 +1447,6 @@ body.rzing *{user-select:none!important}
     <p id="delDesc">이 방의 메모가 모두 지워지고 되돌릴 수 없습니다.</p>
     <div class="btns"><button class="btn ghost" data-close>취소</button>
       <button class="btn danger" id="doDel">삭제</button></div>
-  </div></div>
-
-  <div class="sheet" id="shJoin"><div class="card">
-    <h2>방 초대</h2>
-    <p class="pdesc" id="joinHint"></p>
-    <div class="btns"><button class="btn ghost" data-close>취소</button>
-      <button class="btn" id="doJoin">참여하기</button></div>
-  </div></div>
-
-  <div class="sheet" id="shShare"><div class="card">
-    <h2>팀원 초대</h2>
-    <p>링크를 받은 사람은 같은 방에 들어올 수 있어요.</p>
-    <div id="permBox">
-      <div class="seg" id="permSeg" role="radiogroup" aria-label="받는 사람 권한">
-        <button type="button" data-p="edit" role="radio">함께 수정</button>
-        <button type="button" data-p="view" role="radio">보기만</button>
-      </div>
-      <p class="pdesc" id="permDesc"></p>
-    </div>
-    <p class="pdesc" id="permMine"></p>
-    <p id="shareWho"></p>
-    <button class="btn" id="doInvite" style="width:100%;margin:4px 0">초대 링크 보내기</button>
-    <p class="pdesc">카톡 단톡방에 링크를 보내면, 누르는 것만으로 이 방에 들어와요.</p>
-    <div class="btns"><button class="btn ghost" data-close>닫기</button></div>
   </div></div>
 
   <div id="rmenu" role="menu" aria-label="방 메뉴"></div>
@@ -3093,7 +3063,6 @@ async function openRoom(id,jump){
   if(selMode) exitSel(true);
   briefOn=false; grpF=null; lastGrp=null; $('#scChat').classList.remove('brief','grp'); updBack();
   $('#chatName').textContent=cur.name;
-  $('#btnShare').classList.toggle('hl',!!cur.code);
   $('#scChat').classList.remove('hide'); drawRail();
   msgs=[]; folded={}; clearAtt(); pinOpen=true; kindF=null;
   $('#pinbar').innerHTML=''; vecCache.clear(); nVec.clear();
@@ -6440,114 +6409,7 @@ function makeCode(){
   for(let i=0;i<6;i++) s+=A[Math.floor(Math.random()*A.length)];
   return s;
 }
-$('#btnShare').onclick=async()=>{
-  if(!cur) return;
-  if(!cur.code&&SYNC_ON){
-    /* 서버에 방을 만든다 — 다른 사람이 코드로 들어오려면 로그인과 인터넷이 필요하다 */
-    if(!(SB&&me)){ toast('공유하려면 로그인하세요'); return; }
-    if(!navigator.onLine){ toast('인터넷에 연결하면 공유할 수 있어요'); return; }
-    let code=null, rid=null, err=null;
-    for(let t=0;t<5&&!rid;t++){
-      code=makeCode();
-      const {data,error}=await SB.rpc('create_room',{p_code:code,p_name:cur.name,p_perm:'edit',p_display:RS.myName()});
-      if(!error) rid=data; else if(error.code!=='23505'){ err=error; break; }
-    }
-    if(!rid){ console.warn(err); toast('공유하지 못했어요. 잠시 후 다시 해 주세요'); return; }
-    cur.code=code; cur.rid=rid; cur._members=1; cur._perm='edit';
-    await S.set('room:'+code,{name:cur.name,messages:msgs,perm:'edit',rid,
-      mem:[{uid:me.id,name:RS.myName(),role:'owner'}]},true);
-    RS.adopt(code,rid);
-    await S.del('msgs:'+cur.id);
-    RS.mark(cur);
-    await saveRooms(); drawRooms(); $('#btnShare').classList.add('hl');
-  }
-  if(!cur.code){
-    cur.code=makeCode(); cur._members=1; cur._perm='edit';
-    await S.set('room:'+cur.code,{name:cur.name,messages:msgs,members:1,perm:'edit'},true);
-    await S.del('msgs:'+cur.id);
-    await saveRooms(); drawRooms(); $('#btnShare').classList.add('hl');
-  }
-  /* 권한: 방을 공유한 사람만 고를 수 있다. 참여한 사람에게는 자기 권한만 보여 준다 */
-  const d=await S.get('room:'+cur.code,true)||{};
-  cur._perm=d.perm||'edit';
-  $('#permBox').style.display=cur.joined?'none':'';
-  $('#permMine').textContent=cur.joined?(cur._perm==='view'?'이 방은 보기만 할 수 있게 공유됐어요.':'이 방은 함께 수정할 수 있게 공유됐어요.'):'';
-  drawPerm(); drawWho(d);
-  open('#shShare');
-  /* 열어 둔 사이 멤버가 바뀌었을 수 있으니 받아서 다시 그린다 */
-  if(cur.rid) RS.sync().then(async()=>{ if($('#shShare').classList.contains('on')&&cur&&cur.code) drawWho(await S.get('room:'+cur.code,true)||{}); });
-};
-function drawWho(d){
-  const mem=(d&&d.mem)||[];
-  if(mem.length){
-    cur._members=mem.length;
-    $('#shareWho').textContent=mem.length>1
-      ? `함께 쓰는 사람 ${mem.length}명 · `+mem.map(x=>(x.name||'이름 없음')+(x.role==='owner'?'(방장)':'')).join(', ')
-      : '아직 초대 링크로 들어온 사람이 없어요.';
-  }else $('#shareWho').textContent=(cur._members>1)?`지금 ${cur._members}명이 이 방을 함께 보고 있어요.`:'';
-}
-const PERM_DESC={edit:'받은 사람도 메모를 쓰고, 고치고, 지울 수 있어요.',
-  view:'받은 사람은 메모를 읽기만 할 수 있어요. 쓰기·수정·삭제·완료 표시는 막혀요.'};
-function drawPerm(){
-  const p=(cur&&cur._perm)||'edit';
-  document.querySelectorAll('#permSeg button').forEach(b=>{ const on=b.dataset.p===p; b.classList.toggle('on',on); b.setAttribute('aria-checked',on); });
-  $('#permDesc').textContent=PERM_DESC[p]+(cur&&cur._members>1?' 이미 참여한 사람에게도 바로 적용돼요.':'');
-}
-document.querySelectorAll('#permSeg button').forEach(b=>b.onclick=async()=>{
-  if(!cur||!cur.code||cur.joined) return;
-  const p=b.dataset.p; if(p===cur._perm) return;
-  if(cur.rid){
-    if(!(SB&&me)){ toast('로그인하세요'); return; }
-    const {error}=await SB.from('rooms').update({perm:p}).eq('id',cur.rid);
-    if(error){ toast('바꾸지 못했어요. 인터넷 연결을 확인하세요'); return; }
-  }
-  const d=await S.get('room:'+cur.code,true)||{};
-  d.perm=p; await S.set('room:'+cur.code,d,true);
-  cur._perm=p; drawPerm();
-  toast(p==='view'?'보기만 할 수 있게 바꿨어요':'함께 수정할 수 있게 바꿨어요');
-});
-/* 방에는 초대 링크로만 들어온다 (코드를 직접 입력해 참여하는 기능은 없앴다) */
-let joinLink=false, joinPend='';
-function openJoin(c){ joinPend=c; joinLink=true; open('#shJoin'); }
-const inviteUrl=c=>location.origin+location.pathname+'?join='+c;
-$('#doInvite').onclick=async()=>{
-  if(!cur||!cur.code) return; const url=inviteUrl(cur.code);
-  const text=`'${cur.name}' 방 초대예요. 눌러서 들어와요 👉`;
-  if(navigator.share){ try{ await navigator.share({title:'담다 방 초대',text,url}); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
-  try{ await navigator.clipboard.writeText(text+' '+url); toast('초대 링크를 복사했어요. 단톡방에 붙여 넣으세요'); }catch(e){ toast(url); }
-};
-$('#doJoin').onclick=()=>joinCode(joinPend);
-async function joinCode(c){
-  if(!/^[A-Z0-9]{6}$/.test(c||'')){ close('#shJoin'); return; }
-  if(rooms.some(r=>r.code===c)){toast('이미 참여한 방이에요'); close('#shJoin'); return;}
-  if(SYNC_ON){
-    if(!(SB&&me)){ toast('참여하려면 로그인하세요'); return; }
-    const {data,error}=await SB.rpc('join_room',{p_code:c,p_display:RS.myName()});
-    if(error){ toast(/too many/.test(error.message||'')?'여러 번 틀렸어요. 10분 뒤에 다시 해 주세요':'참여하지 못했어요. 인터넷 연결을 확인하세요'); return; }
-    const x=data&&data[0];
-    if(!x){ toast('그 코드의 방을 찾지 못했어요'); return; }
-    if(rooms.some(r=>r.rid===x.room_id)){ toast('이미 참여한 방이에요'); close('#shJoin'); return; }
-    const jn=uniqName(x.name);   /* 내 방과 이름이 겹치면 번호를 붙인다 (AI 분류가 헷갈리지 않게) */
-    await S.set('room:'+c,{name:jn,messages:[],perm:x.perm,rid:x.room_id,mem:[]},true);
-    const nr={id:'r'+Date.now(),name:jn,preview:'',at:null,code:c,rid:x.room_id,pin:false,_due:0,
-      _members:2,joined:true,_perm:x.perm};
-    rooms.unshift(nr);
-    normalize(); await saveRooms(); drawRooms(); close('#shJoin');
-    toast(x.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요 · 기록을 받는 중…');
-    if(joinLink){ joinLink=false; openRoom(host?host.id:nr.id); }
-    await RS.sync(); drawRooms();
-    return;
-  }
-  const d=await S.get('room:'+c,true);
-  if(!d){toast('그 코드의 방을 찾지 못했어요'); return;}
-  if(roomByName(d.name)){toast('‘'+d.name+'’ 방이 이미 있어요. 내 방 이름을 바꾼 뒤 참여해 주세요'); return;}
-  d.members=(d.members||1)+1;
-  await S.set('room:'+c,d,true);
-  rooms.unshift({id:'r'+Date.now(),name:d.name,preview:'',at:null,code:c,pin:false,_due:0,
-    _members:d.members,joined:true,_perm:d.perm||'edit'});
-  normalize(); await saveRooms(); drawRooms(); close('#shJoin');
-  toast(d.perm==='view'?'방에 참여했어요 · 보기만 할 수 있어요':'방에 참여했어요');
-}
+/* 방 공유(팀원 초대·초대 링크로 참여)는 없앴다. 이미 공유돼 있던 방은 RS가 계속 맞춘다 */
 
 /* ---------- 로그인 화면 · 시작 ---------- */
 (()=>{ const sp=$('#splash'), a=$('#lgArt'); if(!sp||!a) return;
@@ -6559,7 +6421,6 @@ const loadJS=(src,ms)=>new Promise(res=>{ const s=document.createElement('script
 const lgMsg=(t,busy)=>{ $('#lgMsg').textContent=t||''; $('#login').classList.toggle('busy',!!busy); };
 function showLogin(){
   $('#login').classList.add('on');
-  try{ if(localStorage.getItem('damda:join')) lgMsg('로그인하면 초대받은 방에 들어갈 수 있어요'); }catch(e){}
   /* 로그인하다 돌아온 오류 (예: 카카오 동의 화면에서 취소) */
   const q=new URLSearchParams(location.search+'&'+location.hash.slice(1));
   if(q.get('error')){ lgMsg('로그인하지 못했어요. 다시 시도해 주세요.'); console.warn(q.get('error'),q.get('error_description'));
@@ -6881,17 +6742,9 @@ async function boot(){
   hyBtn();
   if(me&&lsGet(HY_STORE)&&!(Date.now()-Date.parse(lsGet('damda:hyAt')||0)<6*3600e3)) setTimeout(()=>hySync(true),2500);
   if(SB&&me){ RS.start();
-    /* 초대 링크: 30분 안에 연 것만. 바로 참여하지 않고, 코드·이름이 채워진 참여 화면에서 한 번 누르게 한다
-       (모르는 방에 저절로 들어가거나 내 이름이 공개되지 않게) */
-    let pj=null; try{ const v=JSON.parse(localStorage.getItem('damda:join')||'null'); localStorage.removeItem('damda:join');
-      if(v&&/^[A-Z0-9]{6}$/.test(v.c)&&Date.now()-v.t<30*60e3) pj=v.c; }catch(e){}
-    if(pj){ const ex=rooms.find(r=>r.code===pj);
-      if(ex) openRoom(ex.id);
-      else { openJoin(pj); $('#joinHint').textContent='초대 링크로 왔어요. 이 이름이 방 사람들에게 보여요. 맞으면 참여하기를 누르세요.'; } }
-    else maybeOnboard().catch(e=>console.warn(e)); }
+    try{ localStorage.removeItem('damda:join'); }catch(e){}
+    maybeOnboard().catch(e=>console.warn(e)); }
 }
-(()=>{ try{ const j=new URLSearchParams(location.search).get('join');
-  if(j&&/^[A-Za-z0-9]{6}$/.test(j)){ localStorage.setItem('damda:join',JSON.stringify({c:j.toUpperCase(),t:Date.now()})); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){} })();
 boot();
 })();
 </script>
