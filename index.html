@@ -1354,8 +1354,17 @@ body.rzing *{user-select:none!important}
 .pj-wrap{display:flex;flex-direction:column;gap:10px;margin:0 -14px}
 .pj-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 22px 8px;scroll-padding:0 22px;align-items:stretch}
 .pj-car::-webkit-scrollbar{display:none}
+.pj-cw{position:relative}
+.pj-nav{display:none;position:absolute;top:50%;width:40px;height:40px;margin-top:-24px;border:0;border-radius:50%;padding:0;cursor:pointer;
+  background:rgba(255,255,255,.72);color:var(--ink-2);box-shadow:0 2px 10px rgba(27,32,36,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  place-items:center;transition:opacity .15s,background .15s;z-index:2}
+.pj-nav.next{right:8px}.pj-nav.prev{left:8px}
+.pj-nav:hover{background:rgba(255,255,255,.95);color:var(--ink)}
+.pj-nav.off{opacity:0;pointer-events:none}
+.pj-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(hover:hover) and (pointer:fine){.pj-nav{display:grid}}
 .pj{flex:0 0 calc(100% - 44px);max-width:420px;scroll-snap-align:center;background:#fff;border-radius:22px;padding:16px 18px 12px;
-  box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0}
+  box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0;min-height:400px}
 .pj-car.one{padding:4px 14px 8px}
 .pj-car.one .pj{flex-basis:100%;max-width:none}
 .pj-rm{align-self:flex-start;max-width:100%;font-size:12px;font-weight:600;color:var(--accent);background:var(--tint);padding:2px 9px;border-radius:999px;margin-bottom:6px;
@@ -1367,18 +1376,19 @@ body.rzing *{user-select:none!important}
 .pj-bar{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:12px;font-weight:600;color:var(--ink-3)}
 .pj-bar .tr{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .pj-bar .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
-.pj-tl{margin-top:4px}
-.pj-st{display:flex;gap:12px;padding:6px 0}
+.pj-tl{margin-top:8px}
+.pj-more{align-self:flex-start;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--accent);padding:4px 0 2px 52px;cursor:pointer}
+.pj-st{display:flex;gap:12px;padding:10px 0}
 .pj-st .dt{width:40px;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);padding-top:2px;text-align:right;white-space:nowrap}
 .pj-st .dot{position:relative;width:20px;flex:0 0 auto;display:flex;justify-content:center;border:0;background:transparent;padding:0;cursor:pointer}
-.pj-st .dot::before{content:'';position:absolute;top:0;bottom:-14px;width:2px;background:var(--line)}
+.pj-st .dot::before{content:'';position:absolute;top:0;bottom:-22px;width:2px;background:var(--line)}
 .pj-st:last-child .dot::before{display:none}
-.pj-st .dot b{position:relative;margin-top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--ctrl)}
+.pj-st .dot b{position:relative;margin-top:3px;width:14.5px;height:14.5px;border-radius:50%;background:#fff;border:2px solid var(--ctrl)}
 .pj-st .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.4}
 .pj-st.done .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ctrl)}
 .pj-st.done .dot b{background:var(--accent);border-color:var(--accent)}
-.pj-st.done .dot b::after{content:'';position:absolute;left:3px;top:.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
-.pj-st.now{margin:2px -10px;padding:8px 10px;background:var(--tint);border-radius:14px}
+.pj-st.done .dot b::after{content:'';position:absolute;left:3.6px;top:.8px;width:3.4px;height:6.6px;border:solid #fff;border-width:0 1.7px 1.7px 0;transform:rotate(45deg)}
+.pj-st.now{margin:3px -10px;padding:11px 10px;background:var(--tint);border-radius:14px}
 .pj-st.now .dt{color:var(--accent);font-weight:700}
 .pj-st.now .dot b{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
 .pj-st.now .tx{font-weight:700}
@@ -4833,14 +4843,15 @@ function drawBrief(fresh){
   box.appendChild(ps);
 
 
-  /* 새로 들어온 것: 최근 며칠 사이 담긴 것 */
-  const since=Date.now()-NEW_DAYS*864e5;
+  /* 최근에 담은 것: 오늘·어제·그제(NEW_DAYS일) 담긴 것 */
+  const sd=new Date(); sd.setHours(0,0,0,0); sd.setDate(sd.getDate()-(NEW_DAYS-1));
+  const since=sd.getTime();
   const fresh_=briefData.all.flatMap(({r,list})=>list
       .filter(m=>m&&m.type!=='vote'&&m.type!=='seat'&&!m.done&&(m.ts||0)>since).map(m=>({r,m})))
     .sort((a,b)=>b.m.ts-a.m.ts);
   const sec=el('section','hm-sec');
   const hd=el('div','hm-hd');
-  hd.innerHTML=`<h2>새로 들어온 것${fresh_.length?`<b>${fresh_.length}</b>`:''}</h2>`;
+  hd.innerHTML=`<h2>최근에 담은 것${fresh_.length?`<b>${fresh_.length}</b>`:''}</h2>`;
   sec.appendChild(hd);
   if(fresh_.length){
     const wrap=el('div','hm-new');
@@ -4857,6 +4868,7 @@ function drawBrief(fresh){
   }
   box.appendChild(sec);
 
+  if(fresh) stickT=0;
   s.scrollTop=fresh?0:keep;
 }
 
@@ -5407,7 +5419,7 @@ function updWhen(){
   else room=pv.text===t&&pv.err?`<span class="ld">${esc(pv.why)}</span>`:'<span class="ld">방 고르는 중…</span>';
   const w=t?curWhen(t):(hWhen||null);
   const wait=room.includes('class="ld"');
-  /* 방을 아직 못 정했으면 묻는다 — 그대로 보내면 '새로 들어온 것'에서 고를 수 있다 */
+  /* 방을 아직 못 정했으면 묻는다 — 그대로 보내면 '최근에 담은 것'에서 고를 수 있다 */
   const ask=!wait&&room===`<b>[${INBOX}]</b>`;
   $('#whenEdit').textContent=ask?'고르기':'수정';
   h.querySelector('.wt').innerHTML=ask
@@ -7649,6 +7661,7 @@ function todayCard(){
    날짜 없는 메모는 내용·담긴 때를 보고 가장 맞는 프로젝트에 붙인다. 틀린 건 꾹 눌러 옮긴다(projMan).
    프로젝트 열쇠(key)는 묶음에서 가장 늦은 마감 메모의 id — 쪼갠 계획(plans)도 그 id에 붙는다 */
 let projAI={}, projMan={}, projFail={}, projF=null, curPj=null;
+const projOpen=new Set();   /* 단계를 펼쳐 둔 프로젝트 */
 const projBusy=new Set();
 let projQ=Promise.resolve();
 async function projLoad(){
@@ -7791,8 +7804,12 @@ function projCard(p){
     /* 지금 할 단계: 오늘 할 단계로 정한 것(아직 안 했으면), 아니면 안 한 첫 단계 — 날짜가 오늘이 지났거나 오늘일 때만 칠한다 */
     let ni=pl.steps[pl.today]&&!pl.steps[pl.today].ok?pl.today:pl.steps.findIndex(s=>!s.ok);
     if(ni>=0&&pl.steps[ni].d>t) ni=-1;
-    const tl=el('div','pj-tl');
+    const tl=el('div','pj-tl'), all=pl.steps.length, LIM=5, opened=projOpen.has(p.key);
+    /* 5단계가 넘으면 지금 할 단계 앞뒤로 5개만, 펼치면 전부 */
+    let from=0, to=all;
+    if(all>LIM&&!opened){ const at=ni>=0?ni:pl.steps.findIndex(x=>!x.ok); from=Math.max(0,Math.min(at-1,all-LIM)); to=from+LIM; }
     pl.steps.forEach((s,i)=>{
+      if(i<from||i>=to) return;
       const row=el('div','pj-st'+(s.ok?' done':'')+(i===ni?' now':'')+(i===pl.steps.length-1?' end':''));
       const dt=el('span','dt'); dt.textContent=s.d===t?'오늘':md(s.d);
       const dot=el('button','dot'); dot.type='button'; dot.innerHTML='<b></b>'; dot.setAttribute('aria-label',s.ok?'안 한 걸로':'했어요');
@@ -7802,6 +7819,11 @@ function projCard(p){
       row.append(dt,dot,tx); tl.appendChild(row);
     });
     c.appendChild(tl);
+    if(all>LIM){
+      const mo=el('button','pj-more'); mo.type='button'; mo.textContent=opened?'접기':`전체 ${all}단계 보기`;
+      mo.onclick=ev=>{ ev.stopPropagation(); opened?projOpen.delete(p.key):projOpen.add(p.key); drawBrief(false); };
+      c.appendChild(mo);
+    }
   }else{
     const dl=el('div','pj-dl');
     p.dls.filter(m=>!m.done&&dueOf(m)>=t).slice(0,4).forEach(m=>{
@@ -7827,15 +7849,27 @@ function projCarousel(ps,x){
   const w=el('div','pj-wrap');
   const car=el('div','pj-car'+(ps.length===1?' one':''));
   ps.forEach(p=>car.appendChild(projCard(p)));
-  w.appendChild(car);
+  const cw=el('div','pj-cw'); cw.appendChild(car); w.appendChild(cw);
   if(ps.length>1){
+    /* 지금 가운데 있는 카드 — 화살표를 연달아 누르면 아직 움직이는 중이어도 다음 목표로 이어 간다 */
+    const near=()=>{ const mid=car.scrollLeft+car.clientWidth/2; let bi=0,bd=1e9;
+      [...car.children].forEach((k,i)=>{ const v=Math.abs(k.offsetLeft+k.offsetWidth/2-mid); if(v<bd){ bd=v; bi=i; } }); return bi; };
+    let tgt=null;
+    const go=k=>{ k=Math.max(0,Math.min(ps.length-1,k)); const c=car.children[k]; if(!c) return; tgt=k;
+      car.scrollTo({left:c.offsetLeft-(car.clientWidth-c.offsetWidth)/2,behavior:'smooth'}); mark(k); };
+    const cur_=()=>tgt!=null?tgt:near();
+    ['wheel','pointerdown','touchstart'].forEach(t=>car.addEventListener(t,()=>{ tgt=null; },{passive:true}));
+    const nav=(cls,lb,path,dir)=>{ const b=el('button','pj-nav '+cls); b.type='button'; b.setAttribute('aria-label',lb);
+      b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`; b.onclick=e=>{ e.stopPropagation(); go(cur_()+dir); }; cw.appendChild(b); return b; };
+    const pv=nav('prev','이전 프로젝트','M15 6l-6 6 6 6',-1), nx=nav('next','다음 프로젝트','M9 6l6 6-6 6',1);
     const d=el('div','pj-dots');
-    ps.forEach((_,i)=>{ const b=el('i',i===0?'on':''); b.onclick=()=>car.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); d.appendChild(b); });
+    ps.forEach((_,i)=>{ const b=el('i',i===0?'on':''); b.onclick=()=>go(i); d.appendChild(b); });
     w.appendChild(d);
-    const upd=()=>{ const mid=car.scrollLeft+car.clientWidth/2; let bi=0,bd=1e9;
-      [...car.children].forEach((k,i)=>{ const v=Math.abs(k.offsetLeft+k.offsetWidth/2-mid); if(v<bd){ bd=v; bi=i; } });
-      [...d.children].forEach((k,i)=>k.classList.toggle('on',i===bi)); };
+    function mark(bi){ [...d.children].forEach((k,i)=>k.classList.toggle('on',i===bi));
+      pv.classList.toggle('off',bi===0); nx.classList.toggle('off',bi===ps.length-1); }
+    const upd=()=>{ const bi=near(); if(tgt!=null&&bi!==tgt) return; tgt=null; mark(bi); };
     car.addEventListener('scroll',upd,{passive:true});
+    pv.classList.add('off');
     if(x) requestAnimationFrame(()=>{ car.scrollLeft=x; upd(); });
   }
   return w;
