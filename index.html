@@ -1251,6 +1251,15 @@ body.rzing *{user-select:none!important}
 .srow .sx{font-size:13px;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .srow{align-items:flex-start}
 .srow>.hm-src{margin-top:2px}
+
+/* 방 설정 — 키워드 칩 */
+#shRename .kwlb{margin:16px 2px 8px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
+#shRename .kwbox{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;max-height:150px;overflow-y:auto}
+#shRename .kwbox[hidden]{display:none}
+#shRename .kw{display:inline-flex;align-items:center;gap:4px;padding:6px 8px 6px 11px;border:0;border-radius:999px;
+  background:var(--soft);color:var(--accent);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
+#shRename .kw svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;opacity:.6}
+#shRename .kw:hover svg{opacity:1}
 </style>
 </head>
 <body>
@@ -1535,13 +1544,15 @@ body.rzing *{user-select:none!important}
   </div></div>
 
   <div class="sheet" id="shRename"><div class="card">
-    <h2>이름 바꾸기</h2>
-    <p>방에 담은 메모는 그대로 있어요.</p>
+    <h2>방 설정</h2>
     <input type="text" id="renName" placeholder="새 방 이름" maxlength="20">
+    <div class="kwlb">키워드</div>
+    <div class="kwbox" id="renKw"></div>
+    <input type="text" id="renKwIn" placeholder="키워드 추가" maxlength="20" enterkeyhint="done">
     <div class="swlb">아이콘 색</div>
     <div class="sws" id="renSw"></div>
     <div class="btns"><button class="btn ghost" data-close>취소</button>
-      <button class="btn" id="doRen">바꾸기</button></div>
+      <button class="btn" id="doRen">저장</button></div>
   </div></div>
 
   <div class="sheet" id="shMsg"><div class="card">
@@ -2379,24 +2390,34 @@ const nVec=new Map();      /* 추가 메모만 따로 만든 벡터 */
 const gVec=new Map(), gNVec=new Map();   /* 모든 방의 메모 벡터 — 홈에서 방 고르기·전체 검색에 쓴다 */
 const NBOOST=1.12;         /* 검색에서 추가 메모에 주는 가산점 */
 
-const TAG_SYS=`너는 개인 메모를 나중에 찾기 쉽게 정리하는 도우미다.
-메모를 보고 태그와 한 줄 설명을 만든다.
+const TAG_SYS=`너는 사용자가 담아 둔 메모·사진·파일을 나중에 찾고 방(주제)별로 나누기 쉽게 정리하는 도우미다.
+사용자는 학생, 직장인, 프리랜서, 주부 등 누구든 될 수 있다. 특정 집단을 가정하지 않는다.
+메모를 보고 주제, 종류, 태그, 한 줄 설명을 만든다.
 
-규칙
-- tags: 2~5개. 한국어 명사 위주. 구체적인 사물, 장소, 사람, 행동, 상황을 담는다.
-  "메모", "기록", "일상" 같은 뻔한 말은 넣지 않는다.
-- desc: 한 문장. 사진이 있으면 눈에 보이는 것을 구체적으로 적는다.
-  색, 물건 이름, 적힌 글자, 개수, 배경을 포함한다.
-  나중에 사용자가 어렴풋이 설명해도 찾을 수 있도록 쓴다.
-- JSON만 출력한다.
+주제(topic)
+- 이 메모가 들어갈 방 이름이 될 만한 주제를 2~10글자로 쓴다.
+  예) 업무 프로젝트·거래처, 과목·자격증 공부, 모임·동호회, 집·육아·건강, 돈 관리, 취미, 여행, 장보기
+- 단서는 적힌 글자, 문서 제목·머리글·바닥글, 회사·기관·가게 이름, 로고, 사람 이름, 앱·사이트 화면, 전문 용어, 파일 이름에서 찾는다.
+- 파일 이름의 영어·약어·번호도 풀어 본다. 예) Q3_sales_report.xlsx → 3분기 매출 보고, ch4_transformer.pdf → 변압기 강의자료, lease_contract.pdf → 집 계약
+- 같은 분야의 용어는 한 주제로 묶는다. 예) 라플라스·PID → 제어공학, 견적서·발주 → 거래처 이름, 예방접종·영유아검진 → 육아
+- 끝까지 알 수 없으면 빈 문자열.
 
-- 사진이 있으면 text에 사진에 적힌 글자를 보이는 그대로 옮긴다. 줄은 줄바꿈으로 나눈다. 글자가 없으면 빈 문자열.
-- 사진에 일정(마감, 행사, 약속 날짜)이 적혀 있으면 when에 그 날짜·기간·시각을 짧은 한국어로 쓴다.
+종류(kind): 자료, 할 일, 공지, 일정, 회의, 영수증·결제, 계약·서류, 사진, 문서, 링크, 메모 중 하나.
+
+태그(tags): 2~5개. 한국어 명사 위주. 주제어, 구체적인 사물, 장소, 사람, 행동을 담는다.
+"메모", "기록", "일상", "사진", "파일" 같은 뻔한 말은 넣지 않는다.
+
+설명(desc): 한 문장. 나중에 어렴풋이 설명해도 찾을 수 있게 쓴다.
+- 사진: 눈에 보이는 것을 구체적으로. 색, 물건 이름, 적힌 글자, 개수, 배경. 화면 캡처면 어떤 앱·사이트의 무슨 화면인지.
+- 문서·파일: 제목, 누가·어디서 만든 것인지, 다루는 내용.
+
+글자(text): 사진이나 문서가 있으면 적힌 글자를 보이는 그대로 옮긴다. 줄은 줄바꿈으로 나눈다. 글자가 없으면 빈 문자열.
+일정(when): 사진·문서에 마감, 시험, 행사, 약속 날짜가 있으면 짧은 한국어로 쓴다.
   예) "11월 27일 오후 5시", "12월 1일부터 12월 5일까지", "매주 화요일 오후 3시". 일정이 아니면 빈 문자열.
   메모 내용에 날짜가 있거나 지정한 날짜가 있으면 when은 빈 문자열.
 
-출력 형식
-{"tags":["...","..."],"desc":"...","text":"...","when":"..."}`;
+JSON만 출력한다.
+{"topic":"...","kind":"...","tags":["...","..."],"desc":"...","text":"...","when":"..."}`;
 
 /* 붙여넣을 때 섞여 들어오는 공백·따옴표·보이지 않는 문자를 걸러낸다 */
 const cleanKey=k=>String(k||'').replace(/[^\x21-\x7E]/g,'').replace(/^["']|["']$/g,'');
@@ -2490,11 +2511,11 @@ function toVisionData(blob){
       const img=new Image();
       img.onload=()=>{
         let w=img.width,h=img.height;
-        const sc=Math.min(1,640/Math.max(w,h));
+        const sc=Math.min(1,1024/Math.max(w,h));
         w=Math.round(w*sc); h=Math.round(h*sc);
         const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
         cv.getContext('2d').drawImage(img,0,0,w,h);
-        res(cv.toDataURL('image/jpeg',0.7));
+        res(cv.toDataURL('image/jpeg',0.78));
       };
       img.onerror=()=>res(null); img.src=fr.result;
     };
@@ -2502,20 +2523,31 @@ function toVisionData(blob){
   });
 }
 
+function blobB64(blob){
+  return new Promise(res=>{ const fr=new FileReader();
+    fr.onload=()=>res(String(fr.result).split(',')[1]||null); fr.onerror=()=>res(null); fr.readAsDataURL(blob); });
+}
 async function aiTag(m,blob){
   const parts=[];
   if(m.text) parts.push({text:'메모 내용: '+m.text});
   if(m.file) parts.push({text:'첨부 파일명: '+m.file.name});
   if(m.due)  parts.push({text:'지정한 날짜: '+(m.dueOpen?m.dueStart+'부터 끝 없이':(m.dueStart&&m.dueStart!==m.due?m.dueStart+' ~ ':'')+m.due)+(m.dueDays&&m.dueDays.length?' 매주 '+daysTxt(m.dueDays):'')+(m.dueMDay?' '+repTxt(null,m.dueMDay):'')+(m.dueTime?' '+m.dueTime:'')});
-  if(blob && isImg(m.file&&m.file.type)){
+  const ft=(m.file&&m.file.type)||'', fn=(m.file&&m.file.name)||'';
+  if(blob && isImg(ft)){
     const d=await toVisionData(blob);
     if(d) parts.push({inlineData:{mimeType:'image/jpeg',data:d.split(',')[1]}});
+  }else if(blob && (ft==='application/pdf'||/\.pdf$/i.test(fn)) && blob.size<=3*1024*1024){
+    const d=await blobB64(blob);   /* PDF는 Gemini가 직접 읽는다 (너무 크면 파일명만) */
+    if(d) parts.push({inlineData:{mimeType:'application/pdf',data:d}});
+  }else if(blob && (/^text\//.test(ft)||/\.(txt|md|csv|json|tex|py|c|cpp|m|java|js)$/i.test(fn))){
+    try{ parts.push({text:'파일 내용 앞부분:\n'+(await blob.text()).slice(0,3000)}); }catch(e){}
   }
   if(!parts.length) return null;
   const img=parts.some(x=>x.inlineData);
   const raw=await gText({system:TAG_SYS,parts,json:true,temperature:0.2});
   const o=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''));
   return {tags:(o.tags||[]).slice(0,5).map(String),desc:String(o.desc||''),
+    topic:String(o.topic||'').trim().slice(0,20), kind:String(o.kind||'').trim().slice(0,10),
     ocr:img?String(o.text||'').trim().slice(0,600):'', when:img?String(o.when||'').trim().slice(0,60):''};
 }
 
@@ -2562,6 +2594,8 @@ function cos(a,b){
 /* 정리 결과를 메모에 넣는다. auto면 사진에 적힌 일정을 날짜로 쓴다 (글로 적은 날짜가 없을 때만) */
 function applyTag(m,r,auto){
   m.tags=r.tags; m.desc=r.desc;
+  if(r.topic) m.topic=r.topic; else delete m.topic;
+  if(r.kind) m.kind=r.kind; else delete m.kind;
   if(r.ocr) m.ocr=r.ocr; else delete m.ocr;
   if(!auto||m.due||!r.when) return false;
   const w=parseWhen(r.when,new Date(m.ts||Date.now()));
@@ -3019,6 +3053,7 @@ $('#doNew').onclick=async()=>{
   rooms.unshift(r); normalize();
   await saveRooms(); drawRooms(); close('#shNew');
   openRoom(r.id);
+  seedKw(r);
 };
 $('#newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#doNew').click();});
 
@@ -3052,7 +3087,7 @@ function popMenu(title,list,x,y){
 function roomMenu(r,x,y){
   /* 학교 과목 방은 학교 연결을 끊기 전까지 이름·삭제는 막고 색만 바꾼다 */
   if(r.hy!=null){ popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)]],x,y); return; }
-  popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','이름 바꾸기',()=>askRename(r)],
+  popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','방 설정',()=>askRename(r)],
     'sep',['del','삭제',()=>askDelete(r),'danger']],x,y);
 }
 /* 방 이름은 겹치지 않게 (띄어쓰기·대소문자 차이도 같은 이름으로 본다) */
@@ -3167,25 +3202,48 @@ async function togglePin(r){
 function askRename(r){
   delTarget=r;
   const lock=r.hy!=null;
-  $('#shRename h2').textContent='이름 바꾸기';
-  $('#shRename .card>p').hidden=lock; $('#renName').hidden=lock;
+  $('#shRename h2').textContent='방 설정';
+  $('#renName').hidden=lock;
   $('#renName').value=delTarget.name;
   renColor=delTarget.color||COLORS[0];
   swatches('#renSw',renColor,c=>{renColor=c;});
+  renKw=roomKw(r).slice();
+  drawRenKw(); $('#renKwIn').value='';
   open('#shRename'); if(!lock) setTimeout(()=>{$('#renName').focus(); $('#renName').select();},80);
 }
+/* 방 설정의 키워드 칩: 누르면 빠지고, 아래 칸에 적으면 더해진다 */
+let renKw=[];
+function drawRenKw(){
+  const box=$('#renKw'); box.innerHTML='';
+  renKw.forEach((k,i)=>{
+    const b=el('button','kw'); b.type='button'; b.setAttribute('aria-label',k+' 빼기');
+    b.innerHTML=`${esc(k)}<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>`;
+    b.onclick=()=>{ renKw.splice(i,1); drawRenKw(); };
+    box.appendChild(b);
+  });
+  box.hidden=!renKw.length;
+}
+function addRenKw(){
+  const v=$('#renKwIn').value; $('#renKwIn').value='';
+  v.split(/[,，、]/).map(kwClean).filter(Boolean).forEach(k=>{ if(!renKw.includes(k)) renKw.push(k); });
+  renKw=renKw.slice(0,KW_MAX); drawRenKw();
+}
+$('#renKwIn').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===','){ e.preventDefault(); addRenKw(); } });
+$('#renKwIn').addEventListener('blur',()=>{ if($('#renKwIn').value.trim()) addRenKw(); });
 $('#doRen').onclick=async()=>{
   const r=delTarget; if(!r) return;
   const lock=r.hy!=null;
   const n=lock?r.name:$('#renName').value.trim();
   if(!n){ toast('방 이름을 입력하세요'); return; }
   if(roomByName(n,r)){ toast('같은 이름의 방이 있어요'); return; }
+  if($('#renKwIn').value.trim()) addRenKw();
   const renamed=n!==r.name;
-  r.name=n; r.color=renColor;
+  const kwCh=JSON.stringify(renKw)!==JSON.stringify(roomKw(r));
+  r.name=n; r.color=renColor; if(kwCh){ r.kw=renKw.slice(); r.kwSeed=true; }
   if(r.code){ const list=await readList(r); await saveList(r,list); }
   normalize(); repin(); await saveRooms(); drawRooms();
   if(cur&&cur.id===r.id) $('#chatName').textContent=n;
-  close('#shRename'); toast(renamed?'이름을 바꿨어요':'색을 바꿨어요');
+  close('#shRename'); toast(renamed?'이름을 바꿨어요':kwCh?'키워드를 바꿨어요':'저장했어요');
 };
 $('#renName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#doRen').click();});
 function askDelete(r){ if(r.hy!=null) return; delTarget=r;
@@ -4752,19 +4810,84 @@ const whenLabel=w=>w.open&&(w.days||w.mday)?repTxt(w.days,w.mday)+(w.time?' '+fm
    3) Gemini가 후보 중 하나를 고르거나, 맞는 방이 없으면 새 방 이름을 짓는다
    AI가 꺼져 있거나 고르지 못하면 '미분류' 방에 둔다. 담은 뒤 알림에서 바로 바꿀 수 있다.
    ===================================================== */
-const ROUTE_SYS=`너는 메모 앱 'Damda'에서 새 메모를 넣을 채팅방을 고르는 도우미다.
-새 메모와 기존 방 목록을 보고 메모를 넣을 방을 하나 정한다.
+const ROUTE_SYS=`너는 메모 앱 '담다'에서 새로 담긴 메모·사진·파일을 알맞은 방에 넣는 분류 도우미다.
+사용자는 학생, 직장인, 프리랜서, 주부 등 누구든 될 수 있다. 특정 집단을 가정하지 말고 방 목록과 최근 메모에서 사용자의 생활을 읽는다.
+새 메모 정보와 방 목록(방마다 키워드와 최근 메모 몇 개)을 보고 방을 하나 정한다.
 
-규칙
-- 새 메모가 기존 방의 주제와 맞으면 그 방 이름을 room에 글자 그대로 쓴다. 비슷한 정도는 참고만 한다.
-- 맞는 방이 없으면 new에 새 방 이름을 쓴다. 2~8글자 명사형. 예) 과제, 장 볼 것, 여행 준비, 회로 실험, 아이디어
-- 새 방 이름은 이 메모 하나에만 맞게 좁게 짓지 말고, 같은 주제의 메모가 계속 들어올 수 있게 짓는다.
-- 인사말이나 의미 없는 글처럼 주제를 알 수 없으면 둘 다 빈 문자열로 둔다.
+판단 순서
+1. 새 메모의 주제, 종류, 사진·문서 속 글자, 파일 이름, 태그, 설명에서 단서를 찾는다.
+   단서: 프로젝트·과목·모임 이름과 약어, 회사·기관·가게 이름, 사람 이름, 전문 용어, 장·주차·회차, 행사명, 장소.
+2. 단서가 어떤 방의 이름, 키워드, 최근 메모의 주제와 이어지면 그 방을 고른다.
+   키워드는 사용자가 직접 넣었거나 예전에 그 방으로 옮긴 메모에서 배운 것이라 가장 믿을 만하다.
+   예) 변압기 실험 사진 → 최근 메모에 변압기·유도기가 있는 '전기기기' 방
+   비슷한 정도(%)는 참고만 하고 내용으로 판단한다. 같은 주제가 이미 있는 방이 있으면 새 방을 만들지 않는다.
+3. 딱 맞지 않아도 주제가 겹치는 방이 있으면 그중 가장 가까운 방을 고른다. 사용자가 나중에 고칠 수 있으니 미분류로 두는 것보다 낫다.
+4. 어느 방과도 겹치지 않지만 주제가 분명하면 new에 새 방 이름을 짓는다.
+   2~8글자 명사형. 이 메모 하나에만 맞게 좁게 짓지 말고 같은 주제가 계속 들어올 수 있게 짓는다.
+   예) 거래처 A, 3분기 보고, 아이 병원, 운동, 장 볼 것, 여행 준비, 아이디어
+5. 단서가 정말 없을 때(인사말, 의미 없는 글, 글자·특징 없는 사진, 뜻 없는 파일 이름)만 둘 다 빈 문자열로 둔다.
+
+- room에는 방 목록에 있는 이름을 글자 그대로 쓴다.
 - JSON만 출력한다.
 
 출력 형식
 {"room":"기존 방 이름 또는 빈 문자열","new":"새 방 이름 또는 빈 문자열"}`;
 const INBOX='미분류', ROUTE_TH=0.62;
+
+/* =====================================================
+   방 프로필: 방마다 키워드 목록(r.kw)을 두고, 분류할 때 방 설명으로 보여 준다
+   - 새 방을 만들면 AI가 방 이름을 보고 처음 키워드를 채운다 (r.kwSeed)
+   - 연필로 다른 방으로 옮기면 그 메모의 주제·태그를 옮긴 방에 더한다 (교정 학습)
+   - 방 설정에서 보고 고칠 수 있다
+   ===================================================== */
+const KW_MAX=30;
+const KW_SKIP=new Set(['메모','기록','일상','사진','파일','문서','자료','이미지','캡처','스크린샷','정보','내용','링크']);
+const kwClean=k=>String(k||'').replace(/^[\s#\[\]'"‘’]+|[\s\[\]'"‘’]+$/g,'').slice(0,20);
+const roomKw=r=>Array.isArray(r&&r.kw)?r.kw:[];
+/* 앞에 더한다 (최근에 배운 것이 앞), 같은 말은 한 번만 */
+function kwAdd(r,words){
+  const cur=roomKw(r), add=[];
+  for(const w of words.map(kwClean)) if(w&&w.length>=2&&!KW_SKIP.has(w)&&w!==r.name&&!add.includes(w)) add.push(w);
+  if(!add.length) return false;
+  const next=[...add,...cur.filter(x=>!add.includes(x))].slice(0,KW_MAX);
+  if(JSON.stringify(next)===JSON.stringify(cur)) return false;
+  r.kw=next; return true;
+}
+const KW_SYS=`너는 메모 앱 '담다'에서 방(주제)마다 키워드를 붙이는 도우미다.
+방 이름과 그 방의 메모 몇 개를 보고, 앞으로 이 방에 들어올 메모·사진·파일에 자주 나올 단어를 8~12개 고른다.
+사용자는 학생, 직장인, 주부 등 누구든 될 수 있다.
+
+- 한국어 명사 위주. 약어·영어 표기가 흔하면 같이 넣는다. 예) 제어공학 → 라플라스, 보드선도, PID, 전달함수, 안정도
+- 관련 사람·회사·가게·장소 이름이 메모에 보이면 넣는다.
+- 방 이름 자체와 "메모", "자료", "사진" 같은 뻔한 말은 넣지 않는다.
+- JSON만 출력한다. {"kw":["...","..."]}`;
+const kwBusy=new Set();
+async function seedKw(r){
+  if(!aiKey||!r||r.kwSeed||r.name===INBOX||isRO(r)||kwBusy.has(r.id)) return;
+  kwBusy.add(r.id);
+  try{
+    const list=(await readList(r)).filter(x=>x&&x.type!=='vote'&&x.type!=='seat').slice(-8);
+    const ex=list.map(x=>'- '+roomEx(x)).join('\n');
+    const raw=await gText({system:KW_SYS,parts:[{text:`방 이름: ${r.name}\n`+(ex?`메모\n${ex}`:'메모 없음')}],
+      json:true,temperature:0.2,maxTokens:256});
+    const o=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''));
+    const live=rooms.find(x=>x.id===r.id); if(!live) return;
+    const seed=(o.kw||[]).map(kwClean).filter(k=>k&&k!==live.name&&!KW_SKIP.has(k));
+    live.kw=[...roomKw(live),...seed.filter(k=>!roomKw(live).includes(k))].slice(0,KW_MAX);
+    live.kwSeed=true;
+    await saveRooms();
+  }catch(e){ console.error(e); }
+  finally{ kwBusy.delete(r.id); }
+}
+/* 분류에 보여 줄 키워드: 직접·배운 키워드 + 방 메모에 자주 나온 주제·태그 */
+function kwFor(r,list){
+  const own=roomKw(r), cnt=new Map();
+  for(const m of list.slice(-60)) for(const t of [m.topic,...(m.tags||[])]){
+    const k=kwClean(t); if(k&&k.length>=2&&!KW_SKIP.has(k)&&k!==r.name&&!own.includes(k)) cnt.set(k,(cnt.get(k)||0)+1);
+  }
+  const auto=[...cnt].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>k);
+  return [...own.slice(0,16),...auto];
+}
 const routable=r=>!isRO(r)&&r.name!==INBOX;
 
 async function vecOf(id){
@@ -4791,8 +4914,11 @@ async function roomScores(v){
   return out.sort((a,b)=>b.s-a.s||(b.r.at||0)-(a.r.at||0));
 }
 
-const memoBrief=m=>[mlabel(m),m.desc?'설명: '+m.desc:'',(m.tags||[]).length?'태그: '+m.tags.join(', '):'',m.ocr?'사진 속 글자: '+m.ocr.slice(0,300).replace(/\n/g,' '):'']
+const memoBrief=m=>[mlabel(m),m.file?'파일 이름: '+m.file.name:'',m.topic?'주제: '+m.topic:'',m.kind?'종류: '+m.kind:'',
+  m.desc?'설명: '+m.desc:'',(m.tags||[]).length?'태그: '+m.tags.join(', '):'',m.ocr?'사진·문서 속 글자: '+m.ocr.slice(0,400).replace(/\n/g,' '):'']
   .filter(Boolean).join(' / ');
+/* 방 목록에 보여 줄 최근 메모 한 줄 (제목 + 주제·설명 조금) */
+const roomEx=x=>{ const a=mlabel(x).slice(0,36), b=x.topic||(x.desc||'').slice(0,40); return b?a+' ('+b+')':a; };
 
 /* 글에 방 이름이 그대로 들어 있으면 그 방 (띄어쓰기 무시, 긴 이름 먼저) — AI 없이도 된다 */
 function nameHit(t){
@@ -4805,17 +4931,21 @@ function nameHit(t){
 
 /* {room}이면 기존 방, {name}이면 새로 만들 방, null이면 미분류 */
 async function pickRoom(m,v){
-  const nh=nameHit(m.text)||nameHit(m.ocr); if(nh) return {room:nh};
+  const nh=nameHit(m.text)||nameHit(m.ocr)||nameHit(m.topic)||nameHit(m.file&&m.file.name); if(nh) return {room:nh};
+  const tp=kwClean(m.topic).replace(/\s/g,'');
+  const kh=tp.length>=2&&rooms.filter(routable).find(r=>roomKw(r).some(k=>k.replace(/\s/g,'')===tp));
+  if(kh) return {room:kh};
   const sc=await roomScores(v);
-  const cand=sc.slice(0,4), top=sc[0]||null;
-  const lines=cand.map(c=>{
-    const ex=c.list.slice(-5).map(x=>mlabel(x).slice(0,40)).join(' / ');
-    return `- ${c.r.name} (비슷한 정도 ${Math.round(c.s*100)}%) 최근 메모: ${ex||'없음'}`;
+  const top=sc[0]||null;
+  /* 방은 많지 않으니 전부 보여 준다. 비슷한 순으로 앞 6개는 최근 메모 4개, 나머지는 2개 */
+  sc.forEach(c=>{ if(!c.r.kwSeed) seedKw(c.r); });
+  const lines=sc.slice(0,16).map((c,i)=>{
+    const ex=c.list.filter(x=>x&&x.type!=='vote'&&x.type!=='seat').slice(i<6?-4:-2).map(roomEx).join(' / ');
+    const kw=kwFor(c.r,c.list);
+    return `- ${c.r.name} (비슷한 정도 ${Math.round(c.s*100)}%)`+(kw.length?` 키워드: ${kw.join(', ')} /`:'')+` 최근 메모: ${ex||'없음'}`;
   });
-  const rest=sc.slice(4).map(c=>c.r.name);
   const prompt=`새 메모: ${memoBrief(m)}\n\n`
-    +(lines.length?`비슷한 방\n${lines.join('\n')}\n`:'아직 방이 없다.\n')
-    +(rest.length?`\n그 밖의 방: ${rest.join(', ')}\n`:'');
+    +(lines.length?`방 목록\n${lines.join('\n')}\n`:'아직 방이 없다.\n');
   try{
     const raw=await gText({system:ROUTE_SYS,parts:[{text:prompt}],json:true,temperature:0.1,maxTokens:256});
     const o=JSON.parse(raw.replace(/^```(?:json)?\s*|\s*```$/g,''));
@@ -4846,6 +4976,7 @@ async function ensureRoom(name,ai){
   r={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,preview:'',at:null,code:null,
     pin:false,_due:0,color,ai:!!ai};
   rooms.unshift(r); normalize(); await saveRooms();
+  if(name!==INBOX) seedKw(r);
   return r;
 }
 
@@ -4870,7 +5001,7 @@ async function homeSend(){
   if(w){ m.due=w.due; m.dueStart=w.start; m.dueTime=w.time; m.dueDays=w.days||null; m.dueOpen=w.open||null; m.dueMDay=w.mday||null; }
   /* 미리 보여 준 방을 그대로 쓴다 — 직접 고친 방이 먼저 */
   const pre=hRoom?{...hRoom,manual:true}
-    :(aiKey&&pv.text===t&&!pv.busy&&!pv.err?{room:pv.room,name:pv.name}:null);
+    :(aiKey&&!pendImg&&t&&pv.text===t&&!pv.busy&&!pv.err?{room:pv.room,name:pv.name}:null);
   txt.value=''; txt.style.height='auto'; clearAtt(); $('#send').disabled=true;
   resetDraft();
   const blob=pend?pend.blob:null;
@@ -4965,6 +5096,7 @@ function updWhen(){
   if(hRoom) room=(hRoom.room?'':'새 방 ')+`<b>[${esc(hRoom.room?hRoom.room.name:hRoom.name)}]</b>`;
   else if(meetingLink(t)) room='<b>[회의]</b>';
   else if(!aiKey) room=`<b>[${INBOX}]</b>`;
+  else if(pendImg) room='<span class="ld">자동 분류</span>';
   else if(pv.text===t&&pv.busy) room='<span class="ld">방 고르는 중…</span>';
   else if(pv.text===t&&!pv.err) room=pv.room?`<b>[${esc(pv.room.name)}]</b>`:(pv.name?`새 방 <b>[${esc(pv.name)}]</b>`:`<b>[${INBOX}]</b>`);
   else room=pv.text===t&&pv.err?`<span class="ld">${esc(pv.why)}</span>`:'<span class="ld">방 고르는 중…</span>';
@@ -4991,7 +5123,7 @@ function drawRouteSheet(sent){
   const t=txt.value.trim();
   const box=$('#rtRooms'); box.innerHTML='';
   /* 지금 담길 방(직접 고른 방 > AI가 고른 방 > 미분류)을 채워서 보여 준다 */
-  const ready=aiKey&&pv.text===t&&!pv.busy&&!pv.err;
+  const ready=aiKey&&!pendImg&&t&&pv.text===t&&!pv.busy&&!pv.err;
   const zoomDraft=!!meetingLink(t);
   const zoomRoom=zoomDraft?rooms.find(r=>r.name==='회의'&&!isRO(r)):null;
   const curR=hRoom?(hRoom.room||null)
@@ -5129,6 +5261,11 @@ async function rehome(x,to){
     await saveRooms(); drawRooms();
   }else await saveList(from,a);
   lastRoute={m:mv,r:to};
+  /* 교정 학습: 옮긴 방에 이 메모의 주제·태그를 더하고, 잘못 갔던 방에서는 그 주제를 뺀다 */
+  let kc=to.name!==INBOX&&kwAdd(to,[mv.topic,...(mv.tags||[])]);
+  const ft=kwClean(mv.topic);
+  if(ft&&rooms.includes(from)&&roomKw(from).includes(ft)){ from.kw=roomKw(from).filter(k=>k!==ft); kc=true; }
+  if(kc) await saveRooms();
   rtShow(`‘${to.name}’ 방으로 옮겼어요`);
   if(cur&&(cur.id===from.id||cur.id===to.id)){ msgs=await readList(cur); drawStream(true); }
   if(briefOn){ briefData=await buildBrief(); drawBrief(false); }
