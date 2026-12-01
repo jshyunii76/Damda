@@ -1062,7 +1062,7 @@ body.rzing *{user-select:none!important}
 .hm-hd .act:hover{background:transparent;color:var(--pin)}
 .hm-new{border:0;border-radius:16px;box-shadow:var(--card-sh)}
 .hm-in{position:relative;gap:12px;padding:12px 12px 12px 14px;border-bottom:0;transition:background .12s}
-.hm-in+.hm-in::before{content:'';position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.hm-in+.hm-in::before{content:'';position:absolute;top:0;left:14px;right:14px;height:1px;background:var(--line)}
 .hm-in:hover{background:#F9FBFA}
 .hm-in .tx{gap:5px}
 .hm-in .t{font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--ink)}
@@ -4776,14 +4776,6 @@ function pickRoomFor(m,from){
     .map((r,i)=>({r,i,s:sc.get(r.id)||0})).sort((a,b)=>b.s-a.s||a.i-b.i);
   const go=async to=>{ close('#shMove'); await rehome({m,r:from},to); };
   list.forEach(({r,s},i)=>{ const b=mvRoom(r,()=>go(r)); if(i===0&&s>0) b.classList.add('rec'); box.appendChild(b); });
-  /* 맞는 방이 없으면 새 방 */
-  const nw=el('div','mvnew');
-  nw.innerHTML='<input type="text" placeholder="새 방 이름" maxlength="20"><button class="btn" aria-label="새 방"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
-  const [inp,btn]=nw.children;
-  const mk=async()=>{ const n=inp.value.trim(); if(!n){ toast('방 이름을 입력하세요'); return; }
-    close('#shMove'); await rehome({m,r:from},await ensureRoom(n,true)); };
-  btn.onclick=mk; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') mk(); });
-  box.appendChild(nw);
   open('#shMove');
 }
 function newRow({r,m}){
