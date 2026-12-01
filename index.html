@@ -859,7 +859,7 @@ body.nosel,body.nosel *{-webkit-user-select:none!important;user-select:none!impo
 #shEdit h2{margin-bottom:12px}
 .card h2{margin:0 0 3px;font-size:17px;letter-spacing:-.02em}
 .card p{margin:0 0 15px;font-size:13px;color:var(--ink-2)}
-.card input[type=text],.card input[type=password]{width:100%;border:1px solid var(--line);border-radius:11px;
+.card input[type=text],.card input[type=password],.card input[type=date]{width:100%;border:1px solid var(--line);border-radius:11px;
   padding:11px 12px;font:inherit;margin-bottom:10px;background:#fff;color:inherit}
 .card input:focus{outline:none;border-color:var(--accent)}
 /* 메시지 수정 */
@@ -1147,7 +1147,7 @@ body.rzing *{user-select:none!important}
 .sheet.pop .card{padding:22px 20px 18px;border-radius:20px;box-shadow:0 12px 40px rgba(27,32,36,.18)}
 .card h2{font-size:18px;margin-bottom:6px}
 .card p{line-height:1.55}
-.card input[type=text],.card input[type=password],#editTxt{border-radius:12px;background:var(--mute);border-color:transparent}
+.card input[type=text],.card input[type=password],.card input[type=date],#editTxt{border-radius:12px;background:var(--mute);border-color:transparent}
 .card input:focus,#editTxt:focus{background:#fff;border-color:var(--accent)}
 .btns{gap:8px;margin-top:8px}
 .btn{border-radius:13px;padding:13px;transition:filter .12s,background .12s}
@@ -1252,14 +1252,236 @@ body.rzing *{user-select:none!important}
 .srow{align-items:flex-start}
 .srow>.hm-src{margin-top:2px}
 
-/* 방 설정 — 키워드 칩 */
-#shRename .kwlb{margin:16px 2px 8px;font-size:12.5px;font-weight:700;color:var(--ink-3)}
-#shRename .kwbox{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;max-height:150px;overflow-y:auto}
-#shRename .kwbox[hidden]{display:none}
-#shRename .kw{display:inline-flex;align-items:center;gap:4px;padding:6px 8px 6px 11px;border:0;border-radius:999px;
-  background:var(--soft);color:var(--accent);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
-#shRename .kw svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;opacity:.6}
-#shRename .kw:hover svg{opacity:1}
+
+/* 연필 — 방 목록 아래 새 방 */
+#mvList .mvnew{margin:10px 4px 2px}
+#mvList .mvnew .btn{flex:0 0 46px;width:46px;height:46px;padding:0;display:grid;place-items:center}
+#mvList .mvnew .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+
+/* ===== 담기 · 카톡 · 브리핑 · 할 일 쪼개기 · 오늘 할 일 ===== */
+:root{--kakao:#C9A400}
+.hm-src.kakao{--c:#C9A400}
+.hm-from{display:inline-flex;align-items:center;gap:4px;flex:0 0 auto;font-size:11.5px;color:var(--ink-3)}
+.hm-from i{width:6px;height:6px;border-radius:50%;background:var(--kakao)}
+
+/* 꽉 찬 화면 (카톡 가져오기·브리핑·쪼개기) */
+.fview{position:absolute;inset:0;background:var(--grp);z-index:26;display:none;flex-direction:column}
+.fview.on{display:flex}
+#kkview{z-index:28}
+.fview .bar{background:var(--grp);border-bottom-color:transparent}
+#kkClose,#bfClose,#spClose,#bfRe,#btnBrief{padding:5.4px}
+#kkClose svg,#bfClose svg,#spClose svg,#bfRe svg,#btnBrief svg{width:24.2px;height:24.2px;stroke-width:1.9}
+.fbody{flex:1;overflow-y:auto;padding:2px 16px 22px}
+.fcomp{flex:0 0 auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom));background:var(--grp)}
+.fcomp.btns{margin:0;gap:10px}
+.fcomp.btns .btn{height:50px;border-radius:14px;font-size:16px}
+.fcomp.btns #spSave{flex:1.4}
+.fcomp .sfield{height:52px;border-radius:26px;padding:0 7px 0 16px;background:#fff;margin:0;
+  box-shadow:0 2px 10px rgba(27,32,36,.08),0 0 0 1px rgba(27,32,36,.07)}
+.fcomp .sfield:focus-within{box-shadow:0 2px 10px rgba(27,32,36,.08),0 0 0 1.5px var(--accent)}
+.fcomp .sfield>svg{fill:var(--accent);stroke:none}
+.fcomp .sfield input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15.5px;color:var(--ink)}
+#bfGo{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer}
+#bfGo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.fspark{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--accent);margin:4px 4px 10px}
+.fspark svg{width:15px;height:15px;fill:var(--accent);flex:0 0 auto}
+.fspark.busy svg{animation:spkb 1s ease-in-out infinite}
+@keyframes spkb{50%{opacity:.35;transform:scale(.85)}}
+
+/* 방 위 브리핑 버튼: 방 안에서만 */
+#btnBrief svg{fill:none}
+#scChat.brief #btnBrief,#scChat.sel #btnBrief,#scChat.grp #btnBrief{display:none!important}
+
+/* 담기 시트 */
+#putList{margin:2px -4px 8px}
+.putrow{display:flex;align-items:center;gap:13px;width:100%;padding:10px 6px;border:0;border-radius:12px;background:none;
+  font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.putrow:hover{background:var(--mute)}
+.putrow .hm-src{width:40px;height:40px;border-radius:12px;background:var(--mute)}
+.putrow .hm-src svg{width:26px;height:26px}
+.putrow .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.putrow .t{font-size:15.5px;font-weight:600}
+.putrow .s{font-size:12.5px;color:var(--ink-3)}
+.putrow .s:empty{display:none}
+.putrow .chev{width:18px;height:18px;fill:none;stroke:var(--ctrl);stroke-width:2;stroke-linecap:round;flex:0 0 auto}
+
+/* 카톡 가져오기 */
+.kkfile{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:var(--card-sh);margin-top:4px}
+.kkfile .tx{flex:1;min-width:0}
+.kkfile .t{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkfile .s{font-size:12px;color:var(--ink-3);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kklb{font-size:12.5px;font-weight:700;color:var(--ink-3);margin:18px 2px 8px}
+.kkseg{display:flex;gap:7px;flex-wrap:wrap}
+.kkseg button{font:inherit;font-size:14px;padding:8px 13px;border:0;border-radius:12px;background:#fff;color:var(--ink-2);cursor:pointer;
+  box-shadow:0 0 0 1px rgba(27,32,36,.07)}
+.kkseg button.on{background:var(--soft);color:var(--accent);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.kknew{display:block;width:100%;margin-top:9px;height:44px;padding:0 13px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;font-size:15px;outline:0}
+.kknew:focus{border-color:var(--accent)}
+.kknote{font-size:12px;color:var(--ink-3);margin:18px 2px 12px}
+#kkGo{width:100%;height:50px;border-radius:14px;font-size:16px}
+#kkGo:disabled{opacity:.55}
+
+/* 방 안 카톡 요약 카드 */
+.b.kk{background:#fff;width:min(82%,400px);box-shadow:var(--card-sh)}
+.kkc{display:flex;flex-direction:column;min-width:0}
+.kkhd{display:flex;align-items:center;gap:10px}
+.kkhd .tx{min-width:0}
+.kkhd .t{font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkhd .s{font-size:12px;color:var(--ink-3);margin-top:1px}
+.kkg{margin-top:11px}
+.kkgt{font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:4px}
+.kkgt b{color:var(--ink-3);font-weight:600;margin-left:5px}
+.kkc ul{margin:0;padding:0;list-style:none}
+.kkc li{position:relative;padding:4px 0 4px 13px;font-size:14px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.kkc li::before{content:'';position:absolute;left:2px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.kkc .ev{display:inline-block;margin-left:5px;font-size:11.5px;color:var(--ink-3)}
+.kkc .who{display:inline-block;margin-left:5px;font-size:11.5px;font-weight:600;color:var(--accent);background:var(--tint);border-radius:6px;padding:0 6px}
+.kkfl{display:flex;flex-wrap:wrap;gap:6px}
+.kkfl>*{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:12.5px;padding:5px 9px;border-radius:9px;background:var(--mute);color:var(--ink-2);text-decoration:none}
+.kkfl>* span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kkfl svg{width:15px;height:15px;flex:0 0 auto}
+.kkfl .f-file{--c:#C98E14}.kkfl .f-link{--c:#3A76B8}
+.kkfl a:hover{background:var(--mute-2)}
+.kkmore{align-self:center;margin-top:8px;padding:6px 10px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--accent);cursor:pointer}
+
+/* 체크 상자 (오늘 할 일·쪼개기 안에서만) */
+.hm-today .ck,.spsteps .ck{flex:0 0 auto;position:relative;width:22px;height:22px;margin-top:1px;padding:0;border:1.8px solid var(--ctrl);border-radius:7px;background:#fff;cursor:pointer}
+.hm-today .ck.on,.spsteps .ck.on{background:var(--accent);border-color:var(--accent)}
+.hm-today .ck.on::after,.spsteps .ck.on::after{content:'';position:absolute;left:6px;top:2px;width:5px;height:10px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+.spsteps .ck:disabled{cursor:default;opacity:.6}
+
+/* 홈: 프로젝트 카드 — 옆으로 넘겨 본다 */
+.pj-wrap{display:flex;flex-direction:column;gap:10px;margin:0 -14px}
+.pj-car{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 22px 8px;scroll-padding:0 22px;align-items:stretch}
+.pj-car::-webkit-scrollbar{display:none}
+.pj{flex:0 0 calc(100% - 44px);max-width:420px;scroll-snap-align:center;background:#fff;border-radius:22px;padding:16px 18px 12px;
+  box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0}
+.pj-car.one{padding:4px 14px 8px}
+.pj-car.one .pj{flex-basis:100%;max-width:none}
+.pj-rm{align-self:flex-start;max-width:100%;font-size:12px;font-weight:600;color:var(--accent);background:var(--tint);padding:2px 9px;border-radius:999px;margin-bottom:6px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-h{display:flex;align-items:flex-start;gap:8px}
+.pj-h .nm{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
+.pj-h .dtag{margin:3px 0 0;font-size:12.5px;padding:3px 9px}
+.pj-goal{font-size:13px;color:var(--ink-2);margin-top:2px}
+.pj-bar{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:12px;font-weight:600;color:var(--ink-3)}
+.pj-bar .tr{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.pj-bar .tr i{display:block;height:100%;background:var(--accent);border-radius:3px}
+.pj-tl{margin-top:4px}
+.pj-st{display:flex;gap:12px;padding:6px 0}
+.pj-st .dt{width:40px;flex:0 0 auto;font-size:12.5px;color:var(--ink-3);padding-top:2px;text-align:right;white-space:nowrap}
+.pj-st .dot{position:relative;width:20px;flex:0 0 auto;display:flex;justify-content:center;border:0;background:transparent;padding:0;cursor:pointer}
+.pj-st .dot::before{content:'';position:absolute;top:0;bottom:-14px;width:2px;background:var(--line)}
+.pj-st:last-child .dot::before{display:none}
+.pj-st .dot b{position:relative;margin-top:4px;width:13px;height:13px;border-radius:50%;background:#fff;border:2px solid var(--ctrl)}
+.pj-st .tx{flex:1;min-width:0;font-size:14.5px;line-height:1.4}
+.pj-st.done .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ctrl)}
+.pj-st.done .dot b{background:var(--accent);border-color:var(--accent)}
+.pj-st.done .dot b::after{content:'';position:absolute;left:3px;top:.5px;width:3px;height:6px;border:solid #fff;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}
+.pj-st.now{margin:2px -10px;padding:8px 10px;background:var(--tint);border-radius:14px}
+.pj-st.now .dt{color:var(--accent);font-weight:700}
+.pj-st.now .dot b{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
+.pj-st.now .tx{font-weight:700}
+.pj-st .why{display:block;font-weight:400;font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.pj-st.end .tx{font-weight:700}
+.pj-st.end:not(.done) .dot b{border-color:var(--strike);background:var(--strike)}
+.pj-dl{margin-top:12px;border-top:1px solid var(--line)}
+.pj-dl .r{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14.5px}
+.pj-dl .r .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pj-dl .r .s{flex:0 0 auto;font-size:12.5px;color:var(--ink-3)}
+.pj-split{margin:14px 0 2px;height:44px;border-radius:14px;border:0;background:var(--accent);color:#fff;font:inherit;font-size:15px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+.pj-split svg{width:17px;height:17px;fill:#fff}
+.pj>:nth-last-child(2){margin-bottom:12px}
+.pj-ft{margin-top:auto;display:flex;align-items:center;gap:6px;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.pj-ft .srcs{display:flex;gap:2px;margin-left:auto}
+.pj-ft .srcs+svg{margin-left:2px}
+.pj-ft .srcs .hm-src{width:22px;height:22px}
+.pj-ft .srcs .hm-src svg{width:20px;height:20px}
+.pj-ft>svg{margin-left:auto;width:16px;height:16px;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pj-dots{display:flex;justify-content:center;gap:6px}
+.pj-dots i{width:6px;height:6px;border-radius:3px;background:var(--ctrl);transition:width .2s,background .2s}
+.pj-dots i.on{width:18px;background:var(--accent)}
+.hm-pj{color:var(--ink-2);background:var(--mute);border-radius:999px;padding:2px 9px 3px;font-size:12px;font-weight:600;line-height:1.45;
+  max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 비었을 때 빈 자리 */
+.hm-ghost{border:1.5px dashed var(--ctrl);border-radius:18px;background:rgba(255,255,255,.5)}
+.hm-ghost.g-pj{height:150px}
+.hm-ghost.g-new{height:96px}
+/* 방 안: 프로젝트 칩은 종류 칩 앞에, 세로선으로 나눈다 */
+#kindbar button{white-space:nowrap}
+#kindbar button.kpj{color:var(--accent);font-weight:600}
+#kindbar button.kpj.on{color:#fff}
+#kindbar .ksep{flex:0 0 auto;width:1px;align-self:center;height:18px;background:var(--ctrl);margin:0 2px}
+/* 프로젝트 고르기 팝업 */
+#pjOpts{display:flex;flex-direction:column;margin:0 -8px}
+#pjOpts button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 10px;border:0;background:transparent;border-radius:12px;
+  font:inherit;font-size:15.5px;color:var(--ink);text-align:left;cursor:pointer}
+#pjOpts button:hover{background:var(--mute)}
+#pjOpts .rd{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--ctrl);position:relative}
+#pjOpts .on .rd{border-color:var(--accent)}
+#pjOpts .on .rd::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
+#pjOpts .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pjOpts .s{flex:0 0 auto;font-size:12.5px;color:var(--ink-3)}
+#pjOpts .ln{height:1px;background:var(--line);margin:4px 10px}
+#pjOpts .new{color:var(--accent);font-weight:600}
+#pjOpts .new svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+
+/* 홈: 오늘 할 일 */
+.hm-today{background:#fff;border-radius:18px;padding:14px 14px 10px;box-shadow:0 0 0 1.5px var(--accent),0 8px 24px rgba(46,106,99,.10)}
+.hm-today .lb{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:6px}
+.hm-today .lb svg{width:16px;height:16px;fill:var(--accent)}
+.hm-today .td{display:flex;align-items:flex-start;gap:11px;padding:9px 2px;cursor:pointer}
+.hm-today .td+.td{border-top:1px solid var(--line)}
+.hm-today .tx{flex:1;min-width:0}
+.hm-today .t{font-size:15px;font-weight:600;line-height:1.35}
+.hm-today .why{font-size:12.5px;color:var(--ink-2);margin-top:3px;line-height:1.45}
+.hm-today .td.done .t{color:var(--ink-3);font-weight:500;text-decoration:line-through}
+.hm-today .dtag{margin-top:1px}
+
+/* 할 일 쪼개기 */
+.spsrc{display:flex;align-items:center;gap:12px;padding:13px 14px;border-radius:16px;background:#fff;box-shadow:var(--card-sh);margin:4px 0 14px}
+.spsrc .tx{flex:1;min-width:0}
+.spsrc .t{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.spsrc .s{font-size:12px;color:var(--ink-3);margin-top:3px}
+.spsteps{background:#fff;border-radius:18px;box-shadow:var(--card-sh);padding:4px 14px;overflow:hidden}
+.spsteps .st{display:flex;gap:12px;align-items:flex-start;padding:11px 0}
+.spsteps .st+.st{border-top:1px solid var(--line)}
+.spsteps .st.now{background:linear-gradient(90deg,var(--tint),transparent);margin:0 -14px;padding:11px 14px}
+.spsteps .tx{flex:1;min-width:0}
+.spsteps .t{font-size:14.5px;font-weight:600;line-height:1.35}
+.spsteps .s{font-size:12px;color:var(--ink-3);margin-top:3px}
+.spsteps .done .t{color:var(--ink-3);font-weight:500;text-decoration:line-through}
+.spsteps .tag{font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.spwhy{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--tint);font-size:13.5px;line-height:1.5}
+.spwhy b{color:var(--accent)}
+
+/* 브리핑 */
+.bfcard{background:#fff;border-radius:18px;box-shadow:var(--card-sh);padding:4px 15px 8px}
+.bfcard .bs{padding:12px 0 6px}
+.bfcard .bs+.bs{border-top:1px solid var(--line)}
+.bfcard .gt{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;margin-bottom:4px}
+.bfcard .dot{width:8px;height:8px;border-radius:50%}
+.bfcard .bi{padding:5px 0 7px}
+.bfcard .bi .t{font-size:14.5px;line-height:1.45}
+.bfev{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin-top:4px;padding:3px 8px;border:0;border-radius:7px;
+  background:var(--mute);font:inherit;font-size:11.5px;color:var(--ink-3);cursor:pointer}
+.bfev:hover{background:var(--mute-2);color:var(--ink-2)}
+.bfev i{width:6px;height:6px;border-radius:50%;flex:0 0 auto}
+.bfev span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bfqs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.bfqs button{font:inherit;font-size:13px;padding:7px 12px;border:0;border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;box-shadow:0 0 0 1px rgba(27,32,36,.07)}
+.bfqs button:hover{box-shadow:0 0 0 1px var(--accent)}
+.bfans{margin-top:14px;background:#fff;border-radius:16px;box-shadow:var(--card-sh);padding:12px 14px}
+.bfans .q{font-size:12.5px;font-weight:700;color:var(--accent);margin-bottom:5px}
+.bfans .t{font-size:14.5px;line-height:1.5;margin-bottom:2px}
+.bfans .t.busy{color:var(--ink-3)}
+.bfans .bfev{margin-right:5px}
+
+/* 설정 → 연결 */
+.setgrp .mrow .sub.on{margin-left:auto;background:var(--tint);color:var(--accent)}
+.setgrp .mrow .sub:empty{display:none}
+.setgrp .mrow .sub.on+.chev{margin-left:8px}
 </style>
 </head>
 <body>
@@ -1314,6 +1536,7 @@ body.rzing *{user-select:none!important}
       <button class="ic" id="btnAI" aria-label="AI 설정">
         <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
       </button>
+      <button class="ic" id="btnBrief" aria-label="브리핑"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></button>
       <button class="ic" id="btnCal" aria-label="날짜별 보기">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       </button>
@@ -1335,7 +1558,7 @@ body.rzing *{user-select:none!important}
         <button id="hSearch" aria-label="모든 방에서 찾기"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
         <div class="pill">
           <button id="hCam" aria-label="사진 찍기"><svg viewBox="0 0 24 24"><path d="M2.4 7.8A1.8 1.8 0 0 1 4.2 6h2.76l1.8-2.4h6.48l1.8 2.4h2.76a1.8 1.8 0 0 1 1.8 1.8v10.8a1.8 1.8 0 0 1-1.8 1.8H4.2a1.8 1.8 0 0 1-1.8-1.8z"/><circle cx="12" cy="12.96" r="4.08"/></svg></button>
-          <button id="hFile" aria-label="파일 첨부"><svg viewBox="0 0 24 24"><path d="M20.5 11.5l-8.3 8.3a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg></button>
+          <button id="hFile" aria-label="담기"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
           <textarea id="txt" rows="1" placeholder="메시지 입력"></textarea>
           <button id="send" disabled><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
           <button id="hChat" aria-label="메모 쓰기"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8 8 0 0 1-11.9 7l-4.6 1.4 1.4-4.4a8 8 0 1 1 15.1-4z"/></svg></button>
@@ -1351,6 +1574,8 @@ body.rzing *{user-select:none!important}
     </div>
     <input type="file" id="file" hidden>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="pic" accept="image/*" hidden>
+    <input type="file" id="kkFile" accept=".txt,.csv,.zip,text/plain,text/csv,application/zip" hidden>
   </section>
 
   <section id="search">
@@ -1383,20 +1608,26 @@ body.rzing *{user-select:none!important}
       <h1>설정</h1>
     </div>
     <div class="setlist">
-      <div class="sethd">연결</div>
+      <div class="sethd">지금 쓰는 곳</div>
       <div class="setgrp">
       <button class="mrow" id="toHy">
         <svg viewBox="0 0 24 24"><path d="M3 9.5L12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4.2c1.3 1.2 3 1.8 5 1.8s3.7-.6 5-1.8v-4.2M21 9.5v5"/></svg>
-        <span>학교 LMS</span><i class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i></button>
+        <span>학교 LMS</span><span class="sub on" id="hySub"></span><i class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i></button>
+      <button class="mrow" id="toKk">
+        <svg viewBox="0 0 24 24"><path d="M12 4c-4.7 0-8.5 3-8.5 6.7 0 2.4 1.6 4.5 4 5.7l-.8 3.1 3.6-2.4c.6.1 1.1.1 1.7.1 4.7 0 8.5-3 8.5-6.6S16.7 4 12 4z"/></svg>
+        <span>카카오톡 대화</span><span class="sub on" id="kkSub"></span><i class="chev"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></i></button>
+      </div>
+      <div class="sethd">곧 연결</div>
+      <div class="setgrp">
       <button class="mrow soon" data-soon>
-        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-        <span>메일</span><span class="sub">준비 중</span></button>
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
+        <span>캘린더</span><span class="sub">준비 중</span></button>
       <button class="mrow soon" data-soon>
         <svg viewBox="0 0 24 24"><path d="M8.5 4h7l5.5 9.5-3.5 6h-11L3 13.5z"/><path d="M8.5 4l7 12M15.5 4L9 16M3 13.5h14"/></svg>
-        <span>드라이브</span><span class="sub">준비 중</span></button>
+        <span>드라이브 · 노션</span><span class="sub">준비 중</span></button>
       <button class="mrow soon" data-soon>
-        <svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M8.5 8v8M8.5 8l7 8M15.5 8v8"/></svg>
-        <span>노션</span><span class="sub">준비 중</span></button>
+        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
+        <span>메일 · 슬랙</span><span class="sub">준비 중</span></button>
       </div>
       <div class="sethd">계정</div>
       <div class="setgrp">
@@ -1413,6 +1644,35 @@ body.rzing *{user-select:none!important}
       <h1>학교 LMS</h1>
     </div>
     <div class="setlist" id="hyBody"></div>
+  </section>
+
+  <section id="kkview" class="fview">
+    <div class="bar">
+      <button class="ic" id="kkClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+      <h1>카톡 대화 가져오기</h1>
+    </div>
+    <div class="fbody" id="kkBody"></div>
+  </section>
+
+  <section id="bfview" class="fview">
+    <div class="bar">
+      <button class="ic" id="bfClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+      <h1 id="bfTitle">브리핑</h1>
+      <button class="ic" id="bfRe" aria-label="다시 정리"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></button>
+    </div>
+    <div class="fbody" id="bfBody"></div>
+    <div class="fcomp"><form class="sfield" id="bfForm"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
+      <input id="bfQ" type="text" placeholder="이 방에 물어보기" autocomplete="off" enterkeyhint="send">
+      <button type="submit" id="bfGo" aria-label="물어보기"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form></div>
+  </section>
+
+  <section id="spview" class="fview">
+    <div class="bar">
+      <button class="ic" id="spClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
+      <h1>할 일로 쪼개기</h1>
+    </div>
+    <div class="fbody" id="spBody"></div>
+    <div class="fcomp btns"><button class="btn ghost" id="spRe">다시 쪼개기</button><button class="btn" id="spSave">할 일에 넣기</button></div>
   </section>
 
 
@@ -1536,6 +1796,19 @@ body.rzing *{user-select:none!important}
     <div class="btns"><button class="btn ghost" data-close>닫기</button></div>
   </div></div>
 
+  <div class="sheet pop" id="shProj"><div class="card">
+    <h2>프로젝트</h2>
+    <div id="pjOpts"></div>
+  </div></div>
+
+  <div class="sheet pop" id="shProjNew"><div class="card">
+    <h2>새 프로젝트</h2>
+    <input type="text" id="pjNewName" placeholder="이름" maxlength="24">
+    <input type="date" id="pjNewDue">
+    <div class="btns"><button class="btn ghost" data-close>취소</button>
+      <button class="btn" id="pjNewGo">만들기</button></div>
+  </div></div>
+
   <div class="sheet pop" id="shAcct"><div class="card">
     <h2>계정 삭제</h2>
     <p>메모, 사진, 파일과 계정이 서버에서 모두 지워지고 되돌릴 수 없어요.</p>
@@ -1544,15 +1817,13 @@ body.rzing *{user-select:none!important}
   </div></div>
 
   <div class="sheet" id="shRename"><div class="card">
-    <h2>방 설정</h2>
+    <h2>이름 바꾸기</h2>
+    <p>방에 담은 메모는 그대로 있어요.</p>
     <input type="text" id="renName" placeholder="새 방 이름" maxlength="20">
-    <div class="kwlb">키워드</div>
-    <div class="kwbox" id="renKw"></div>
-    <input type="text" id="renKwIn" placeholder="키워드 추가" maxlength="20" enterkeyhint="done">
     <div class="swlb">아이콘 색</div>
     <div class="sws" id="renSw"></div>
     <div class="btns"><button class="btn ghost" data-close>취소</button>
-      <button class="btn" id="doRen">저장</button></div>
+      <button class="btn" id="doRen">바꾸기</button></div>
   </div></div>
 
   <div class="sheet" id="shMsg"><div class="card">
@@ -1573,6 +1844,12 @@ body.rzing *{user-select:none!important}
     <button class="mrow" id="gDue">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       <span id="gDueLb">날짜 지정</span></button>
+    <button class="mrow" id="gSplit">
+      <svg viewBox="0 0 24 24"><path d="M4 6h15M4 12h9M4 18h6"/><path d="M14.5 17l2.3 2.3 4.2-4.6"/></svg>
+      할 일로 쪼개기</button>
+    <button class="mrow" id="gProj">
+      <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>
+      프로젝트</button>
     <button class="mrow" id="gNote">
       <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 16.5h5"/></svg>
       <span id="gNoteLb">추가 메모</span></button>
@@ -1608,6 +1885,12 @@ body.rzing *{user-select:none!important}
     <p>안에 있던 메모는 지워지지 않고 ‘폴더에 속하지 않은 메모’로 옮겨져요.</p>
     <div class="btns"><button class="btn ghost" data-close>취소</button>
       <button class="btn danger" id="delGrp">삭제</button></div>
+  </div></div>
+
+  <div class="sheet" id="shPut"><div class="card">
+    <h2>담기</h2>
+    <div id="putList"></div>
+    <div class="btns"><button class="btn ghost" data-close>닫기</button></div>
   </div></div>
 
   <div class="sheet" id="shMove"><div class="card">
@@ -2020,7 +2303,7 @@ function localKeys(){
   return ks;
 }
 async function wipeLocal(){
-  try{ for(const k of localKeys().concat(Object.keys(localStorage).filter(k=>k.startsWith('damda:syncAt:')||k.startsWith('damda:rsince:')||k.startsWith('s:room:')))) localStorage.removeItem(k); }catch(e){}
+  try{ for(const k of localKeys().concat(Object.keys(localStorage).filter(k=>k.startsWith('damda:syncAt:')||k.startsWith('damda:rsince:')||k.startsWith('damda:bf:')||k==='damda:kkAt'||k.startsWith('s:room:')))) localStorage.removeItem(k); }catch(e){}
   RS.reset();
   for(const k in mem) delete mem[k];
   pend={}; fpend={}; own={}; base={}; lsSet(PEND,null); lsSet(FPEND,null); lsSet(OWN,null); lsSet(BASE,null); lsSet(OWNER,null);
@@ -3087,7 +3370,7 @@ function popMenu(title,list,x,y){
 function roomMenu(r,x,y){
   /* 학교 과목 방은 학교 연결을 끊기 전까지 이름·삭제는 막고 색만 바꾼다 */
   if(r.hy!=null){ popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)]],x,y); return; }
-  popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','방 설정',()=>askRename(r)],
+  popMenu(r.name,[['pin',r.pin?'고정 해제':'위로 고정',()=>togglePin(r)],['ren','이름 바꾸기',()=>askRename(r)],
     'sep',['del','삭제',()=>askDelete(r),'danger']],x,y);
 }
 /* 방 이름은 겹치지 않게 (띄어쓰기·대소문자 차이도 같은 이름으로 본다) */
@@ -3202,48 +3485,26 @@ async function togglePin(r){
 function askRename(r){
   delTarget=r;
   const lock=r.hy!=null;
-  $('#shRename h2').textContent='방 설정';
-  $('#renName').hidden=lock;
+  $('#shRename h2').textContent='이름 바꾸기';
+  $('#shRename .card>p').hidden=lock; $('#renName').hidden=lock;
   $('#renName').value=delTarget.name;
   renColor=delTarget.color||COLORS[0];
   swatches('#renSw',renColor,c=>{renColor=c;});
-  renKw=roomKw(r).slice();
-  drawRenKw(); $('#renKwIn').value='';
   open('#shRename'); if(!lock) setTimeout(()=>{$('#renName').focus(); $('#renName').select();},80);
 }
-/* 방 설정의 키워드 칩: 누르면 빠지고, 아래 칸에 적으면 더해진다 */
-let renKw=[];
-function drawRenKw(){
-  const box=$('#renKw'); box.innerHTML='';
-  renKw.forEach((k,i)=>{
-    const b=el('button','kw'); b.type='button'; b.setAttribute('aria-label',k+' 빼기');
-    b.innerHTML=`${esc(k)}<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg>`;
-    b.onclick=()=>{ renKw.splice(i,1); drawRenKw(); };
-    box.appendChild(b);
-  });
-  box.hidden=!renKw.length;
-}
-function addRenKw(){
-  const v=$('#renKwIn').value; $('#renKwIn').value='';
-  v.split(/[,，、]/).map(kwClean).filter(Boolean).forEach(k=>{ if(!renKw.includes(k)) renKw.push(k); });
-  renKw=renKw.slice(0,KW_MAX); drawRenKw();
-}
-$('#renKwIn').addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===','){ e.preventDefault(); addRenKw(); } });
-$('#renKwIn').addEventListener('blur',()=>{ if($('#renKwIn').value.trim()) addRenKw(); });
+
 $('#doRen').onclick=async()=>{
   const r=delTarget; if(!r) return;
   const lock=r.hy!=null;
   const n=lock?r.name:$('#renName').value.trim();
   if(!n){ toast('방 이름을 입력하세요'); return; }
   if(roomByName(n,r)){ toast('같은 이름의 방이 있어요'); return; }
-  if($('#renKwIn').value.trim()) addRenKw();
   const renamed=n!==r.name;
-  const kwCh=JSON.stringify(renKw)!==JSON.stringify(roomKw(r));
-  r.name=n; r.color=renColor; if(kwCh){ r.kw=renKw.slice(); r.kwSeed=true; }
+  r.name=n; r.color=renColor;
   if(r.code){ const list=await readList(r); await saveList(r,list); }
   normalize(); repin(); await saveRooms(); drawRooms();
   if(cur&&cur.id===r.id) $('#chatName').textContent=n;
-  close('#shRename'); toast(renamed?'이름을 바꿨어요':kwCh?'키워드를 바꿨어요':'저장했어요');
+  close('#shRename'); toast(renamed?'이름을 바꿨어요':'색을 바꿨어요');
 };
 $('#renName').addEventListener('keydown',e=>{if(e.key==='Enter')$('#doRen').click();});
 function askDelete(r){ if(r.hy!=null) return; delTarget=r;
@@ -3286,7 +3547,7 @@ $('#doDel').onclick=async()=>{
 
 /* ---------- 채팅방 ---------- */
 function closeOverlays(){
-  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview'].forEach(s=>$(s).classList.remove('on'));
+  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#kkview','#bfview','#spview'].forEach(s=>$(s).classList.remove('on'));
 }
 
 async function openRoom(id,jump){
@@ -3295,13 +3556,14 @@ async function openRoom(id,jump){
   briefOn=false; grpF=null; lastGrp=null; $('#scChat').classList.remove('brief','grp'); updBack();
   $('#chatName').textContent=cur.name;
   $('#scChat').classList.remove('hide'); drawRail();
-  msgs=[]; folded={}; clearAtt(); pinOpen=true; kindF=null;
+  msgs=[]; folded={}; clearAtt(); pinOpen=true; kindF=null; projF=null;
   $('#pinbar').innerHTML=''; vecCache.clear(); nVec.clear();
   closeOverlays();
   /* 날짜는 다 펼친 채로 — 내가 눌러서 접은 날짜만 접어 둔다 */
   try{ (await S.get('fold:'+cur.id)||[]).forEach(k=>{ folded[k]=true; }); }catch(e){}
   try{ pinOpen=!(await S.get('pinfold:'+cur.id)); }catch(e){}
   S.del('open:'+cur.id);   /* 예전 '펼친 날짜' 기록은 버린다 */
+  await projLoad();
   msgs=await readList(cur); if(cur.code) RS.seen(cur.code);
   $('#scChat').classList.toggle('ro',roNow());
   $('#txt').placeholder='메시지 입력';
@@ -3341,11 +3603,11 @@ function clearStream(){
 /* 방 안: 종류별로 보기 (사진·파일·링크·학교·날짜 있는 것). 있는 종류만 보여 준다 */
 let kindF=null;
 const KINDS={
-  img:{n:'사진',f:m=>kindOf(m)==='img'},
-  file:{n:'파일',f:m=>kindOf(m)==='file'},
-  link:{n:'링크',f:m=>kindOf(m)==='link'},
-  sch:{n:'학교',f:m=>kindOf(m)==='sch'},
-  due:{n:'날짜 있는 것',f:m=>!!m.due}
+  dec:{n:'결정',f:m=>!!(m.kk&&(m.kk.dec||[]).length)},
+  todo:{n:'할 일',f:m=>!!(m.kk&&(m.kk.todo||[]).length)||m.kind==='할 일'||!!plans[m.id]},
+  res:{n:'자료',f:m=>!!m.file||kindOf(m)==='link'||!!(m.kk&&((m.kk.file||[]).length||(m.kk.link||[]).length))
+    ||/^\[자료\]/.test(m.text||'')||['자료','문서','계약·서류'].includes(m.kind)},
+  due:{n:'일정',f:m=>!!m.due||m.kind==='일정'||m.kind==='회의'}
 };
 function drawKinds(){
   const bar=$('#kindbar'); bar.innerHTML='';
@@ -3353,14 +3615,22 @@ function drawKinds(){
   const base=msgs.filter(m=>m&&m.type!=='vote'&&m.type!=='seat');
   const have=Object.entries(KINDS).map(([k,v])=>[k,v,base.filter(v.f).length]).filter(x=>x[2]);
   if(kindF&&!have.some(x=>x[0]===kindF)) kindF=null;
-  if(!have.length) return;
-  const mk=(k,label,n)=>{ const b=el('button',kindF===k?'on':''); b.setAttribute('role','tab');
-    b.setAttribute('aria-selected',kindF===k?'true':'false');
+  /* 진행 중인 프로젝트 칩을 앞에 — 종류 칩과는 하나만 고른다 */
+  curPj=projectsOf(cur,msgs);
+  const pjs=curPj.all.filter(p=>p.active);
+  if(projF&&!pjs.some(p=>p.key===projF)) projF=null;
+  if(!have.length&&!pjs.length) return;
+  const mk=(k,label,n,isP)=>{ const on=isP?projF===k:(!projF&&kindF===k);
+    const b=el('button',(on?'on':'')+(isP?' kpj':'')); b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',on?'true':'false');
     b.innerHTML=esc(label)+(n!=null?`<b>${n}</b>`:'');
-    b.onclick=()=>{ kindF=k; drawStream(); }; return b; };
+    b.onclick=()=>{ if(isP){ projF=k; kindF=null; } else { kindF=k; projF=null; } drawStream(); }; return b; };
   bar.appendChild(mk(null,'전체',null));
+  pjs.forEach(p=>bar.appendChild(mk(p.key,p.name,p.dls.length+p.items.length,true)));
+  if(pjs.length&&have.length) bar.appendChild(el('span','ksep'));
   have.forEach(([k,v,n])=>bar.appendChild(mk(k,v.n,n)));
 }
+const inProjF=m=>{ if(!projF) return true; const p=curPj&&curPj.by.get(m.id); return !!p&&p.key===projF; };
 function drawStream(keep){
   const top=$('#stream').scrollTop;
   const s=clearStream();
@@ -3368,7 +3638,7 @@ function drawStream(keep){
   /* 모아담기에서 그룹을 골랐으면 그 그룹의 메모만 보여준다 */
   drawKinds();
   const view=(grpF?msgs.filter(m=>grpF.ids.has(m.id)):msgs).filter(m=>m.type!=='vote'&&m.type!=='seat')   /* 투표 표·자리는 각자 화면에만 */
-    .filter(m=>!kindF||KINDS[kindF].f(m));
+    .filter(m=>!kindF||KINDS[kindF].f(m)).filter(inProjF);
   /* 그룹 방 제목: 방이름-그룹이름 */
   if(grpF) $('#chatName').innerHTML=`${esc(cur?cur.name:'')}<span class="gsep">-</span>${esc(grpF.name)}<span class="gcnt">${view.length}</span>`;
   if(selMode) updSel();
@@ -3387,12 +3657,12 @@ function drawStream(keep){
   const today=todayKey();
   group(view).forEach(([k,list])=>{
     const isToday=k===today;
-    if(isToday||!folded[k]||grpF||kindF){
+    if(isToday||!folded[k]||grpF||kindF||projF){
       const sep=el('div','daysep'); sep.innerHTML=`<span>${dlabel(k)}</span>`;
-      if(!isToday&&!grpF&&!kindF){ sep.classList.add('tap'); sep.setAttribute('aria-label','눌러서 접기');
+      if(!isToday&&!grpF&&!kindF&&!projF){ sep.classList.add('tap'); sep.setAttribute('aria-label','눌러서 접기');
         sep.onclick=()=>{ folded[k]=true; saveFolded(); drawStream(true); }; }
       add(sep);
-      if(isToday&&!grpF&&!kindF) drawCarry(add);
+      if(isToday&&!grpF&&!kindF&&!projF) drawCarry(add);
       list.forEach(m=>add(bubble(m)));
     }else{
       const pic=list.filter(m=>m.file).length;
@@ -3547,6 +3817,7 @@ function bubble(m){
   const body=el('div','body');
   if(f) body.appendChild(fileNode(f));
   let mo=null, txt=m.text||'';
+  if(m.kk){ b.classList.add('kk'); body.appendChild(kkCard(m)); txt=''; }
   /* 학교 알림: 맨 위에 [공지]·[과제]·[자료], 내용은 다음 줄부터 */
   const sk=isSch(m)&&/^\[(공지|과제|자료)\][ \t]*/.exec(txt);
   if(sk){ const k=sk[1]==='공지'?'n':sk[1]==='과제'?'a':'r', h=el('div','schh '+k);
@@ -4267,6 +4538,8 @@ function askMsg(m){
   $('#msgPrev').textContent=lbl.length>40?lbl.slice(0,40)+'…':lbl;
   $('#gPinLb').textContent=m.pin?'고정 해제':'상단 고정';
   $('#gDueLb').textContent=m.due?'날짜 바꾸기':'날짜 지정';
+  $('#gSplit').style.display=m.due?'':'none';
+  $('#gProj').style.display=roNow()?'none':'';
   /* 사진·파일만 있는 메모는 수정 대신 추가 메모를 쓴다 */
   $('#gEdit').style.display=m.text?'':'none';
   $('#gCopy').style.display=m.text?'':'none';
@@ -4418,6 +4691,7 @@ async function openBrief(){
   updWhen();
   $('#pinbar').innerHTML=''; clearAtt(); closeOverlays();
   drawRail();
+  await planLoad(); await projLoad();
   briefData=await buildBrief();
   drawBrief(true);
 }
@@ -4453,12 +4727,15 @@ function meetingLink(text){ const x=meetingInfo(text); return x?x.url:null; }
    ===================================================== */
 /* 새로 들어온 것: 확인 단계 없이 최근 며칠 사이 담긴 것을 그대로 보여 준다 (고칠 게 있으면 연필) */
 const NEW_DAYS=3, NEW_SHOW=5;
+let homePj=null;   /* 홈을 그릴 때: 메모 id → 프로젝트 */
 try{ localStorage.removeItem('damda:seenAt'); localStorage.removeItem('damda:seenIds'); }catch(e){}   /* 예전 '확인' 기록 */
 const PENCIL_SVG='<svg viewBox="0 0 24 24"><path d="M4 20h4.2L19 9.2a2.1 2.1 0 0 0 0-3L17.8 5a2.1 2.1 0 0 0-3 0L4 15.8z"/><path d="M13.5 6.5l4 4"/></svg>';
 const SRC_IC=Object.fromEntries(['sch','img','file','link','memo'].map(k=>
   [k,`<svg viewBox="0 0 24 24" aria-hidden="true"><g filter="url(#icEmb)"><use href="#ic-${k}"/></g></svg>`]));
-const SRC_LB={sch:'학교',img:'사진',file:'파일',link:'링크',memo:'메모'};
+SRC_IC.kakao=SRC_IC.memo;
+const SRC_LB={sch:'학교',img:'사진',file:'파일',link:'링크',memo:'메모',kakao:'카톡'};
 function kindOf(m){
+  if(m.kk) return 'kakao';
   if(isSch(m)) return 'sch';
   if(m.file) return isImg(m.file.type||'')?'img':'file';
   if(/https?:\/\/|www\./i.test(m.text||'')) return 'link';
@@ -4467,6 +4744,37 @@ function kindOf(m){
 function dtag(m){
   const n=ddays(dueOf(m));
   return `<span class="dtag${n<=0?' over':(n<=3?' soon':'')}">${ddText(n)}</span>`;
+}
+/* 연필: 어떤 방에 담을까요? — 어울리는 방을 위로, 맨 위 한 곳은 추천으로 */
+function fitScores(m,from){
+  const words=new Set((String(m.text||'')+' '+(m.file&&m.file.name||'')+' '+(m.topic||'')+' '+(m.desc||'')+' '+(m.tags||[]).join(' '))
+    .toLowerCase().replace(/https?:\/\/\S+/g,'').match(/[\p{L}\p{N}]{2,}/gu)||[]);
+  const sc=new Map();
+  for(const {r,list} of (briefData?briefData.all:[])){
+    if(r.id===from.id) continue;
+    const kw=kwFor(r,list).join(' ').toLowerCase();
+    const hay=(r.name+' '+list.slice(-120).map(x=>x&&((x.text||'')+' '+(x.topic||'')+' '+(x.tags||[]).join(' '))||'').join(' ')).toLowerCase();
+    let v=0; words.forEach(w=>{ if(kw.includes(w)) v+=3; else if(hay.includes(w)) v+=w.length>=3?2:1; }); sc.set(r.id,v);
+  }
+  return sc;
+}
+function pickRoomFor(m,from){
+  $('#mvHd').textContent='어떤 방에 담을까요?';
+  const box=$('#mvList'); box.innerHTML='';
+  const sc=fitScores(m,from);
+  const list=rooms.filter(r=>r.id!==from.id&&!isRO(r)&&r.name!==INBOX)
+    .map((r,i)=>({r,i,s:sc.get(r.id)||0})).sort((a,b)=>b.s-a.s||a.i-b.i);
+  const go=async to=>{ close('#shMove'); await rehome({m,r:from},to); };
+  list.forEach(({r,s},i)=>{ const b=mvRoom(r,()=>go(r)); if(i===0&&s>0) b.classList.add('rec'); box.appendChild(b); });
+  /* 맞는 방이 없으면 새 방 */
+  const nw=el('div','mvnew');
+  nw.innerHTML='<input type="text" placeholder="새 방 이름" maxlength="20"><button class="btn" aria-label="새 방"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>';
+  const [inp,btn]=nw.children;
+  const mk=async()=>{ const n=inp.value.trim(); if(!n){ toast('방 이름을 입력하세요'); return; }
+    close('#shMove'); await rehome({m,r:from},await ensureRoom(n,true)); };
+  btn.onclick=mk; inp.addEventListener('keydown',e=>{ if(e.key==='Enter') mk(); });
+  box.appendChild(nw);
+  open('#shMove');
 }
 function newRow({r,m}){
   const row=el('div','hm-in');
@@ -4480,12 +4788,15 @@ function newRow({r,m}){
   const rm=el('span','hm-rm'+(r.name===INBOX?' ask':''));
   const nm=el('span'); nm.textContent=r.name; rm.appendChild(nm);
   s.append(rm);
+  const pj=homePj&&homePj.get(m.id);
+  if(pj&&pj.active){ const pe=el('span','hm-pj'); pe.textContent=pj.name; s.appendChild(pe); }
+  if(m.src==='kakao') s.insertAdjacentHTML('beforeend','<span class="hm-from"><i></i>카톡</span>');
   if(m.due&&!m.done) s.insertAdjacentHTML('beforeend',dtag(m));
   tx.append(t,s);
   row.append(ic,tx);
   if(!fixed){
     const ed=el('button','hm-ed'); ed.type='button'; ed.innerHTML=PENCIL_SVG; ed.setAttribute('aria-label','방·날짜 고치기');
-    ed.onclick=e=>{ e.stopPropagation(); drawRouteSheet({m,r}); open('#shRoute'); };
+    ed.onclick=e=>{ e.stopPropagation(); pickRoomFor(m,r); };
     row.appendChild(ed);
   }
   row.onclick=()=>goMsg(r,m.id,true);
@@ -4511,9 +4822,15 @@ function roomCard(r,list){
 }
 function drawBrief(fresh){
   if(!briefOn||!briefData) return;
-  const s=$('#stream'), keep=s.scrollTop;
+  const s=$('#stream'), keep=s.scrollTop, oc=s.querySelector('.pj-car'), keepX=!fresh&&oc?oc.scrollLeft:0;
   clearStream();
   const box=el('div','hm hm2'); s.appendChild(box);
+  /* 맨 위: 프로젝트 카드 (옆으로 넘겨 본다). 없으면 빈 자리만 */
+  const hp=homeProjects(); homePj=hp.by;
+  const ps=el('section','hm-sec');
+  const ph=el('div','hm-hd'); ph.innerHTML=`<h2>프로젝트${hp.list.length?`<b>${hp.list.length}</b>`:''}</h2>`; ps.appendChild(ph);
+  ps.appendChild(hp.list.length?projCarousel(hp.list,keepX):homeGhost('pj'));
+  box.appendChild(ps);
 
 
   /* 새로 들어온 것: 최근 며칠 사이 담긴 것 */
@@ -4536,21 +4853,9 @@ function drawBrief(fresh){
     }
     sec.appendChild(wrap);
   }else{
-    const none=el('div','hm-none'); none.textContent='최근에 담은 게 없어요'; sec.appendChild(none);
+    sec.appendChild(homeGhost('new'));   /* 비어 있으면 빈 자리만 */
   }
   box.appendChild(sec);
-
-  /* 방 */
-  const rs=el('section','hm-sec');
-  const rh=el('div','hm-hd'); rh.innerHTML=`<h2>방</h2>`; rs.appendChild(rh);
-  const grid=el('div','hm-rooms');
-  briefData.all.filter(({r,list})=>!(r.name===INBOX&&!list.length)).forEach(({r,list})=>grid.appendChild(roomCard(r,list)));
-  const add=el('button','hm-room add'); add.setAttribute('aria-label','새 방 만들기');
-  add.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 방';
-  add.onclick=()=>openNew();
-  grid.appendChild(add);
-  rs.appendChild(grid);
-  box.appendChild(rs);
 
   s.scrollTop=fresh?0:keep;
 }
@@ -5216,7 +5521,7 @@ $('.pill').addEventListener('transitionend',e=>{
   if(e.propertyName!=='width'||!briefOn) return;
   hAnim=false; fitTxt();
 });
-$('#hFile').onclick=()=>$('#file').click();
+$('#hFile').onclick=()=>openPut();
 $('#hCam').onclick=()=>$('#cam').click();
 $('#cam').onchange=e=>{ if(e.target.files[0]) attach(e.target.files[0]); e.target.value=''; };
 document.addEventListener('pointerdown',e=>{
@@ -6669,7 +6974,7 @@ async function signIn(provider){
 $('#lgKakao').onclick=()=>signIn('kakao');
 $('#lgGoogle').onclick=()=>signIn('google');
 const SVG_GEAR='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>', SVG_OUT='<svg viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>';
-function openSet(){ $('#setview').classList.add('on'); }
+function openSet(){ $('#hySub').textContent=lsGet(HY_STORE)?'연결됨':''; $('#kkSub').textContent=lsGet('damda:kkAt')?'가져옴':''; $('#setview').classList.add('on'); }
 $('#stClose').onclick=()=>$('#setview').classList.remove('on');
 function openOut(){ const pv=me&&me.app_metadata&&me.app_metadata.provider;
   const nm=pv==='kakao'?'카카오':pv==='google'?'구글':'';
@@ -6929,6 +7234,771 @@ $('#doHyOff').onclick=async()=>{
   b.disabled=false; close('#shHyOff'); drawHy(); toast('학교 연결을 끊었어요');
 };
 /* 다른 기기에서 바뀐 기록을 받아 화면을 다시 그린다 — 쓰고 있던 입력창은 건드리지 않는다 */
+/* =====================================================
+   담기 · 카톡 대화 가져오기 · 브리핑 · 할 일 쪼개기 · 오늘 할 일
+   ===================================================== */
+const SPK_SVG='<svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>';
+const mdT=ts=>{ const d=new Date(ts); return (d.getMonth()+1)+'/'+d.getDate(); };
+const mdK=k=>k?md(k):'';
+const wdK=k=>{ const [y,m,d]=k.split('-').map(Number); return WD7[new Date(y,m-1,d).getDay()]; };
+const parseJ=out=>{ try{ return JSON.parse(out); }catch(e){ const mm=/\{[\s\S]*\}/.exec(out||''); if(mm) try{ return JSON.parse(mm[0]); }catch(e2){} } return null; };
+const okDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(String(x||''))?String(x):null;
+const okTime=x=>/^\d{2}:\d{2}$/.test(String(x||''))?String(x):null;
+const shortD=x=>{ const mm=/(\d{1,2})\/(\d{1,2})/.exec(String(x||'')); return mm?(+mm[1])+'/'+(+mm[2]):''; };
+const aiNeed=what=>{ toast('AI를 켜야 '+what); open('#shAI'); };
+const aiFail=(e,what)=>{ console.warn(what,e);
+  toast(e&&e.kind==='limit'?'오늘 AI 사용량을 다 썼어요':e&&e.kind==='network'?'인터넷 연결을 확인해 주세요':what+' 못했어요. 잠시 뒤 다시 해 주세요'); };
+/* 메모가 어디서 왔는지 — 근거 표시에 쓴다 */
+function srcOf(m){
+  if(m.kk) return {lb:'카톡 '+m.kk.name,c:'#C9A400'};
+  if(m.src==='kakao') return {lb:'카톡 '+(m.kkFrom||''),c:'#C9A400'};
+  const k=kindOf(m);
+  return {lb:{sch:'학교 LMS',img:'사진',file:'파일',link:'링크',memo:'메모'}[k]||'메모',
+    c:{sch:'#6455C2',img:'#D0643F',file:'#C98E14',link:'#3A76B8',memo:'#3D8A7F'}[k]||'#3D8A7F'};
+}
+const relDay=ts=>{ const k=dkey(new Date(ts||0)); return k===todayKey()?'오늘':k===ydKey()?'어제':mdT(ts); };
+
+/* ---------- 담기 (+) ---------- */
+function openPut(){
+  const box=$('#putList'); box.innerHTML='';
+  const row=(k,t,sub,fn)=>{ const b=el('button','putrow'); b.type='button';
+    b.innerHTML=`<span class="hm-src ${k}">${SRC_IC[k]}</span><span class="tx"><span class="t"></span><span class="s"></span></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`;
+    b.querySelector('.t').textContent=t; b.querySelector('.s').textContent=sub||'';
+    b.onclick=()=>{ close('#shPut'); fn(); }; box.appendChild(b); };
+  row('img','사진','',()=>$('#pic').click());
+  row('file','파일','',()=>$('#file').click());
+  row('kakao','카톡 대화','내보낸 대화 파일',openKk);
+  row('sch','학교 LMS',lsGet(HY_STORE)?'연결됨':'',openHy);
+  row('link','다른 곳 연결','캘린더 · 드라이브 · 노션',openSet);
+  open('#shPut');
+}
+$('#pic').onchange=e=>{ if(e.target.files[0]) attach(e.target.files[0]); e.target.value=''; };
+
+/* ---------- 카톡 대화 가져오기 ----------
+   카카오톡의 '대화 내보내기'로 받은 txt·csv·zip 을 이 기기에서 읽는다.
+   대화 원문은 저장하지 않는다 — AI가 뽑은 결정·할 일·일정·피드백과 파일 이름·링크만 메모로 담는다 */
+function openKk(){ $('#kkFile').click(); }
+$('#toKk').onclick=openKk;
+$('#kkFile').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(f) await kkOpen(f); };
+$('#kkClose').onclick=()=>{ $('#kkview').classList.remove('on'); kk=null; };
+
+async function kkUnzip(buf){
+  const v=new DataView(buf), u8=new Uint8Array(buf);
+  let e=-1;
+  for(let i=u8.length-22;i>=Math.max(0,u8.length-65558);i--) if(v.getUint32(i,true)===0x06054b50){ e=i; break; }
+  if(e<0) throw new Error('zip');
+  const n=v.getUint16(e+10,true); let q=v.getUint32(e+16,true); const got=[];
+  for(let k=0;k<n;k++){
+    if(v.getUint32(q,true)!==0x02014b50) break;
+    const meth=v.getUint16(q+10,true), csz=v.getUint32(q+20,true), nl=v.getUint16(q+28,true),
+      xl=v.getUint16(q+30,true), cl=v.getUint16(q+32,true), off=v.getUint32(q+42,true);
+    got.push({nm:new TextDecoder().decode(u8.subarray(q+46,q+46+nl)),meth,csz,off});
+    q+=46+nl+xl+cl;
+  }
+  const f=got.filter(x=>/\.(txt|csv)$/i.test(x.nm)).sort((a,b)=>b.csz-a.csz)[0];
+  if(!f) throw new Error('notxt');
+  const ds=f.off+30+v.getUint16(f.off+26,true)+v.getUint16(f.off+28,true);
+  const data=u8.slice(ds,ds+f.csz);
+  if(f.meth===0) return kkDecode(data);
+  if(f.meth!==8||typeof DecompressionStream==='undefined') throw new Error('zip');
+  const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return kkDecode(new Uint8Array(await new Response(st).arrayBuffer()));
+}
+const kkDecode=u=>u[0]===0xFF&&u[1]===0xFE?new TextDecoder('utf-16le').decode(u):new TextDecoder().decode(u);
+async function kkRead(f){
+  const buf=await f.arrayBuffer(), u=new Uint8Array(buf);
+  return u[0]===0x50&&u[1]===0x4B?kkUnzip(buf):kkDecode(u);
+}
+/* PC(윈도·맥), 안드로이드, 아이폰 내보내기 형식을 모두 읽는다 */
+function kkParse(raw){
+  const lines=String(raw).replace(/^\uFEFF/,'').split(/\r?\n/);
+  const name=(lines[0]||'').replace(/\s*(님과)?\s*카카오톡\s*대화.*$/,'').replace(/\s+\d+$/,'').trim();
+  const ap=(h,a)=>{ h=+h; if((a==='오후'||/pm/i.test(a))&&h<12) h+=12; if((a==='오전'||/am/i.test(a))&&h===12) h=0; return h; };
+  const RX=[
+    [/^(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일\s*(오전|오후)\s*(\d{1,2}):(\d{2}),\s*(.+?)\s:\s(.*)$/,m=>[m[1],m[2],m[3],ap(m[5],m[4]),m[6],m[7],m[8]]],
+    [/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(오전|오후)\s*(\d{1,2}):(\d{2}),\s*(.+?)\s:\s(.*)$/,m=>[m[1],m[2],m[3],ap(m[5],m[4]),m[6],m[7],m[8]]],
+    [/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\.?\s*(\d{1,2}):(\d{2}),\s*(.+?)\s:\s(.*)$/,m=>[m[1],m[2],m[3],m[4],m[5],m[6],m[7]]],
+    [/^"?(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?"?,"?([^",]*)"?,"?(.*?)"?$/,m=>[m[1],m[2],m[3],m[4],m[5],m[6],m[7]]],
+  ];
+  const DAY=/^-+\s*(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일.*-+$/;
+  const PC=/^\[(.+?)\]\s*\[(오전|오후|AM|PM)\s*(\d{1,2}):(\d{2})\]\s?(.*)$/i;
+  const out=[]; let day=null, last=null;
+  for(const ln of lines.slice(1)){
+    const tl=ln.trim(); let mm;
+    if((mm=DAY.exec(tl))){ day=[+mm[1],+mm[2],+mm[3]]; last=null; continue; }
+    if(day&&(mm=PC.exec(ln))){ last={t:new Date(day[0],day[1]-1,day[2],ap(mm[3],mm[2]),+mm[4]).getTime(),who:mm[1],x:mm[5]}; out.push(last); continue; }
+    let hit=null; for(const [re,f] of RX){ const q=re.exec(ln); if(q){ hit=f(q); break; } }
+    if(hit){ last={t:new Date(+hit[0],hit[1]-1,+hit[2],+hit[3],+hit[4]).getTime(),who:String(hit[5]).trim(),x:hit[6]}; out.push(last); continue; }
+    if(/^\d{4}[년.\-]/.test(tl)||/^저장한 날짜/.test(tl)){ last=null; continue; }   /* 날짜 줄·들어옴/나감 같은 알림 */
+    if(last&&tl) last.x+='\n'+ln;
+  }
+  return {name,msgs:out.filter(x=>x.x&&x.x.trim()&&!isNaN(x.t)).sort((a,b)=>a.t-b.t)};
+}
+
+let kk=null;
+const KK_PER=[[3,'최근 3일'],[7,'최근 7일'],[30,'최근 30일'],[0,'전체']];
+const KK_WANT=[['dec','결정'],['todo','할 일'],['link','파일·링크'],['date','일정'],['fb','피드백']];
+/* 담을 방 후보: 지금 연 방 → 이름이 겹치는 방 → 최근에 쓴 방 */
+function kkRooms(name){
+  const ok=r=>!isRO(r)&&r.name!==INBOX;
+  const words=(String(name).toLowerCase().match(/[\p{L}\p{N}]{2,}/gu)||[]);
+  const sc=r=>{ const n=r.name.toLowerCase().replace(/\s/g,''); return words.reduce((v,w)=>v+(n.includes(w)||w.includes(n)?3:0),0); };
+  const hit=nameHit(name);
+  const list=rooms.filter(ok).map((r,i)=>({r,s:(cur&&!briefOn&&cur.id===r.id?100:0)+(hit&&hit.id===r.id?10:0)+sc(r),at:r.at||0}))
+    .sort((a,b)=>b.s-a.s||b.at-a.at);
+  return list.slice(0,3).map(x=>x.r);
+}
+async function kkOpen(f){
+  let p;
+  try{ p=kkParse(await kkRead(f)); }catch(e){ console.warn('카톡 파일',e); toast('대화 파일을 읽지 못했어요'); return; }
+  if(!p.msgs.length){ toast('대화 내용을 찾지 못했어요'); return; }
+  if(!p.name||/^date,/i.test(p.name)) p.name=f.name.replace(/\.(txt|csv|zip)$/i,'').replace(/^KakaoTalk_?(Chats?_?)?/i,'')||'카톡 대화';
+  const rs=kkRooms(p.name);
+  const inRoom=cur&&!briefOn&&rs[0]&&rs[0].id===cur.id;
+  const hit=nameHit(p.name);
+  kk={f:f.name,...p,per:7,rooms:rs,room:inRoom||(hit&&rs[0]&&rs[0].id===hit.id)?rs[0].id:'new',nn:p.name.slice(0,20),
+    want:new Set(['dec','todo','link','date'])};
+  closeOverlays(); kkDraw(); $('#kkview').classList.add('on');
+}
+function kkSel(){
+  const z=kk.msgs[kk.msgs.length-1].t, d=new Date(z); d.setHours(0,0,0,0);
+  const from=kk.per?d.getTime()-(kk.per-1)*864e5:0;
+  return kk.msgs.filter(x=>x.t>=from);
+}
+function kkDraw(){
+  const b=$('#kkBody'); b.innerHTML='';
+  const sel=kkSel();
+  const fb=el('div','kkfile');
+  fb.innerHTML=`<span class="hm-src kakao">${SRC_IC.kakao}</span><div class="tx"><div class="t"></div><div class="s"></div></div>`;
+  fb.querySelector('.t').textContent=kk.name;
+  fb.querySelector('.s').textContent=`${kk.f} · ${mdT(sel[0].t)} ~ ${mdT(sel[sel.length-1].t)} · 메시지 ${sel.length.toLocaleString()}개`;
+  b.appendChild(fb);
+  const seg=(label,items,isOn,tap)=>{
+    const l=el('div','kklb'); l.textContent=label; const g=el('div','kkseg');
+    items.forEach(([v,t])=>{ const x=el('button',isOn(v)?'on':''); x.type='button'; x.textContent=t;
+      x.onclick=()=>{ tap(v); kkDraw(); }; g.appendChild(x); });
+    b.append(l,g); return g;
+  };
+  seg('기간',KK_PER,v=>kk.per===v,v=>{ kk.per=v; });
+  seg('담을 방',[...kk.rooms.map(r=>[r.id,r.name]),['new','새 방']],v=>kk.room===v,v=>{ kk.room=v; });
+  if(kk.room==='new'){
+    const inp=el('input','kknew'); inp.type='text'; inp.maxLength=20; inp.placeholder='새 방 이름'; inp.value=kk.nn;
+    inp.oninput=()=>{ kk.nn=inp.value; }; b.appendChild(inp);
+  }
+  seg('뽑아 올 것',KK_WANT,v=>kk.want.has(v),v=>{ kk.want.has(v)?kk.want.delete(v):kk.want.add(v); });
+  const note=el('p','kknote'); note.textContent='대화 원문은 담지 않고 요약만 담아요.'; b.appendChild(note);
+  const go=el('button','btn'); go.id='kkGo'; go.type='button'; go.textContent='가져오기'; go.disabled=!kk.want.size;
+  go.onclick=kkGo; b.appendChild(go);
+}
+const KK_SYS=`너는 카카오톡 대화를 읽고 나중에 다시 볼 것만 뽑아 정리하는 도우미다.
+사용자는 학생, 직장인, 모임 총무, 가족 등 누구든 될 수 있다. 특정 집단을 가정하지 않는다.
+대화 원문을 그대로 옮기지 말고 짧은 한국어 구절로 요약한다. 인사, 잡담, 이모티콘, 사진·동영상 알림은 버린다.
+
+요청한 항목만 뽑는다.
+- dec 결정: 대화에서 정해진 것. 예) "발표는 정상현이 맡기로", "회비 2만 원으로 확정"
+- todo 할 일: 누가 해야 하는 일. who는 맡은 사람 이름(없으면 빈 문자열), due는 마감(YYYY-MM-DD, 없으면 빈 문자열)
+- date 일정: 모임, 회의, 마감, 행사처럼 날짜가 정해진 것. due는 YYYY-MM-DD, time은 HH:MM(없으면 빈 문자열)
+- fb 피드백: 교수, 상사, 고객, 선배 등에게서 받은 의견이나 고칠 점
+
+규칙
+- d는 그 내용이 나온 대화 날짜(M/D)다.
+- 항목은 12~40자. 같은 내용은 하나로 합치고, 나중 대화에서 바뀐 결정은 바뀐 것만 남긴다.
+- "다음 주 금요일" 같은 말은 그 말이 나온 날짜를 기준으로 실제 날짜로 바꾼다.
+- 항목별 최대 8개, 중요한 것부터. 없으면 빈 배열.
+JSON만 출력한다.
+{"dec":[{"t":"...","d":"12/1"}],"todo":[{"t":"...","who":"","due":"","d":"12/1"}],"date":[{"t":"...","due":"2026-12-03","time":"","d":"12/1"}],"fb":[{"t":"...","d":"12/1"}]}`;
+async function kkGo(){
+  if(!kk) return;
+  if(!aiKey){ aiNeed('대화를 정리할 수 있어요'); return; }
+  const go=$('#kkGo'); go.disabled=true; go.textContent='정리하는 중…';
+  const K=kk, sel=kkSel();
+  try{
+    let lines=sel.map(x=>`${mdT(x.t)} ${hhmm(x.t)} ${x.who}: ${x.x.replace(/\s+/g,' ').slice(0,400)}`);
+    let tot=0, i=lines.length; while(i>0&&tot+lines[i-1].length<90000) tot+=lines[--i].length+1;
+    lines=lines.slice(i);
+    const want=[...K.want].filter(w=>w!=='link');
+    let j={};
+    if(want.length){
+      const out=await gText({system:KK_SYS,parts:[{text:`오늘: ${todayKey()}\n대화방: ${K.name}\n뽑을 것: ${want.join(', ')}\n\n대화\n${lines.join('\n')}`}],
+        json:true,temperature:0.2,maxTokens:3000});
+      j=parseJ(out)||{};
+    }
+    if(kk!==K) return;
+    const arr=(k,f)=>K.want.has(k)&&Array.isArray(j[k])?j[k].filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,10).map(f):[];
+    const dec=arr('dec',x=>({t:x.t.trim(),d:shortD(x.d)}));
+    const todo=arr('todo',x=>({t:x.t.trim(),d:shortD(x.d),who:String(x.who||'').trim().slice(0,12),due:okDate(x.due)}));
+    const fb=arr('fb',x=>({t:x.t.trim(),d:shortD(x.d)}));
+    const dates=arr('date',x=>({t:x.t.trim(),d:shortD(x.d),due:okDate(x.due),time:okTime(x.time)})).filter(x=>x.due);
+    const file=[], link=[];
+    if(K.want.has('link')){
+      const sl=new Set(), sf=new Set();
+      for(const x of sel){
+        for(const u of x.x.match(/https?:\/\/[^\s<>"']+/g)||[]){ const url=u.replace(/[),.。!?\]}>]+$/,''); if(!sl.has(url)){ sl.add(url); link.push({u:url,d:mdT(x.t)}); } }
+        for(const nm of x.x.replace(/https?:\/\/\S+/g,' ').match(/[^\s\/\\:"'<>|]+\.(?:pdf|pptx?|docx?|xlsx?|hwpx?|zip|key|numbers|pages|csv|psd|ai|mp4|mov)\b/gi)||[])
+          if(!sf.has(nm)){ sf.add(nm); file.push({t:nm,d:mdT(x.t)}); }
+      }
+    }
+    file.splice(0,Math.max(0,file.length-8)); link.splice(0,Math.max(0,link.length-8));
+    if(!dec.length&&!todo.length&&!fb.length&&!dates.length&&!file.length&&!link.length){ toast('뽑아 올 내용이 없었어요'); return; }
+    const r=K.room==='new'?await ensureRoom((K.nn||K.name).trim().slice(0,20)||'카톡 대화',true):rooms.find(x=>x.id===K.room);
+    if(!r){ toast('방을 찾지 못했어요'); return; }
+    const a=sel[0].t, z=sel[sel.length-1].t;
+    const cnt=[dec.length?'결정 '+dec.length:'',todo.length?'할 일 '+todo.length:'',fb.length?'피드백 '+fb.length:''].filter(Boolean).join(' · ');
+    const head=`${K.name} 대화 요약`+(cnt?' · '+cnt:'');
+    const blk=(t,l)=>l.length?t+'\n'+l.join('\n'):'';
+    const text=[head,blk('결정',dec.map(x=>'- '+x.t)),blk('할 일',todo.map(x=>'- '+x.t+(x.who?' ('+x.who+')':''))),
+      blk('피드백',fb.map(x=>'- '+x.t)),blk('파일·링크',[...file.map(x=>'- '+x.t),...link.map(x=>'- '+x.u)])].filter(Boolean).join('\n');
+    const now=Date.now(), id='m'+now.toString(36);
+    const memo={id,type:'memo',text,file:null,ts:now,due:null,dueStart:null,dueTime:null,done:false,src:'kakao',
+      kk:{name:K.name,from:dkey(new Date(a)),to:dkey(new Date(z)),n:sel.length,dec,todo,fb,file,link}};
+    const add=[memo,...dates.map((x,i)=>({id:'m'+(now+i+1).toString(36),type:'memo',text:x.t,file:null,ts:now+i+1,
+      due:x.due,dueStart:null,dueTime:x.time,done:false,src:'kakao',kkFrom:K.name}))];
+    const list=await readList(r); list.push(...add);
+    if(await saveList(r,list)===false){ toast('저장 공간이 부족해요'); return; }
+    lsSet('damda:kkAt',String(now));
+    $('#kkview').classList.remove('on'); kk=null;
+    await openRoom(r.id,{id});
+    toast(r.name+'에 담았어요');
+  }catch(e){ aiFail(e,'대화를 정리하지'); }
+  finally{ const g=$('#kkGo'); if(g){ g.disabled=!(kk&&kk.want.size); g.textContent='가져오기'; } }
+}
+
+/* 방 안 카톡 요약 카드 — 세 개씩 보이고 '전체 보기'로 펼친다 */
+const kkOpenSet=new Set();
+function kkCard(m){
+  const k=m.kk, c=el('div','kkc'), full=kkOpenSet.has(m.id);
+  const hd=el('div','kkhd');
+  hd.innerHTML=`<span class="hm-src kakao">${SRC_IC.kakao}</span><div class="tx"><div class="t"></div><div class="s"></div></div>`;
+  hd.querySelector('.t').textContent=`${k.name} · ${mdK(k.from)}${k.to&&k.to!==k.from?' ~ '+mdK(k.to):''}`;
+  hd.querySelector('.s').textContent=`카톡 · 메시지 ${(k.n||0).toLocaleString()}개`;
+  c.appendChild(hd);
+  const N=full?99:3; let hid=0;
+  const ev=d=>d?`<span class="ev">${esc(d)}</span>`:'';
+  const grp=(title,items,fmt)=>{
+    if(!items||!items.length) return;
+    const g=el('div','kkg'); g.innerHTML=`<div class="kkgt">${title}<b>${items.length}</b></div>`;
+    const ul=el('ul'); items.slice(0,N).forEach(x=>{ const li=el('li'); li.innerHTML=fmt(x); ul.appendChild(li); });
+    hid+=Math.max(0,items.length-N); g.appendChild(ul); c.appendChild(g);
+  };
+  grp('결정',k.dec,x=>esc(x.t)+ev(x.d));
+  grp('할 일',k.todo,x=>esc(x.t)+(x.who?`<span class="who">${esc(x.who)}</span>`:'')+(x.due?ev('~'+mdK(x.due)):ev(x.d)));
+  grp('피드백',k.fb,x=>esc(x.t)+ev(x.d));
+  const fl=[...(k.file||[]).map(x=>({ic:'file',t:x.t})),...(k.link||[]).map(x=>({ic:'link',t:x.u.replace(/^https?:\/\/(www\.)?/,''),u:x.u}))];
+  if(fl.length){
+    const g=el('div','kkg'); g.innerHTML=`<div class="kkgt">파일·링크<b>${fl.length}</b></div>`;
+    const w=el('div','kkfl'), F=full?99:4;
+    fl.slice(0,F).forEach(x=>{
+      const a=el(x.u?'a':'span','f-'+x.ic);
+      if(x.u&&/^https?:\/\//i.test(x.u)){ a.href=x.u; a.target='_blank'; a.rel='noopener'; a.onclick=e=>e.stopPropagation(); }
+      a.innerHTML=`<svg viewBox="0 0 24 24"><use href="#ic-${x.ic}"/></svg>`;
+      const t=el('span'); t.textContent=x.t; a.appendChild(t); w.appendChild(a);
+    });
+    hid+=Math.max(0,fl.length-F); g.appendChild(w); c.appendChild(g);
+  }
+  if(hid||full){
+    const mo=el('button','kkmore'); mo.type='button'; mo.textContent=full?'접기':'전체 보기';
+    mo.addEventListener('pointerdown',e=>e.stopPropagation());
+    mo.onclick=e=>{ e.stopPropagation(); if(selMode) return; full?kkOpenSet.delete(m.id):kkOpenSet.add(m.id); holdView(m.id,()=>drawStream(true)); };
+    c.appendChild(mo);
+  }
+  return c;
+}
+
+/* ---------- 할 일 쪼개기 · 오늘 할 일 ----------
+   계획은 메모와 따로 'plans'에 둔다 (학교에서 담은 메모처럼 고칠 수 없는 메모도 쪼갤 수 있게) */
+let plans={};
+async function planLoad(){ try{ plans=await S.get('plans')||{}; }catch(e){ plans={}; } return plans; }
+const planSave=()=>S.set('plans',plans);
+const SPLIT_SYS=`너는 마감이 있는 일을 날짜별 할 일로 쪼개 주는 도우미다.
+사용자는 학생, 직장인, 주부 등 누구든 될 수 있다.
+- 3~6단계로 나눈다. 각 단계는 바로 시작할 수 있는 구체적인 행동으로 8~24자.
+- 각 단계에 날짜(YYYY-MM-DD)를 붙인다. 첫 단계는 오늘, 마지막 단계는 마감일. 오늘보다 앞선 날짜나 마감 뒤 날짜는 쓰지 않는다.
+- 시간이 짧으면 한 날짜에 여러 단계를 둔다. 날짜 순서대로 쓴다.
+- 같은 방의 다른 메모에 이미 정해진 것, 남은 일이 보이면 반영한다.
+- today는 오늘 할 단계의 번호(0부터), why는 그 단계를 오늘 해야 하는 이유 한 문장(15~35자).
+JSON만 출력한다.
+{"steps":[{"t":"...","d":"YYYY-MM-DD"}],"today":0,"why":"..."}`;
+let sp=null;
+async function openSplit(m,r){
+  await planLoad();
+  const p=plans[m.id];
+  sp={m,r,p:p?JSON.parse(JSON.stringify(p)):null,saved:!!p,busy:false};
+  closeOverlays(); $('#spview').classList.add('on');
+  if(p) spDraw(); else spMake();
+}
+async function spMake(){
+  if(!sp) return;
+  if(!aiKey){ spDraw(); aiNeed('할 일로 쪼갤 수 있어요'); return; }
+  const S0=sp, m=sp.m, t=todayKey(), due=m.due;
+  sp.busy=true; spDraw();
+  try{
+    /* 프로젝트에 붙은 자료가 있으면 그걸, 없으면 같은 방의 최근 메모를 읽는다 */
+    const lst=await readList(sp.r), pj=projectsOf(sp.r,lst).by.get(m.id);
+    const pool=pj?[...pj.dls,...pj.items].filter(x=>x.id!==m.id).sort((a,b)=>(a.ts||0)-(b.ts||0)):lst.filter(x=>x&&x.id!==m.id&&x.type!=='vote'&&x.type!=='seat');
+    const ctx=pool.slice(-20).map(x=>'- '+(x.due?`[${x.due}] `:'')+mlabel(x).slice(0,60)).join('\n');
+    const info=[`오늘: ${t} (${wdK(t)})`,`마감: ${due} (${wdK(due)})${m.dueTime?' '+m.dueTime:''}`,`방: ${sp.r.name}`,
+      `할 일: ${(m.text||(m.file?m.file.name:'')).slice(0,600)}`,m.desc?'설명: '+m.desc:'',m.note?'추가 메모: '+m.note.slice(0,300):'',
+      ctx?(pj?'같은 프로젝트의 메모 ([날짜]는 중간 마감)\n':'같은 방의 최근 메모\n')+ctx:''].filter(Boolean).join('\n');
+    const out=await gText({system:SPLIT_SYS,parts:[{text:info}],json:true,temperature:0.3,maxTokens:900});
+    if(sp!==S0) return;
+    const j=parseJ(out);
+    const last=due<t?t:due;
+    const steps=(j&&Array.isArray(j.steps)?j.steps:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim()).slice(0,6)
+      .map(x=>{ let d=okDate(x.d)||t; if(d<t) d=t; if(d>last) d=last; return {t:x.t.trim().slice(0,40),d,ok:false}; })
+      .sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+    if(!steps.length) throw new Error('empty');
+    let ti=Number.isInteger(j.today)&&steps[j.today]?j.today:steps.findIndex(x=>x.d===t);
+    if(ti<0) ti=0;
+    sp.p={rid:sp.r.id,t:mlabel(m).slice(0,40),due,time:m.dueTime||null,steps,today:ti,why:String(j.why||'').trim().slice(0,60),at:Date.now()};
+    sp.saved=false;
+  }catch(e){ aiFail(e,'할 일로 쪼개지'); }
+  if(sp===S0){ sp.busy=false; spDraw(); }
+}
+function spDraw(){
+  if(!sp) return;
+  const b=$('#spBody'); b.innerHTML='';
+  const m=sp.m, t=todayKey();
+  const src=el('div','spsrc'); src.appendChild(sIcon(m));
+  const tx=el('div','tx'); tx.innerHTML='<div class="t"></div><div class="s"></div>';
+  tx.firstChild.textContent=mlabel(m);
+  tx.lastChild.textContent=`${mdK(m.due)}(${wdK(m.due)})${m.dueTime?' '+m.dueTime:''} · ${sp.r.name}`;
+  src.appendChild(tx); src.insertAdjacentHTML('beforeend',dtag(m)); b.appendChild(src);
+  const sv=$('#spSave'), re=$('#spRe');
+  re.disabled=sp.busy; sv.disabled=sp.busy||!sp.p; sv.textContent=sp.saved?'닫기':'할 일에 넣기';
+  const sk=el('div','fspark'); sk.innerHTML=SPK_SVG; const st=el('span'); sk.appendChild(st); b.appendChild(sk);
+  if(sp.busy){ st.textContent='쪼개는 중…'; sk.classList.add('busy'); return; }
+  if(!sp.p){ sk.remove(); return; }
+  st.textContent=`${sp.p.steps.length}단계로 쪼갰어요`;
+  const box=el('div','spsteps');
+  sp.p.steps.forEach((s,i)=>{
+    const row=el('div','st'+(i===sp.p.today&&!s.ok?' now':'')+(s.ok?' done':''));
+    const ck=el('button','ck'+(s.ok?' on':'')); ck.type='button'; ck.setAttribute('aria-label',s.ok?'안 한 걸로':'했어요');
+    ck.disabled=!sp.saved;
+    ck.onclick=async()=>{ s.ok=!s.ok; s.okAt=s.ok?Date.now():null; plans[m.id]=sp.p; await planSave(); spDraw(); };
+    const x=el('div','tx'); x.innerHTML='<div class="t"></div><div class="s"></div>';
+    x.firstChild.textContent=s.t;
+    if(i===sp.p.today&&!s.ok) x.firstChild.insertAdjacentHTML('beforeend','<span class="tag">오늘</span>');
+    x.lastChild.textContent=`${mdK(s.d)}(${wdK(s.d)})${s.d===sp.p.due&&sp.p.time?' '+sp.p.time+' 전':''}`;
+    row.append(ck,x); box.appendChild(row);
+  });
+  b.appendChild(box);
+  const now=sp.p.steps[sp.p.today];
+  if(sp.p.why&&now&&!now.ok){ const w=el('div','spwhy'); w.innerHTML='<b>오늘 할 일</b> · '; w.appendChild(document.createTextNode(sp.p.why)); b.appendChild(w); }
+}
+$('#spClose').onclick=()=>{ $('#spview').classList.remove('on'); sp=null; };
+$('#spRe').onclick=()=>spMake();
+$('#spSave').onclick=async()=>{
+  if(!sp||!sp.p) return;
+  if(sp.saved){ $('#spview').classList.remove('on'); sp=null; return; }
+  plans[sp.m.id]=sp.p; await planSave();
+  $('#spview').classList.remove('on'); sp=null;
+  toast('할 일에 넣었어요');
+  if(cur&&!briefOn) drawStream(true); else if(briefOn&&briefData) drawBrief(false);
+};
+$('#gSplit').onclick=()=>{ const m=msgTarget; close('#shMsg'); if(m&&cur) openSplit(m,cur); };
+
+/* 홈 맨 위: 오늘 할 일 — 쪼갠 단계 중 오늘까지 할 것, 카톡에서 가져온 가까운 할 일.
+   체크는 여기와 쪼개기 화면에서만 한다. 오늘 끝낸 건 내일까지 흐리게 남는다 */
+function todayItems(){
+  const t=todayKey(), out=[], have=new Map();
+  for(const {r,list} of briefData.all) for(const m of list) if(m) have.set(m.id,r);
+  for(const [id,p] of Object.entries(plans)){
+    const r=have.get(id); if(!r||!p||!Array.isArray(p.steps)) continue;
+    p.steps.forEach((s,i)=>{
+      const doneT=s.ok&&s.okAt&&dkey(new Date(s.okAt))===t;
+      if(s.d>t||(s.ok&&!doneT)) return;
+      out.push({t:s.t,why:[p.t+' 마감 '+mdK(p.due),i===p.today&&p.why?p.why:''].filter(Boolean).join(' · '),due:p.due,ok:!!s.ok,
+        go:()=>goMsg(r,id,true),tog:async()=>{ s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); drawBrief(false); }});
+    });
+  }
+  for(const {r,list} of briefData.all){
+    if(isRO(r)) continue;
+    for(const m of list){
+      if(!m||!m.kk||!Array.isArray(m.kk.todo)) continue;
+      m.kk.todo.forEach(x=>{
+        const doneT=x.ok&&x.okAt&&dkey(new Date(x.okAt))===t;
+        if(x.ok&&!doneT) return;
+        if(!x.ok&&!(x.due?ddays(x.due)<=2:Date.now()-(m.ts||0)<3*864e5)) return;
+        out.push({t:x.t,why:[m.kk.name,x.who,x.d].filter(Boolean).join(' · '),due:x.due||null,ok:!!x.ok,
+          go:()=>goMsg(r,m.id,true),tog:async()=>{ x.ok=!x.ok; x.okAt=x.ok?Date.now():null; await saveList(r,list); drawBrief(false); }});
+      });
+    }
+  }
+  return out.sort((a,b)=>(a.ok-b.ok)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0));
+}
+function todayCard(){
+  const items=todayItems(); if(!items.length) return null;
+  const c=el('section','hm-today');
+  c.innerHTML=`<div class="lb">${SPK_SVG}오늘 할 일</div>`;
+  items.slice(0,6).forEach(x=>{
+    const row=el('div','td'+(x.ok?' done':''));
+    const ck=el('button','ck'+(x.ok?' on':'')); ck.type='button'; ck.setAttribute('aria-label',x.ok?'안 한 걸로':'했어요');
+    ck.onclick=e=>{ e.stopPropagation(); vib(); x.tog(); };
+    const tx=el('div','tx'); const t=el('div','t'); t.textContent=x.t; tx.appendChild(t);
+    if(x.why&&!x.ok){ const w=el('div','why'); w.textContent=x.why; tx.appendChild(w); }
+    row.append(ck,tx);
+    if(x.due&&!x.ok){ const n=ddays(x.due); row.insertAdjacentHTML('beforeend',`<span class="dtag${n<=0?' over':(n<=3?' soon':'')}">${ddText(n)}</span>`); }
+    row.onclick=()=>x.go();
+    c.appendChild(row);
+  });
+  return c;
+}
+
+/* ---------- 프로젝트 ----------
+   방 안에서 날짜가 붙은 메모(마감)를 AI가 주제로 묶는다. 묶음 하나 = 홈 카드 하나.
+   날짜 없는 메모는 내용·담긴 때를 보고 가장 맞는 프로젝트에 붙인다. 틀린 건 꾹 눌러 옮긴다(projMan).
+   프로젝트 열쇠(key)는 묶음에서 가장 늦은 마감 메모의 id — 쪼갠 계획(plans)도 그 id에 붙는다 */
+let projAI={}, projMan={}, projFail={}, projF=null, curPj=null;
+const projBusy=new Set();
+let projQ=Promise.resolve();
+async function projLoad(){
+  try{ projAI=await S.get('projs')||{}; }catch(e){ projAI={}; }
+  try{ projMan=await S.get('projman')||{}; }catch(e){ projMan={}; }
+}
+const projSaveAI=()=>S.set('projs',projAI);
+const projSaveMan=()=>S.set('projman',projMan);
+const pjItem=m=>!!m&&m.type!=='vote'&&m.type!=='seat';
+const isDl=m=>pjItem(m)&&!!m.due&&!isRep(m);
+const dlSig=dls=>dls.map(m=>m.id+':'+m.due).sort().join('|');
+const pjWords=s=>new Set(String(s||'').toLowerCase().replace(/https?:\/\/\S+/g,'').match(/[\p{L}\p{N}]{2,}/gu)||[]);
+const pjText=m=>[m.text||'',m.file&&m.file.name||'',m.topic||'',m.desc||'',(m.tags||[]).join(' '),m.kk&&m.kk.name||''].join(' ').replace(/\s+/g,' ').trim();
+const byDue=(a,b)=>dueKey(a)<dueKey(b)?-1:dueKey(a)>dueKey(b)?1:0;
+const planOf=p=>plans[p.end.id]||p.dls.map(m=>plans[m.id]).find(Boolean)||null;
+
+/* 방 하나의 프로젝트: {all:[프로젝트], by: 메모 id → 프로젝트}. AI 결과가 없거나 낡았으면 뒤에서 다시 묶는다 */
+function projectsOf(r,list){
+  const out={all:[],by:new Map()};
+  const t=todayKey(), items=(list||[]).filter(pjItem), dls=items.filter(isDl);
+  if(!r||!dls.length) return out;
+  const byId=new Map(items.map(m=>[m.id,m])), sig=dlSig(dls), c=projAI[r.id];
+  /* 1) 마감 묶기 — AI 결과를 쓰고, 거기 없는 마감(새로 생긴 것)은 따로 */
+  let groups=c&&Array.isArray(c.list)?c.list.map(g=>({name:g.name||'',d:(g.d||[]).filter(id=>byId.has(id)&&isDl(byId.get(id))),m:(g.m||[]).filter(id=>byId.has(id))})).filter(g=>g.d.length):[];
+  const inG=new Set(groups.flatMap(g=>g.d));
+  if(!groups.length){
+    /* AI 결과가 아직 없으면: 방 하나를 한 프로젝트로 보고, '1차·2차'처럼 차수가 다른 마감만 나눈다 */
+    const rk=m=>{ const x=/(\d+)\s*(?:차|회차|번째|주차)/.exec(pjText(m)); return x?x[1]:''; }, gm=new Map();
+    dls.forEach(m=>{ const k=rk(m); if(!gm.has(k)) gm.set(k,{name:'',d:[],m:[]}); gm.get(k).d.push(m.id); });
+    groups=[...gm.values()];
+  }else dls.forEach(m=>{ if(!inG.has(m.id)) groups.push({name:'',d:[m.id],m:[]}); });
+  /* 2) 사용자가 옮긴 마감: 'own'이면 따로, 마감 id면 그 마감이 든 묶음으로 */
+  for(const m of dls){
+    const v=projMan[m.id]; if(!v) continue;
+    const from=groups.find(g=>g.d.includes(m.id)), to=v==='own'?null:groups.find(g=>g.d.includes(v));
+    if(!from||to===from||(v==='own'&&from.d.length===1)) continue;
+    from.d=from.d.filter(x=>x!==m.id);
+    if(to) to.d.push(m.id); else groups.push({name:'',d:[m.id],m:[]});
+  }
+  const ps=groups.filter(g=>g.d.length).map(g=>{
+    const d=g.d.map(id=>byId.get(id)).sort(byDue), end=d[d.length-1];
+    return {key:end.id,r,name:g.name||mlabel(end).slice(0,24),dls:d,end,items:[],aiM:g.m};
+  });
+  /* 3) 날짜 없는 메모 붙이기: 사용자가 고른 것 → AI가 고른 것 → AI가 보고도 뺀 건 없음 → 그 밖엔 짐작 */
+  const keyP=new Map(); ps.forEach(p=>p.dls.forEach(m=>{ keyP.set(m.id,p); out.by.set(m.id,p); }));
+  const aiP=new Map(); ps.forEach(p=>p.aiM.forEach(id=>{ if(!aiP.has(id)) aiP.set(id,p); }));
+  const seen=new Set(c&&c.seen||[]), pw=ps.map(p=>pjWords(p.name+' '+p.dls.map(pjText).join(' ')));
+  for(const m of items){
+    if(keyP.has(m.id)) continue;
+    const v=projMan[m.id];
+    if(v==='none') continue;
+    let p=v?keyP.get(v)||null:null;
+    if(!p&&aiP.has(m.id)) p=aiP.get(m.id);
+    if(!p&&!v&&seen.has(m.id)) continue;
+    if(!p) p=pjGuess(m,ps,pw);
+    if(p){ p.items.push(m); out.by.set(m.id,p); }
+  }
+  ps.forEach(p=>{
+    const pl=planOf(p);
+    p.active=p.dls.some(m=>!m.done&&dueOf(m)>=t)&&!(pl&&Array.isArray(pl.steps)&&pl.steps.length&&pl.steps.every(s=>s.ok));
+  });
+  out.all=ps.sort((a,b)=>byDue(a.end,b.end));
+  /* 마감이 바뀌었거나 메모가 꽤 늘었으면 AI로 다시 묶는다 */
+  if(aiKey&&ps.some(p=>p.active)&&(!c||c.sig!==sig||items.length-(c.n||0)>=8)) projKick(r);
+  return out;
+}
+/* AI 결과가 아직 없을 때: 같은 낱말이 많은 프로젝트, 없으면 담긴 날 이후 가장 먼저 끝나는 프로젝트 */
+function pjGuess(m,ps,pw){
+  if(ps.length===1) return ps[0];
+  const w=pjWords(pjText(m)); let best=null,bv=0;
+  ps.forEach((p,i)=>{ let v=0; w.forEach(x=>{ if(pw[i].has(x)) v++; }); if(v>bv){ bv=v; best=p; } });
+  if(best) return best;
+  const k=dkey(new Date(m.ts||Date.now()));
+  return ps.filter(p=>dueOf(p.end)>=k).sort((a,b)=>byDue(a.end,b.end))[0]||ps.slice().sort((a,b)=>byDue(b.end,a.end))[0];
+}
+const PJ_SYS=`너는 한 방에 담긴 메모를 프로젝트별로 나누는 도우미다.
+사용자는 학생, 직장인, 주부 등 누구든 될 수 있다.
+- D 번호는 날짜가 정해진 마감·일정, M 번호는 날짜 없는 메모다. 괄호 안은 메모를 담은 날이다.
+- 같은 결과물을 향한 마감들(예: 견적서 제출 → 제안 발표)은 한 프로젝트로 묶는다.
+- 차수·회차가 다르거나 따로 끝나는 일(예: 1차 발표와 2차 발표, 서로 다른 과제)은 다른 프로젝트로 나눈다.
+- 모든 D는 정확히 한 프로젝트에 넣는다.
+- M은 내용과 담은 날을 보고 가장 맞는 프로젝트 하나에 넣는다. 어느 프로젝트와도 상관없으면 넣지 않는다.
+- name은 프로젝트 이름 2~12자. 방 이름과 날짜는 빼고 일의 이름만 쓴다(예: 제안 발표, 2차 발표).
+JSON만 출력한다.
+{"projects":[{"name":"...","d":[1,2],"m":[3,4]}]}`;
+function projKick(r){
+  if(projBusy.has(r.id)||(projFail[r.id]&&Date.now()-projFail[r.id]<6e5)) return;
+  projBusy.add(r.id);
+  projQ=projQ.then(()=>projRun(r)).catch(e=>{ projFail[r.id]=Date.now(); console.warn('프로젝트 묶기',e); }).then(()=>projBusy.delete(r.id));
+}
+async function projRun(r){
+  const items=(await readList(r)).filter(pjItem);
+  const t=todayKey(), lim=dkey(new Date(Date.now()-60*864e5));
+  const dls=items.filter(isDl), dAI=dls.filter(m=>m.due>=lim);
+  const rest=items.filter(m=>!isDl(m)).slice(-80);
+  const res={sig:dlSig(dls),n:items.length,at:Date.now(),seen:[],list:dAI.map(m=>({name:'',d:[m.id],m:[]}))};
+  /* 마감이 둘 이상일 때만 AI로 묶는다. 하나면 날짜 없는 메모는 다 거기 붙는다 */
+  if(dAI.length>=2){
+    const day=m=>dkey(new Date(m.ts||0));
+    const info=['방: '+r.name,'오늘: '+t,'',
+      ...dAI.map((m,i)=>`D${i+1}. [${m.due}] (${day(m)}) ${pjText(m).slice(0,90)}`),'',
+      ...rest.map((m,i)=>`M${i+1}. (${day(m)}) ${pjText(m).slice(0,90)}`)].join('\n');
+    const j=parseJ(await gText({system:PJ_SYS,parts:[{text:info}],json:true,temperature:0.2,maxTokens:1500}));
+    if(!j||!Array.isArray(j.projects)) throw new Error('bad json');
+    const used=new Set(), mUsed=new Set();
+    res.list=j.projects.map(g=>({name:String(g&&g.name||'').trim().slice(0,16),
+      d:(Array.isArray(g&&g.d)?g.d:[]).map(i=>dAI[i-1]).filter(m=>m&&!used.has(m.id)&&used.add(m.id)).map(m=>m.id),
+      m:(Array.isArray(g&&g.m)?g.m:[]).map(i=>rest[i-1]).filter(m=>m&&!mUsed.has(m.id)&&mUsed.add(m.id)).map(m=>m.id)}))
+      .filter(g=>g.d.length);
+    dAI.forEach(m=>{ if(!used.has(m.id)) res.list.push({name:'',d:[m.id],m:[]}); });
+    res.seen=rest.map(m=>m.id);
+  }
+  projAI[r.id]=res; await projSaveAI();
+  if(briefOn&&briefData) drawBrief(false);
+  else if(cur&&cur.id===r.id) drawStream(true);
+}
+
+/* 홈: 진행 중인 프로젝트를 마감이 가까운 순으로 */
+function homeProjects(){
+  const list=[], by=new Map();
+  for(const {r,list:l} of briefData.all){
+    const o=projectsOf(r,l);
+    o.by.forEach((p,id)=>by.set(id,p));
+    o.all.forEach(p=>{ if(p.active) list.push(p); });
+  }
+  return {list:list.sort((a,b)=>byDue(a.end,b.end)),by};
+}
+async function openProj(p){ await openRoom(p.r.id); projF=p.key; drawStream(); }
+function projCard(p){
+  const c=el('div','pj'); c.setAttribute('role','button'); c.tabIndex=0;
+  const t=todayKey(), pl=planOf(p), e=dueOf(p.end);
+  const rm=el('span','pj-rm'); rm.textContent=p.r.name;
+  const h=el('div','pj-h'); const nm=el('div','nm'); nm.textContent=p.name; h.appendChild(nm); h.insertAdjacentHTML('beforeend',dtag(p.end));
+  const g=el('div','pj-goal'); g.textContent=`${mdK(e)}(${wdK(e)})${p.end.dueTime?' '+p.end.dueTime:''}`;
+  c.append(rm,h,g);
+  if(pl&&Array.isArray(pl.steps)&&pl.steps.length){
+    const n=pl.steps.filter(s=>s.ok).length;
+    const bar=el('div','pj-bar'); bar.innerHTML=`<span class="tr"><i style="width:${Math.round(n/pl.steps.length*100)}%"></i></span>${n}/${pl.steps.length}`;
+    c.appendChild(bar);
+    /* 지금 할 단계: 오늘 할 단계로 정한 것(아직 안 했으면), 아니면 안 한 첫 단계 — 날짜가 오늘이 지났거나 오늘일 때만 칠한다 */
+    let ni=pl.steps[pl.today]&&!pl.steps[pl.today].ok?pl.today:pl.steps.findIndex(s=>!s.ok);
+    if(ni>=0&&pl.steps[ni].d>t) ni=-1;
+    const tl=el('div','pj-tl');
+    pl.steps.forEach((s,i)=>{
+      const row=el('div','pj-st'+(s.ok?' done':'')+(i===ni?' now':'')+(i===pl.steps.length-1?' end':''));
+      const dt=el('span','dt'); dt.textContent=s.d===t?'오늘':md(s.d);
+      const dot=el('button','dot'); dot.type='button'; dot.innerHTML='<b></b>'; dot.setAttribute('aria-label',s.ok?'안 한 걸로':'했어요');
+      dot.onclick=async ev=>{ ev.stopPropagation(); vib(); s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); drawBrief(false); };
+      const tx=el('span','tx'); tx.textContent=s.t;
+      if(i===ni&&i===pl.today&&pl.why){ const w=el('span','why'); w.textContent=pl.why; tx.appendChild(w); }
+      row.append(dt,dot,tx); tl.appendChild(row);
+    });
+    c.appendChild(tl);
+  }else{
+    const dl=el('div','pj-dl');
+    p.dls.filter(m=>!m.done&&dueOf(m)>=t).slice(0,4).forEach(m=>{
+      const r=el('div','r'); const a=el('span','t'); a.textContent=mlabel(m); const b=el('span','s'); b.textContent=md(dueOf(m));
+      r.append(a,b); dl.appendChild(r);
+    });
+    const sb=el('button','pj-split'); sb.type='button'; sb.innerHTML=SPK_SVG+'할 일로 쪼개기';
+    sb.onclick=ev=>{ ev.stopPropagation(); openSplit(p.end,p.r); };
+    c.append(dl,sb);
+  }
+  const ft=el('div','pj-ft'); ft.appendChild(document.createTextNode('자료 '+p.items.length));
+  const ks=[...new Set(p.items.map(kindOf))].slice(0,4);
+  if(ks.length){ const s=el('span','srcs'); ks.forEach(k=>{ const i=el('span','hm-src '+k); i.innerHTML=SRC_IC[k]; s.appendChild(i); }); ft.appendChild(s); }
+  ft.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>');
+  c.appendChild(ft);
+  c.onclick=()=>openProj(p);
+  c.onkeydown=ev=>{ if(ev.key==='Enter') openProj(p); };
+  return c;
+}
+/* 홈에서 비어 있는 칸: 점선 빈 자리 */
+function homeGhost(k){ const g=el('div','hm-ghost g-'+k); g.setAttribute('aria-hidden','true'); return g; }
+function projCarousel(ps,x){
+  const w=el('div','pj-wrap');
+  const car=el('div','pj-car'+(ps.length===1?' one':''));
+  ps.forEach(p=>car.appendChild(projCard(p)));
+  w.appendChild(car);
+  if(ps.length>1){
+    const d=el('div','pj-dots');
+    ps.forEach((_,i)=>{ const b=el('i',i===0?'on':''); b.onclick=()=>car.children[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'}); d.appendChild(b); });
+    w.appendChild(d);
+    const upd=()=>{ const mid=car.scrollLeft+car.clientWidth/2; let bi=0,bd=1e9;
+      [...car.children].forEach((k,i)=>{ const v=Math.abs(k.offsetLeft+k.offsetWidth/2-mid); if(v<bd){ bd=v; bi=i; } });
+      [...d.children].forEach((k,i)=>k.classList.toggle('on',i===bi)); };
+    car.addEventListener('scroll',upd,{passive:true});
+    if(x) requestAnimationFrame(()=>{ car.scrollLeft=x; upd(); });
+  }
+  return w;
+}
+
+/* 방 안: 꾹 눌러 → 프로젝트 고르기 */
+let pjT=null;
+function openProjPick(m){
+  pjT=m; close('#shMsg');
+  const o=projectsOf(cur,msgs), mine=o.by.get(m.id)||null, isD=isDl(m);
+  const box=$('#pjOpts'); box.innerHTML='';
+  const opt=(label,sub,on,fn)=>{ const b=el('button',on?'on':''); b.type='button';
+    b.innerHTML=`<span class="rd"></span><span class="nm"></span>${sub?`<span class="s">${esc(sub)}</span>`:''}`;
+    b.querySelector('.nm').textContent=label; b.onclick=fn; box.appendChild(b); };
+  o.all.filter(p=>p.active||p===mine).forEach(p=>opt(p.name,md(dueOf(p.end)),p===mine,()=>projMove(m,p,mine)));
+  if(!isD) opt('없음','',!mine,()=>projMove(m,null,mine));
+  if(!(isD&&mine&&mine.dls.length===1)){
+    if(box.children.length) box.appendChild(el('div','ln'));
+    const nb=el('button','new'); nb.type='button'; nb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 프로젝트';
+    nb.onclick=()=>projNewAsk(m); box.appendChild(nb);
+  }
+  open('#shProj');
+}
+async function projMove(m,p,mine){
+  close('#shProj');
+  if(p===mine) return;
+  if(isDl(m)) projMan[m.id]=p?p.key:'own';
+  else projMan[m.id]=p?p.key:'none';
+  await projSaveMan();
+  toast(p?`‘${p.name}’에 넣었어요`:'프로젝트에서 뺐어요');
+  drawStream(true);
+}
+async function projNewAsk(m){
+  close('#shProj');
+  if(isDl(m)){ projMan[m.id]='own'; await projSaveMan(); toast('따로 프로젝트로 나눴어요'); drawStream(true); return; }
+  $('#pjNewName').value=''; $('#pjNewDue').value=''; $('#pjNewDue').min=todayKey();
+  open('#shProjNew'); setTimeout(()=>$('#pjNewName').focus(),80);
+}
+$('#gProj').onclick=()=>{ const m=msgTarget; if(m&&cur) openProjPick(m); };
+$('#pjNewGo').onclick=async()=>{
+  const name=$('#pjNewName').value.trim(), due=okDate($('#pjNewDue').value), m=pjT;
+  if(!name){ toast('이름을 입력하세요'); return; }
+  if(!due){ toast('날짜를 고르세요'); return; }
+  if(!cur||!m) return;
+  close('#shProjNew');
+  /* 프로젝트는 마감 메모에서 생긴다 — 이름과 날짜로 마감 메모를 하나 담고, 고른 메모를 거기 붙인다 */
+  const nm={id:'m'+Date.now().toString(36),type:'memo',text:name,file:null,ts:Date.now(),due,dueStart:null,dueTime:null,done:false};
+  msgs.push(nm); projMan[m.id]=nm.id; projMan[nm.id]='own';
+  await persist(); await projSaveMan();
+  toast(`‘${name}’ 프로젝트를 만들었어요`);
+  drawStream(true);
+};
+$('#pjNewName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pjNewDue').focus(); });
+
+/* ---------- 프로젝트 브리핑 ----------
+   방에 담긴 메모만 근거로 결정·논의 중·피드백·마감을 정리한다. 항목마다 근거 메모가 붙고, 누르면 그 메모로 간다.
+   같은 메모 그대로면 이 기기에 둔 정리를 다시 쓴다 */
+const BF_SYS=`너는 한 방(프로젝트·주제)에 담긴 메모를 모아 지금 상황을 브리핑하는 도우미다.
+사용자는 학생, 직장인, 주부 등 누구든 될 수 있다. 메모 목록만 근거로 쓰고, 없는 내용은 지어내지 않는다.
+- dec 결정된 것, open 아직 정하지 못했거나 의견이 갈리는 것, fb 누군가에게 받은 피드백, due 다가오는 마감·일정(오늘 이후).
+- 각 항목은 한국어 한 구절(12~40자). 나중 메모에서 바뀐 내용은 바뀐 것만 남긴다.
+- ids에 근거 메모 번호를 중요한 것부터 1~2개 넣는다. 근거가 없는 항목은 쓰지 않는다.
+- 항목별 최대 5개. 해당 없으면 빈 배열.
+- q: 이 방에 물어볼 만한 질문 2개(각 20자 안팎).
+JSON만 출력한다.
+{"dec":[{"t":"...","ids":[1]}],"open":[],"fb":[],"due":[],"q":["...","..."]}`;
+const BF_SEC=[['dec','결정된 것','var(--accent)'],['open','아직 논의 중','#B8860B'],['fb','받은 피드백','#3A76B8'],['due','마감','#D1453B']];
+let bf=null;
+function bfLine(m,i){
+  let t;
+  if(m.kk){ const k=m.kk, f=(n,l)=>l&&l.length?n+': '+l.map(x=>x.t+(x.d?'('+x.d+')':'')).join('; '):'';
+    t=[`카톡 대화 요약 ${k.name}`,f('결정',k.dec),f('할 일',k.todo),f('피드백',k.fb),(k.file||[]).length?'파일: '+k.file.map(x=>x.t).join(', '):''].filter(Boolean).join(' / '); }
+  else t=[(m.text||(m.file?'[파일] '+m.file.name:'')).replace(/\s+/g,' ').slice(0,240),m.desc?'설명: '+m.desc.slice(0,100):'',
+    m.ocr?'글자: '+m.ocr.replace(/\s+/g,' ').slice(0,200):'',m.note?'추가 메모: '+m.note.replace(/\s+/g,' ').slice(0,120):'',
+    m.due?'날짜: '+m.due+(m.dueTime?' '+m.dueTime:''):''].filter(Boolean).join(' / ');
+  return `${i+1}. [${srcOf(m).lb} · ${dkey(new Date(m.ts||0))}] ${t}`;
+}
+const bfPick=list=>list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-60);
+async function openBriefing(force){
+  if(!cur||briefOn) return;
+  const r=cur, list=msgs.filter(m=>m&&m.type!=='vote'&&m.type!=='seat');
+  if(!list.length){ toast('방에 담긴 게 없어요'); return; }
+  $('#bfTitle').textContent=r.name+' 브리핑';
+  if(!$('#bfview').classList.contains('on')){ closeOverlays(); $('#bfview').classList.add('on'); $('#bfQ').value=''; }
+  const sig=list.length+':'+Math.max(...list.map(m=>m.ts||0))+':'+list.reduce((v,m)=>v+(m.text||'').length,0);
+  bf={r,list,ans:bf&&bf.r===r?bf.ans:null};
+  const ck=jget('damda:bf:'+r.id,null);
+  if(!force&&ck&&ck.sig===sig&&ck.j){ bf.j=ck.j; bf.ids=ck.ids||[]; bf.at=ck.at; bfDraw(); return; }
+  if(!aiKey){ bfDraw(); aiNeed('브리핑을 볼 수 있어요'); return; }
+  const B=bf; bf.busy=true; bfDraw();
+  try{
+    const pick=bfPick(list);
+    const out=await gText({system:BF_SYS,parts:[{text:`오늘: ${todayKey()}\n방: ${r.name}\n\n메모 목록\n${pick.map(bfLine).join('\n')}`}],
+      json:true,temperature:0.2,maxTokens:1500});
+    const j=parseJ(out); if(!j) throw new Error('json');
+    if(bf!==B) return;
+    bf.j=j; bf.ids=pick.map(m=>m.id); bf.at=Date.now();
+    lsSet('damda:bf:'+r.id,JSON.stringify({sig,j,ids:bf.ids,at:bf.at}));
+  }catch(e){ if(bf===B) aiFail(e,'브리핑을 만들지'); }
+  if(bf===B){ bf.busy=false; bfDraw(); }
+}
+function bfEv(m){
+  const s=srcOf(m), b=el('button','bfev'); b.type='button';
+  b.innerHTML=`<i style="background:${s.c}"></i><span></span>`;
+  b.querySelector('span').textContent=s.lb+' · '+relDay(m.ts);
+  b.onclick=()=>{ const r=bf.r; $('#bfview').classList.remove('on'); goMsg(r,m.id,true); };
+  return b;
+}
+function bfDraw(){
+  if(!bf) return;
+  const b=$('#bfBody'); b.innerHTML='';
+  const byId=new Map(bf.list.map(m=>[m.id,m]));
+  const sk=el('div','fspark'); sk.innerHTML=SPK_SVG; const st=el('span'); sk.appendChild(st); b.appendChild(sk);
+  if(bf.busy){ sk.classList.add('busy'); st.textContent='정리하는 중…'; }
+  else if(bf.j) st.textContent=`자료 ${bf.list.length}개를 모아 정리했어요 · ${hyAgo(new Date(bf.at).toISOString())||'방금'}`;
+  else sk.remove();
+  if(bf.j&&!bf.busy){
+    const card=el('div','bfcard'); let any=false;
+    BF_SEC.forEach(([k,name,c])=>{
+      const items=(Array.isArray(bf.j[k])?bf.j[k]:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim());
+      if(!items.length) return; any=true;
+      const sec=el('div','bs'); sec.innerHTML=`<div class="gt"><span class="dot" style="background:${c}"></span>${name}</div>`;
+      items.slice(0,5).forEach(x=>{
+        const bi=el('div','bi'); const t=el('div','t'); t.textContent=x.t.trim(); bi.appendChild(t);
+        const m=(Array.isArray(x.ids)?x.ids:[]).map(n=>byId.get(bf.ids[(+n)-1])).find(Boolean);
+        if(m) bi.appendChild(bfEv(m));
+        sec.appendChild(bi);
+      });
+      card.appendChild(sec);
+    });
+    if(any) b.appendChild(card);
+    else{ const n=el('div','hm-none'); n.textContent='정리할 내용이 아직 없어요'; b.appendChild(n); }
+    const qs=(Array.isArray(bf.j.q)?bf.j.q:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,2);
+    if(qs.length&&!bf.ans){ const w=el('div','bfqs'); qs.forEach(q=>{ const x=el('button'); x.type='button'; x.textContent=q.trim(); x.onclick=()=>bfAsk(q); w.appendChild(x); }); b.appendChild(w); }
+  }
+  if(bf.ans){
+    const a=el('div','bfans');
+    const q=el('div','q'); q.textContent=bf.ans.q; a.appendChild(q);
+    const t=el('div','t'+(bf.ans.busy?' busy':'')); t.textContent=bf.ans.busy?'찾는 중…':bf.ans.answer; a.appendChild(t);
+    (bf.ans.src||[]).forEach(m=>a.appendChild(bfEv(m)));
+    b.appendChild(a);
+  }
+}
+async function bfAsk(q){
+  q=String(q||'').trim(); if(!q||!bf) return;
+  if(!aiKey){ aiNeed('물어볼 수 있어요'); return; }
+  const B=bf; bf.ans={q,busy:true}; $('#bfQ').value=''; bfDraw();
+  const sc=$('#bfBody'); sc.scrollTop=sc.scrollHeight;
+  try{
+    const pick=bfPick(bf.list);
+    const out=await gText({system:ASK_SYS,parts:[{text:`오늘: ${todayKey()}\n질문: ${q}\n\n메모 목록\n${pick.map(bfLine).join('\n')}`}],
+      json:true,temperature:0.1,maxTokens:400});
+    if(bf!==B) return;
+    const j=parseJ(out), answer=j&&typeof j.answer==='string'?j.answer.trim():'';
+    bf.ans={q,answer:answer||'메모에서 답을 찾지 못했어요',src:answer?(Array.isArray(j.ids)?j.ids:[]).map(n=>pick[(+n)-1]).filter(Boolean).slice(0,3):[]};
+  }catch(e){ if(bf===B){ bf.ans=null; aiFail(e,'답을 찾지'); } }
+  if(bf===B){ bfDraw(); sc.scrollTop=sc.scrollHeight; }
+}
+$('#btnBrief').onclick=()=>openBriefing(false);
+$('#bfRe').onclick=()=>openBriefing(true);
+$('#bfClose').onclick=()=>{ $('#bfview').classList.remove('on'); bf=null; };
+$('#bfForm').onsubmit=e=>{ e.preventDefault(); bfAsk($('#bfQ').value); };
+
 async function refreshView(){
   await loadRooms();
   if(briefOn){ if(!$('#scChat').classList.contains('hopen')) openBrief(); return; }
