@@ -1069,6 +1069,8 @@ body.rzing *{user-select:none!important}
 .hm-in .t b{font-weight:700}
 .hm-in .s{gap:6px}
 .hm-rm{border:0;padding:2px 9px 3px;border-radius:999px;font-size:12px;font-weight:600;line-height:1.45}
+/* 방 이름은 바탕 없이 글자만 — D-day 칩과 헷갈리지 않게 */
+.hm-rm,.hm-rm:hover{background:transparent;padding-left:0;padding-right:2px}
 .hm-rm.ask{border:0}
 .hm-ok{width:30px;height:30px;border:0;background:var(--mute);color:var(--ink-3);transition:background .12s,color .12s}
 .hm-ok:hover{background:var(--soft);color:var(--accent)}
@@ -1367,7 +1369,7 @@ body.rzing *{user-select:none!important}
   box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0;min-height:400px}
 .pj-car.one{padding:4px 14px 8px}
 .pj-car.one .pj{flex-basis:100%;max-width:none}
-.pj-rm{align-self:flex-start;max-width:100%;font-size:12px;font-weight:600;color:var(--accent);background:var(--tint);padding:2px 9px;border-radius:999px;margin-bottom:6px;
+.pj-rm{align-self:flex-start;max-width:100%;font-size:12.5px;font-weight:600;color:var(--accent);background:transparent;padding:0;margin-bottom:4px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-h{display:flex;align-items:flex-start;gap:8px}
 .pj-h .nm{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
@@ -1807,12 +1809,12 @@ body.rzing *{user-select:none!important}
   </div></div>
 
   <div class="sheet pop" id="shProj"><div class="card">
-    <h2>프로젝트</h2>
+    <h2>할 일</h2>
     <div id="pjOpts"></div>
   </div></div>
 
   <div class="sheet pop" id="shProjNew"><div class="card">
-    <h2>새 프로젝트</h2>
+    <h2>새 할 일</h2>
     <input type="text" id="pjNewName" placeholder="이름" maxlength="24">
     <input type="date" id="pjNewDue">
     <div class="btns"><button class="btn ghost" data-close>취소</button>
@@ -1859,7 +1861,7 @@ body.rzing *{user-select:none!important}
       할 일로 쪼개기</button>
     <button class="mrow" id="gProj">
       <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>
-      프로젝트</button>
+      할 일 옮기기</button>
     <button class="mrow" id="gNote">
       <svg viewBox="0 0 24 24"><path d="M5 4h9l5 5v11H5z"/><path d="M14 4v5h5M8 13h8M8 16.5h5"/></svg>
       <span id="gNoteLb">추가 메모</span></button>
@@ -4830,7 +4832,7 @@ function drawBrief(fresh){
   /* 맨 위: 프로젝트 카드 (옆으로 넘겨 본다). 없으면 빈 자리만 */
   const hp=homeProjects(); homePj=hp.by;
   const ps=el('section','hm-sec');
-  const ph=el('div','hm-hd'); ph.innerHTML=`<h2>프로젝트${hp.list.length?`<b>${hp.list.length}</b>`:''}</h2>`; ps.appendChild(ph);
+  const ph=el('div','hm-hd'); ph.innerHTML=`<h2>할 일${hp.list.length?`<b>${hp.list.length}</b>`:''}</h2>`; ps.appendChild(ph);
   ps.appendChild(hp.list.length?projCarousel(hp.list,keepX):homeGhost('pj'));
   box.appendChild(ps);
 
@@ -7853,7 +7855,7 @@ function projCarousel(ps,x){
     ['wheel','pointerdown','touchstart'].forEach(t=>car.addEventListener(t,()=>{ tgt=null; },{passive:true}));
     const nav=(cls,lb,path,dir)=>{ const b=el('button','pj-nav '+cls); b.type='button'; b.setAttribute('aria-label',lb);
       b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`; b.onclick=e=>{ e.stopPropagation(); go(cur_()+dir); }; cw.appendChild(b); return b; };
-    const pv=nav('prev','이전 프로젝트','M15 6l-6 6 6 6',-1), nx=nav('next','다음 프로젝트','M9 6l6 6-6 6',1);
+    const pv=nav('prev','이전 할 일','M15 6l-6 6 6 6',-1), nx=nav('next','다음 할 일','M9 6l6 6-6 6',1);
     const d=el('div','pj-dots');
     ps.forEach((_,i)=>{ const b=el('i',i===0?'on':''); b.onclick=()=>go(i); d.appendChild(b); });
     w.appendChild(d);
@@ -7880,7 +7882,7 @@ function openProjPick(m){
   if(!isD) opt('없음','',!mine,()=>projMove(m,null,mine));
   if(!(isD&&mine&&mine.dls.length===1)){
     if(box.children.length) box.appendChild(el('div','ln'));
-    const nb=el('button','new'); nb.type='button'; nb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 프로젝트';
+    const nb=el('button','new'); nb.type='button'; nb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 할 일';
     nb.onclick=()=>projNewAsk(m); box.appendChild(nb);
   }
   open('#shProj');
@@ -7891,12 +7893,12 @@ async function projMove(m,p,mine){
   if(isDl(m)) projMan[m.id]=p?p.key:'own';
   else projMan[m.id]=p?p.key:'none';
   await projSaveMan();
-  toast(p?`‘${p.name}’에 넣었어요`:'프로젝트에서 뺐어요');
+  toast(p?`‘${p.name}’에 넣었어요`:'할 일에서 뺐어요');
   drawStream(true);
 }
 async function projNewAsk(m){
   close('#shProj');
-  if(isDl(m)){ projMan[m.id]='own'; await projSaveMan(); toast('따로 프로젝트로 나눴어요'); drawStream(true); return; }
+  if(isDl(m)){ projMan[m.id]='own'; await projSaveMan(); toast('따로 나눴어요'); drawStream(true); return; }
   $('#pjNewName').value=''; $('#pjNewDue').value=''; $('#pjNewDue').min=todayKey();
   open('#shProjNew'); setTimeout(()=>$('#pjNewName').focus(),80);
 }
@@ -7911,7 +7913,7 @@ $('#pjNewGo').onclick=async()=>{
   const nm={id:'m'+Date.now().toString(36),type:'memo',text:name,file:null,ts:Date.now(),due,dueStart:null,dueTime:null,done:false};
   msgs.push(nm); projMan[m.id]=nm.id; projMan[nm.id]='own';
   await persist(); await projSaveMan();
-  toast(`‘${name}’ 프로젝트를 만들었어요`);
+  toast(`‘${name}’ 할 일을 만들었어요`);
   drawStream(true);
 };
 $('#pjNewName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pjNewDue').focus(); });
