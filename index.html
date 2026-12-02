@@ -1856,9 +1856,6 @@ body.rzing *{user-select:none!important}
     <button class="mrow" id="gDue">
       <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       <span id="gDueLb">날짜 지정</span></button>
-    <button class="mrow" id="gSplit">
-      <svg viewBox="0 0 24 24"><path d="M4 6h15M4 12h9M4 18h6"/><path d="M14.5 17l2.3 2.3 4.2-4.6"/></svg>
-      할 일로 쪼개기</button>
     <button class="mrow" id="gProj">
       <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M8 10h8M8 14h5"/></svg>
       할 일 옮기기</button>
@@ -4550,7 +4547,6 @@ function askMsg(m){
   $('#msgPrev').textContent=lbl.length>40?lbl.slice(0,40)+'…':lbl;
   $('#gPinLb').textContent=m.pin?'고정 해제':'상단 고정';
   $('#gDueLb').textContent=m.due?'날짜 바꾸기':'날짜 지정';
-  $('#gSplit').style.display=m.due?'':'none';
   $('#gProj').style.display=roNow()?'none':'';
   /* 사진·파일만 있는 메모는 수정 대신 추가 메모를 쓴다 */
   $('#gEdit').style.display=m.text?'':'none';
@@ -7601,7 +7597,6 @@ $('#spSave').onclick=async()=>{
   toast('할 일에 넣었어요');
   if(cur&&!briefOn) drawStream(true); else if(briefOn&&briefData) drawBrief(false);
 };
-$('#gSplit').onclick=()=>{ const m=msgTarget; close('#shMsg'); if(m&&cur) openSplit(m,cur); };
 
 /* 홈 맨 위: 오늘 할 일 — 쪼갠 단계 중 오늘까지 할 것, 카톡에서 가져온 가까운 할 일.
    체크는 여기와 쪼개기 화면에서만 한다. 오늘 끝낸 건 내일까지 흐리게 남는다 */
@@ -7873,18 +7868,19 @@ function projCarousel(ps,x){
 let pjT=null;
 function openProjPick(m){
   pjT=m; close('#shMsg');
-  const o=projectsOf(cur,msgs), mine=o.by.get(m.id)||null, isD=isDl(m);
+  const o=projectsOf(cur,msgs), m0=o.by.get(m.id)||null, mine=m0&&m0.active?m0:null, isD=isDl(m);
   const box=$('#pjOpts'); box.innerHTML='';
   const opt=(label,sub,on,fn)=>{ const b=el('button',on?'on':''); b.type='button';
     b.innerHTML=`<span class="rd"></span><span class="nm"></span>${sub?`<span class="s">${esc(sub)}</span>`:''}`;
     b.querySelector('.nm').textContent=label; b.onclick=fn; box.appendChild(b); };
-  o.all.filter(p=>p.active||p===mine).forEach(p=>opt(p.name,md(dueOf(p.end)),p===mine,()=>projMove(m,p,mine)));
+  o.all.filter(p=>p.active).forEach(p=>opt(p.name,md(dueOf(p.end)),p===mine,()=>projMove(m,p,mine)));
   if(!isD) opt('없음','',!mine,()=>projMove(m,null,mine));
-  if(!(isD&&mine&&mine.dls.length===1)){
+  if(!(isD&&m0&&m0.dls.length===1)){
     if(box.children.length) box.appendChild(el('div','ln'));
     const nb=el('button','new'); nb.type='button'; nb.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>새 할 일';
     nb.onclick=()=>projNewAsk(m); box.appendChild(nb);
   }
+  if(!box.children.length){ toast('옮길 할 일이 없어요'); return; }
   open('#shProj');
 }
 async function projMove(m,p,mine){
