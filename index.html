@@ -1366,10 +1366,13 @@ body.rzing *{user-select:none!important}
 .pj-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(hover:hover) and (pointer:fine){.pj-nav{display:grid}}
 .pj{flex:0 0 calc(100% - 44px);max-width:420px;scroll-snap-align:center;background:#fff;border-radius:22px;padding:16px 18px 12px;
-  box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0;min-height:400px}
+  box-shadow:var(--card-sh),0 6px 18px rgba(27,32,36,.06);display:flex;flex-direction:column;cursor:pointer;min-width:0;min-height:400px;position:relative}
+.pj-x{position:absolute;top:8px;right:8px;width:32px;height:32px;border:0;border-radius:50%;padding:0;background:transparent;color:var(--ink-3);display:grid;place-items:center;cursor:pointer}
+.pj-x:hover{background:var(--line)}
+.pj-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .pj-car.one{padding:4px 14px 8px}
 .pj-car.one .pj{flex-basis:100%;max-width:none}
-.pj-rm{align-self:flex-start;max-width:100%;font-size:12.5px;font-weight:600;color:var(--accent);background:transparent;padding:0;margin-bottom:4px;
+.pj-rm{align-self:flex-start;max-width:calc(100% - 30px);font-size:12.5px;font-weight:600;color:var(--accent);background:transparent;padding:0;margin-bottom:4px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pj-h{display:flex;align-items:flex-start;gap:8px}
 .pj-h .nm{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.02em;line-height:1.3;overflow-wrap:anywhere}
@@ -7649,16 +7652,18 @@ function todayCard(){
    방 안에서 날짜가 붙은 메모(마감)를 AI가 주제로 묶는다. 묶음 하나 = 홈 카드 하나.
    날짜 없는 메모는 내용·담긴 때를 보고 가장 맞는 프로젝트에 붙인다. 틀린 건 꾹 눌러 옮긴다(projMan).
    프로젝트 열쇠(key)는 묶음에서 가장 늦은 마감 메모의 id — 쪼갠 계획(plans)도 그 id에 붙는다 */
-let projAI={}, projMan={}, projFail={}, projF=null, curPj=null;
+let projAI={}, projMan={}, projHide={}, projFail={}, projF=null, curPj=null;
 const projOpen=new Set();   /* 단계를 펼쳐 둔 프로젝트 */
 const projBusy=new Set();
 let projQ=Promise.resolve();
 async function projLoad(){
   try{ projAI=await S.get('projs')||{}; }catch(e){ projAI={}; }
   try{ projMan=await S.get('projman')||{}; }catch(e){ projMan={}; }
+  try{ projHide=await S.get('pjhide')||{}; }catch(e){ projHide={}; }
 }
 const projSaveAI=()=>S.set('projs',projAI);
 const projSaveMan=()=>S.set('projman',projMan);
+const projSaveHide=()=>S.set('pjhide',projHide);
 const pjItem=m=>!!m&&m.type!=='vote'&&m.type!=='seat';
 const isDl=m=>pjItem(m)&&!!m.due&&!isRep(m);
 const dlSig=dls=>dls.map(m=>m.id+':'+m.due).sort().join('|');
@@ -7710,7 +7715,9 @@ function projectsOf(r,list){
   }
   ps.forEach(p=>{
     const pl=planOf(p);
-    p.active=p.dls.some(m=>!m.done&&dueOf(m)>=t)&&!(pl&&Array.isArray(pl.steps)&&pl.steps.length&&pl.steps.every(s=>s.ok));
+    const hv=projHide[p.key];
+    p.live=p.dls.some(m=>!m.done&&dueOf(m)>=t);
+    p.active=p.live&&hv!==dlSig(p.dls)&&(hv==='on'||!(pl&&Array.isArray(pl.steps)&&pl.steps.length&&pl.steps.every(s=>s.ok)));
   });
   out.all=ps.sort((a,b)=>byDue(a.end,b.end));
   /* 마감이 바뀌었거나 메모가 꽤 늘었으면 AI로 다시 묶는다 */
@@ -7785,7 +7792,10 @@ function projCard(p){
   const rm=el('span','pj-rm'); rm.textContent=p.r.name;
   const h=el('div','pj-h'); const nm=el('div','nm'); nm.textContent=p.name; h.appendChild(nm); h.insertAdjacentHTML('beforeend',dtag(p.end));
   const g=el('div','pj-goal'); g.textContent=`${mdK(e)}(${wdK(e)})${p.end.dueTime?' '+p.end.dueTime:''}`;
-  c.append(rm,h,g);
+  const x=el('button','pj-x'); x.type='button'; x.setAttribute('aria-label','없애기');
+  x.innerHTML='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  x.onclick=async ev=>{ ev.stopPropagation(); vib(); projHide[p.key]=dlSig(p.dls); await projSaveHide(); toast('할 일을 없앴어요'); drawBrief(false); };
+  c.append(rm,h,g,x);
   if(pl&&Array.isArray(pl.steps)&&pl.steps.length){
     const n=pl.steps.filter(s=>s.ok).length;
     const bar=el('div','pj-bar'); bar.innerHTML=`<span class="tr"><i style="width:${Math.round(n/pl.steps.length*100)}%"></i></span>${n}/${pl.steps.length}`;
@@ -7873,7 +7883,7 @@ function openProjPick(m){
   const opt=(label,sub,on,fn)=>{ const b=el('button',on?'on':''); b.type='button';
     b.innerHTML=`<span class="rd"></span><span class="nm"></span>${sub?`<span class="s">${esc(sub)}</span>`:''}`;
     b.querySelector('.nm').textContent=label; b.onclick=fn; box.appendChild(b); };
-  o.all.filter(p=>p.active).forEach(p=>opt(p.name,md(dueOf(p.end)),p===mine,()=>projMove(m,p,mine)));
+  o.all.filter(p=>p.active||(p===m0&&p.live)).forEach(p=>opt(p.name,md(dueOf(p.end)),p===mine,()=>projMove(m,p,mine)));
   if(!isD) opt('없음','',!mine,()=>projMove(m,null,mine));
   if(!(isD&&m0&&m0.dls.length===1)){
     if(box.children.length) box.appendChild(el('div','ln'));
@@ -7886,9 +7896,12 @@ function openProjPick(m){
 async function projMove(m,p,mine){
   close('#shProj');
   if(p===mine) return;
-  if(isDl(m)) projMan[m.id]=p?p.key:'own';
-  else projMan[m.id]=p?p.key:'none';
-  await projSaveMan();
+  if(p&&!p.active){ projHide[p.key]='on'; await projSaveHide(); }
+  if(!(p&&p.dls.concat(p.items).some(x=>x.id===m.id))){
+    if(isDl(m)) projMan[m.id]=p?p.key:'own';
+    else projMan[m.id]=p?p.key:'none';
+    await projSaveMan();
+  }
   toast(p?`‘${p.name}’에 넣었어요`:'할 일에서 뺐어요');
   drawStream(true);
 }
