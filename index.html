@@ -1271,8 +1271,8 @@ body.rzing *{user-select:none!important}
 .fview.on{display:flex}
 #kkview{z-index:28}
 .fview .bar{background:var(--grp);border-bottom-color:transparent}
-#kkClose,#bfClose,#spClose,#bfRe,#btnBrief{padding:5.4px}
-#kkClose svg,#bfClose svg,#spClose svg,#bfRe svg,#btnBrief svg{width:24.2px;height:24.2px;stroke-width:1.9}
+#kkClose,#spClose{padding:5.4px}
+#kkClose svg,#spClose svg{width:24.2px;height:24.2px;stroke-width:1.9}
 .fbody{flex:1;overflow-y:auto;padding:2px 16px 22px}
 .fcomp{flex:0 0 auto;padding:8px 16px calc(16px + env(safe-area-inset-bottom));background:var(--grp)}
 .fcomp.btns{margin:0;gap:10px}
@@ -1291,8 +1291,6 @@ body.rzing *{user-select:none!important}
 @keyframes spkb{50%{opacity:.35;transform:scale(.85)}}
 
 /* 방 위 브리핑 버튼: 방 안에서만 */
-#btnBrief svg{fill:none}
-#scChat.brief #btnBrief,#scChat.sel #btnBrief,#scChat.grp #btnBrief{display:none!important}
 
 /* 담기 시트 */
 #putList{margin:2px -4px 8px}
@@ -1494,8 +1492,8 @@ body.rzing *{user-select:none!important}
 .bfans .bfev{margin-right:5px}
 
 /* 단계 창: 쪼갠 단계 하나 — 그 단계에 볼 자료와 질문 */
-#stClose{padding:5.4px}
-#stClose svg{width:22px;height:22px;stroke-width:2}
+#stvClose{padding:5.4px}
+#stvClose svg{width:22px;height:22px;stroke-width:2}
 #stview .bar h1{font-size:15px;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sthero{background:var(--accent);color:#fff;border-radius:22px;padding:16px 16px 14px;margin:2px 0 18px;box-shadow:var(--card-sh)}
 .sthero .top{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
@@ -1513,8 +1511,6 @@ body.rzing *{user-select:none!important}
 .sthero .nav{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
 .sthero .nav:disabled{opacity:.3;cursor:default}
 .sthero .nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sthero .okb{margin-left:auto;height:36px;padding:0 15px;border-radius:18px;border:0;background:#fff;color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.sthero .okb.on{background:rgba(255,255,255,.18);color:#fff}
 .stlb{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink-2);margin:0 4px 8px}
 .stlb .n{font-size:12px;color:var(--ink-3);font-weight:600}
 .stlist{background:#fff;border-radius:18px;box-shadow:var(--card-sh);padding:0 14px}
@@ -1586,7 +1582,6 @@ body.rzing *{user-select:none!important}
       <button class="ic" id="btnAI" aria-label="AI 설정">
         <svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>
       </button>
-      <button class="ic" id="btnBrief" aria-label="브리핑"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg></button>
       <button class="ic" id="btnCal" aria-label="날짜별 보기">
         <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>
       </button>
@@ -1704,17 +1699,6 @@ body.rzing *{user-select:none!important}
     <div class="fbody" id="kkBody"></div>
   </section>
 
-  <section id="bfview" class="fview">
-    <div class="bar">
-      <button class="ic" id="bfClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
-      <h1 id="bfTitle">브리핑</h1>
-      <button class="ic" id="bfRe" aria-label="다시 정리"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/></svg></button>
-    </div>
-    <div class="fbody" id="bfBody"></div>
-    <div class="fcomp"><form class="sfield" id="bfForm"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
-      <input id="bfQ" type="text" placeholder="이 방에 물어보기" autocomplete="off" enterkeyhint="send">
-      <button type="submit" id="bfGo" aria-label="물어보기"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form></div>
-  </section>
 
   <section id="spview" class="fview">
     <div class="bar">
@@ -1727,11 +1711,11 @@ body.rzing *{user-select:none!important}
 
   <section id="stview" class="fview">
     <div class="bar">
-      <button class="ic" id="stClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="ic" id="stvClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <h1 id="stProj"></h1>
     </div>
     <div class="fbody" id="stBody"></div>
-    <div class="fcomp"><form class="sfield" id="stForm"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
+    <div class="fcomp"><form class="sfield" id="stForm">
       <input id="stQ" type="text" placeholder="이 단계 물어보기" autocomplete="off" enterkeyhint="send">
       <button type="submit" id="stGo" aria-label="물어보기"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form></div>
   </section>
@@ -3604,7 +3588,7 @@ $('#doDel').onclick=async()=>{
 
 /* ---------- 채팅방 ---------- */
 function closeOverlays(){
-  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#kkview','#bfview','#spview','#stview'].forEach(s=>$(s).classList.remove('on'));
+  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#kkview','#spview','#stview'].forEach(s=>$(s).classList.remove('on'));
 }
 
 async function openRoom(id,jump){
@@ -7975,20 +7959,7 @@ $('#pjNewGo').onclick=async()=>{
 };
 $('#pjNewName').addEventListener('keydown',e=>{ if(e.key==='Enter') $('#pjNewDue').focus(); });
 
-/* ---------- 프로젝트 브리핑 ----------
-   방에 담긴 메모만 근거로 결정·논의 중·피드백·마감을 정리한다. 항목마다 근거 메모가 붙고, 누르면 그 메모로 간다.
-   같은 메모 그대로면 이 기기에 둔 정리를 다시 쓴다 */
-const BF_SYS=`너는 한 방(프로젝트·주제)에 담긴 메모를 모아 지금 상황을 브리핑하는 도우미다.
-사용자는 학생, 직장인, 주부 등 누구든 될 수 있다. 메모 목록만 근거로 쓰고, 없는 내용은 지어내지 않는다.
-- dec 결정된 것, open 아직 정하지 못했거나 의견이 갈리는 것, fb 누군가에게 받은 피드백, due 다가오는 마감·일정(오늘 이후).
-- 각 항목은 한국어 한 구절(12~40자). 나중 메모에서 바뀐 내용은 바뀐 것만 남긴다.
-- ids에 근거 메모 번호를 중요한 것부터 1~2개 넣는다. 근거가 없는 항목은 쓰지 않는다.
-- 항목별 최대 5개. 해당 없으면 빈 배열.
-- q: 이 방에 물어볼 만한 질문 2개(각 20자 안팎).
-JSON만 출력한다.
-{"dec":[{"t":"...","ids":[1]}],"open":[],"fb":[],"due":[],"q":["...","..."]}`;
-const BF_SEC=[['dec','결정된 것','var(--accent)'],['open','아직 논의 중','#B8860B'],['fb','받은 피드백','#3A76B8'],['due','마감','#D1453B']];
-let bf=null;
+/* ---------- 메모 목록을 AI에 넘기는 한 줄 (단계 창 질문에 쓴다) ---------- */
 function bfLine(m,i){
   let t;
   if(m.kk){ const k=m.kk, f=(n,l)=>l&&l.length?n+': '+l.map(x=>x.t+(x.d?'('+x.d+')':'')).join('; '):'';
@@ -7999,90 +7970,6 @@ function bfLine(m,i){
   return `${i+1}. [${srcOf(m).lb} · ${dkey(new Date(m.ts||0))}] ${t}`;
 }
 const bfPick=list=>list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-60);
-async function openBriefing(force){
-  if(!cur||briefOn) return;
-  const r=cur, list=msgs.filter(m=>m&&m.type!=='vote'&&m.type!=='seat');
-  if(!list.length){ toast('방에 담긴 게 없어요'); return; }
-  $('#bfTitle').textContent=r.name+' 브리핑';
-  if(!$('#bfview').classList.contains('on')){ closeOverlays(); $('#bfview').classList.add('on'); $('#bfQ').value=''; }
-  const sig=list.length+':'+Math.max(...list.map(m=>m.ts||0))+':'+list.reduce((v,m)=>v+(m.text||'').length,0);
-  bf={r,list,ans:bf&&bf.r===r?bf.ans:null};
-  const ck=jget('damda:bf:'+r.id,null);
-  if(!force&&ck&&ck.sig===sig&&ck.j){ bf.j=ck.j; bf.ids=ck.ids||[]; bf.at=ck.at; bfDraw(); return; }
-  if(!aiKey){ bfDraw(); aiNeed('브리핑을 볼 수 있어요'); return; }
-  const B=bf; bf.busy=true; bfDraw();
-  try{
-    const pick=bfPick(list);
-    const out=await gText({system:BF_SYS,parts:[{text:`오늘: ${todayKey()}\n방: ${r.name}\n\n메모 목록\n${pick.map(bfLine).join('\n')}`}],
-      json:true,temperature:0.2,maxTokens:1500});
-    const j=parseJ(out); if(!j) throw new Error('json');
-    if(bf!==B) return;
-    bf.j=j; bf.ids=pick.map(m=>m.id); bf.at=Date.now();
-    lsSet('damda:bf:'+r.id,JSON.stringify({sig,j,ids:bf.ids,at:bf.at}));
-  }catch(e){ if(bf===B) aiFail(e,'브리핑을 만들지'); }
-  if(bf===B){ bf.busy=false; bfDraw(); }
-}
-function bfEv(m){
-  const s=srcOf(m), b=el('button','bfev'); b.type='button';
-  b.innerHTML=`<i style="background:${s.c}"></i><span></span>`;
-  b.querySelector('span').textContent=s.lb+' · '+relDay(m.ts);
-  b.onclick=()=>{ const r=bf.r; $('#bfview').classList.remove('on'); goMsg(r,m.id,true); };
-  return b;
-}
-function bfDraw(){
-  if(!bf) return;
-  const b=$('#bfBody'); b.innerHTML='';
-  const byId=new Map(bf.list.map(m=>[m.id,m]));
-  const sk=el('div','fspark'); sk.innerHTML=SPK_SVG; const st=el('span'); sk.appendChild(st); b.appendChild(sk);
-  if(bf.busy){ sk.classList.add('busy'); st.textContent='정리하는 중…'; }
-  else if(bf.j) st.textContent=`자료 ${bf.list.length}개를 모아 정리했어요 · ${hyAgo(new Date(bf.at).toISOString())||'방금'}`;
-  else sk.remove();
-  if(bf.j&&!bf.busy){
-    const card=el('div','bfcard'); let any=false;
-    BF_SEC.forEach(([k,name,c])=>{
-      const items=(Array.isArray(bf.j[k])?bf.j[k]:[]).filter(x=>x&&typeof x.t==='string'&&x.t.trim());
-      if(!items.length) return; any=true;
-      const sec=el('div','bs'); sec.innerHTML=`<div class="gt"><span class="dot" style="background:${c}"></span>${name}</div>`;
-      items.slice(0,5).forEach(x=>{
-        const bi=el('div','bi'); const t=el('div','t'); t.textContent=x.t.trim(); bi.appendChild(t);
-        const m=(Array.isArray(x.ids)?x.ids:[]).map(n=>byId.get(bf.ids[(+n)-1])).find(Boolean);
-        if(m) bi.appendChild(bfEv(m));
-        sec.appendChild(bi);
-      });
-      card.appendChild(sec);
-    });
-    if(any) b.appendChild(card);
-    else{ const n=el('div','hm-none'); n.textContent='정리할 내용이 아직 없어요'; b.appendChild(n); }
-    const qs=(Array.isArray(bf.j.q)?bf.j.q:[]).filter(x=>typeof x==='string'&&x.trim()).slice(0,2);
-    if(qs.length&&!bf.ans){ const w=el('div','bfqs'); qs.forEach(q=>{ const x=el('button'); x.type='button'; x.textContent=q.trim(); x.onclick=()=>bfAsk(q); w.appendChild(x); }); b.appendChild(w); }
-  }
-  if(bf.ans){
-    const a=el('div','bfans');
-    const q=el('div','q'); q.textContent=bf.ans.q; a.appendChild(q);
-    const t=el('div','t'+(bf.ans.busy?' busy':'')); t.textContent=bf.ans.busy?'찾는 중…':bf.ans.answer; a.appendChild(t);
-    (bf.ans.src||[]).forEach(m=>a.appendChild(bfEv(m)));
-    b.appendChild(a);
-  }
-}
-async function bfAsk(q){
-  q=String(q||'').trim(); if(!q||!bf) return;
-  if(!aiKey){ aiNeed('물어볼 수 있어요'); return; }
-  const B=bf; bf.ans={q,busy:true}; $('#bfQ').value=''; bfDraw();
-  const sc=$('#bfBody'); sc.scrollTop=sc.scrollHeight;
-  try{
-    const pick=bfPick(bf.list);
-    const out=await gText({system:ASK_SYS,parts:[{text:`오늘: ${todayKey()}\n질문: ${q}\n\n메모 목록\n${pick.map(bfLine).join('\n')}`}],
-      json:true,temperature:0.1,maxTokens:400});
-    if(bf!==B) return;
-    const j=parseJ(out), answer=j&&typeof j.answer==='string'?j.answer.trim():'';
-    bf.ans={q,answer:answer||'메모에서 답을 찾지 못했어요',src:answer?(Array.isArray(j.ids)?j.ids:[]).map(n=>pick[(+n)-1]).filter(Boolean).slice(0,3):[]};
-  }catch(e){ if(bf===B){ bf.ans=null; aiFail(e,'답을 찾지'); } }
-  if(bf===B){ bfDraw(); sc.scrollTop=sc.scrollHeight; }
-}
-$('#btnBrief').onclick=()=>openBriefing(false);
-$('#bfRe').onclick=()=>openBriefing(true);
-$('#bfClose').onclick=()=>{ $('#bfview').classList.remove('on'); bf=null; };
-$('#bfForm').onsubmit=e=>{ e.preventDefault(); bfAsk($('#bfQ').value); };
 
 /* ---------- 단계 창 ----------
    쪼갠 단계를 누르면 방 대신 그 단계만 다루는 창을 연다: 그 단계에 볼 자료(뜻이 가까운 메모) + 그 단계에 대한 질문.
@@ -8167,9 +8054,7 @@ function stDraw(){
   const nav=(d,path,lb)=>{ const x=el('button','nav'); x.type='button'; x.setAttribute('aria-label',lb);
     x.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`; x.disabled=!pl.steps[i+d]; x.onclick=()=>stShow(i+d); return x; };
   act.append(nav(-1,'M15 19l-7-7 7-7','이전 단계'),nav(1,'M9 5l7 7-7 7','다음 단계'));
-  const ok=el('button','okb'+(s.ok?' on':'')); ok.type='button'; ok.textContent=s.ok?'안 한 걸로':'했어요';
-  ok.onclick=async()=>{ vib(); s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); stDraw(); if(briefOn&&briefData) drawBrief(false); };
-  act.appendChild(ok); hero.appendChild(act);
+  hero.appendChild(act);
   b.appendChild(hero);
   /* 이 단계에 볼 자료 */
   const h=st.hits[i]||{busy:true};
@@ -8214,7 +8099,7 @@ async function stAsk(q){
   }catch(e){ const k=(S0.qa[i]||[]).indexOf(a); if(k>=0) S0.qa[i].splice(k,1); aiFail(e,'답을 찾지'); }
   if(st===S0){ stDraw(); sc.scrollTop=sc.scrollHeight; }
 }
-$('#stClose').onclick=()=>{ $('#stview').classList.remove('on'); st=null; };
+$('#stvClose').onclick=()=>{ $('#stview').classList.remove('on'); st=null; };
 $('#stForm').onsubmit=e=>{ e.preventDefault(); stAsk($('#stQ').value); };
 
 async function refreshView(){
