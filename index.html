@@ -1493,6 +1493,41 @@ body.rzing *{user-select:none!important}
 .bfans .t.busy{color:var(--ink-3)}
 .bfans .bfev{margin-right:5px}
 
+/* 단계 창: 쪼갠 단계 하나 — 그 단계에 볼 자료와 질문 */
+#stClose{padding:5.4px}
+#stClose svg{width:22px;height:22px;stroke-width:2}
+#stview .bar h1{font-size:15px;font-weight:600;color:var(--ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sthero{background:var(--accent);color:#fff;border-radius:22px;padding:16px 16px 14px;margin:2px 0 18px;box-shadow:var(--card-sh)}
+.sthero .top{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+.sthero .no{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px}
+.sthero .dd{opacity:.85;font-weight:600}
+.sthero .tg{margin-left:auto;background:#fff;color:var(--accent);border-radius:999px;padding:2px 9px;font-size:12px}
+.sthero .seg{display:flex;gap:4px;margin:13px 0}
+.sthero .seg button{flex:1;height:6px;border:0;border-radius:3px;background:rgba(255,255,255,.25);padding:0;cursor:pointer}
+.sthero .seg button.ok{background:rgba(255,255,255,.55)}
+.sthero .seg button.on{background:#fff}
+.sthero .t{font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere}
+.sthero.okd .t{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.6)}
+.sthero .why{font-size:13px;opacity:.88;margin-top:6px;line-height:1.45}
+.sthero .act{display:flex;align-items:center;gap:8px;margin-top:15px}
+.sthero .nav{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
+.sthero .nav:disabled{opacity:.3;cursor:default}
+.sthero .nav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sthero .okb{margin-left:auto;height:36px;padding:0 15px;border-radius:18px;border:0;background:#fff;color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.sthero .okb.on{background:rgba(255,255,255,.18);color:#fff}
+.stlb{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink-2);margin:0 4px 8px}
+.stlb .n{font-size:12px;color:var(--ink-3);font-weight:600}
+.stlist{background:#fff;border-radius:18px;box-shadow:var(--card-sh);padding:0 14px}
+.strow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 0;border:0;background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.strow+.strow{border-top:1px solid var(--line)}
+.strow .tx{flex:1;min-width:0}
+.strow .t{font-size:14.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.strow .s{display:block;font-size:12px;color:var(--ink-3);margin-top:3px}
+.strow .chev{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:var(--ink-3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.stnone{font-size:13.5px;color:var(--ink-3);padding:14px 4px}
+#stGo{flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;cursor:pointer}
+#stGo svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
 /* 설정 → 연결 */
 .setgrp .mrow .sub.on{margin-left:auto;background:var(--tint);color:var(--accent)}
 .setgrp .mrow .sub:empty{display:none}
@@ -1690,6 +1725,16 @@ body.rzing *{user-select:none!important}
     <div class="fcomp btns"><button class="btn ghost" id="spRe">다시 쪼개기</button><button class="btn" id="spSave">할 일에 넣기</button></div>
   </section>
 
+  <section id="stview" class="fview">
+    <div class="bar">
+      <button class="ic" id="stClose" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h1 id="stProj"></h1>
+    </div>
+    <div class="fbody" id="stBody"></div>
+    <div class="fcomp"><form class="sfield" id="stForm"><svg viewBox="0 0 24 24"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9-1.9 5.6-1.9-5.6-5.6-1.9 5.6-1.9z"/></svg>
+      <input id="stQ" type="text" placeholder="이 단계 물어보기" autocomplete="off" enterkeyhint="send">
+      <button type="submit" id="stGo" aria-label="물어보기"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></form></div>
+  </section>
 
   <section id="calview">
     <div class="bar">
@@ -3559,7 +3604,7 @@ $('#doDel').onclick=async()=>{
 
 /* ---------- 채팅방 ---------- */
 function closeOverlays(){
-  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#kkview','#bfview','#spview'].forEach(s=>$(s).classList.remove('on'));
+  ['#calview','#noteview','#search','#pinlist','#grpview','#allfold','#setview','#hyview','#kkview','#bfview','#spview','#stview'].forEach(s=>$(s).classList.remove('on'));
 }
 
 async function openRoom(id,jump){
@@ -7585,6 +7630,7 @@ function spDraw(){
     if(i===sp.p.today&&!s.ok) x.firstChild.insertAdjacentHTML('beforeend','<span class="tag">오늘</span>');
     x.lastChild.textContent=`${mdK(s.d)}(${wdK(s.d)})${s.d===sp.p.due&&sp.p.time?' '+sp.p.time+' 전':''}`;
     row.append(ck,x); box.appendChild(row);
+    if(sp.saved){ x.style.cursor='pointer'; x.onclick=()=>openStep(sp.r,sp.m.id,i); }
   });
   b.appendChild(box);
   const now=sp.p.steps[sp.p.today];
@@ -7612,7 +7658,7 @@ function todayItems(){
       const doneT=s.ok&&s.okAt&&dkey(new Date(s.okAt))===t;
       if(s.d>t||(s.ok&&!doneT)) return;
       out.push({t:s.t,why:[p.t+' 마감 '+mdK(p.due),i===p.today&&p.why?p.why:''].filter(Boolean).join(' · '),due:p.due,ok:!!s.ok,
-        go:()=>goMsg(r,id,true),tog:async()=>{ s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); drawBrief(false); }});
+        go:()=>openStep(r,id,i),tog:async()=>{ s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); drawBrief(false); }});
     });
   }
   for(const {r,list} of briefData.all){
@@ -7798,6 +7844,7 @@ function projCard(p){
   c.append(rm,h,g,x);
   if(pl&&Array.isArray(pl.steps)&&pl.steps.length){
     const n=pl.steps.filter(s=>s.ok).length;
+    const pk=plans[p.end.id]?p.end.id:(p.dls.find(m=>plans[m.id])||p.end).id;
     const bar=el('div','pj-bar'); bar.innerHTML=`<span class="tr"><i style="width:${Math.round(n/pl.steps.length*100)}%"></i></span>${n}/${pl.steps.length}`;
     c.appendChild(bar);
     /* 지금 할 단계: 오늘 할 단계로 정한 것(아직 안 했으면), 아니면 안 한 첫 단계 — 날짜가 오늘이 지났거나 오늘일 때만 칠한다 */
@@ -7816,6 +7863,7 @@ function projCard(p){
       const tx=el('span','tx'); tx.textContent=s.t;
       if(i===ni&&i===pl.today&&pl.why){ const w=el('span','why'); w.textContent=pl.why; tx.appendChild(w); }
       row.append(dt,dot,tx); tl.appendChild(row);
+      row.onclick=ev=>{ ev.stopPropagation(); openStep(p.r,pk,i); };
     });
     c.appendChild(tl);
     if(all>LIM){
@@ -8035,6 +8083,139 @@ $('#btnBrief').onclick=()=>openBriefing(false);
 $('#bfRe').onclick=()=>openBriefing(true);
 $('#bfClose').onclick=()=>{ $('#bfview').classList.remove('on'); bf=null; };
 $('#bfForm').onsubmit=e=>{ e.preventDefault(); bfAsk($('#bfQ').value); };
+
+/* ---------- 단계 창 ----------
+   쪼갠 단계를 누르면 방 대신 그 단계만 다루는 창을 연다: 그 단계에 볼 자료(뜻이 가까운 메모) + 그 단계에 대한 질문.
+   같은 프로젝트 메모에 가산점을 준다. AI가 꺼져 있으면 낱말이 겹치는 메모를 보여 준다 */
+let st=null;
+const ST_TH=0.55;
+async function openStep(r,id,i){
+  const pl=plans[id];
+  if(!pl||!Array.isArray(pl.steps)||!pl.steps[i]){ goMsg(r,id,true); return; }
+  const list=(await readList(r)).filter(m=>m&&m.type!=='vote'&&m.type!=='seat');
+  let pool=[], name=pl.t||'';
+  try{
+    const o=projectsOf(r,list), p=o.by.get(id)||o.all.find(x=>x.end.id===id||x.dls.some(m=>m.id===id));
+    if(p){ pool=[...p.dls,...p.items]; name=p.name||name; }
+  }catch(e){}
+  closeOverlays(); $('#stview').classList.add('on'); $('#stQ').value='';
+  st={r,id,pl,i,list,inP:new Set(pool.map(m=>m.id)),pool,name,hits:{},qa:{}};
+  stShow(i);
+}
+async function stShow(i){
+  if(!st) return;
+  st.i=i; $('#stBody').scrollTop=0;
+  if(st.hits[i]){ stDraw(); return; }
+  const S0=st; S0.hits[i]={busy:true}; stDraw();
+  let list=[];
+  try{ list=await stRank(S0,S0.pl.steps[i]); }catch(e){ console.warn('단계 자료',e); }
+  if(st!==S0) return;
+  S0.hits[i]={list}; stDraw();
+}
+async function stRank(S0,s){
+  const items=S0.list;
+  let sc=[];
+  if(aiKey){
+    try{
+      const qv=await aiEmbed(s.t+' · '+S0.name);
+      for(const m of items){ const v=await vecOf(m.id); if(v) sc.push({m,s:cos(qv,v)+(S0.inP.has(m.id)?0.04:0)}); }
+      sc=sc.filter(x=>x.s>=ST_TH);
+    }catch(e){ console.warn('단계 자료 (뜻)',e); sc=[]; }
+  }
+  if(!sc.length){
+    const w=[...pjWords(s.t)];
+    sc=items.map(m=>{ const tx=pjText(m).toLowerCase(); let v=0; w.forEach(x=>{ if(tx.includes(x)) v++; });
+      return {m,s:v+(v&&S0.inP.has(m.id)?0.5:0)}; }).filter(x=>x.s>=1);
+  }
+  return sc.sort((a,b)=>b.s-a.s||(b.m.ts||0)-(a.m.ts||0)).slice(0,5).map(x=>x.m);
+}
+function stGo(m){ const r=st.r; $('#stview').classList.remove('on'); st=null; goMsg(r,m.id,true); }
+function stRow(m){
+  const k=kindOf(m), s=srcOf(m), b=el('button','strow'); b.type='button';
+  b.innerHTML=`<span class="hm-src ${k}">${SRC_IC[k]}</span><span class="tx"><span class="t"></span><span class="s"></span></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`;
+  b.querySelector('.t').textContent=mlabel(m);
+  b.querySelector('.s').textContent=s.lb+' · '+relDay(m.ts);
+  b.onclick=()=>stGo(m);
+  return b;
+}
+function stEv(m){
+  const s=srcOf(m), b=el('button','bfev'); b.type='button';
+  b.innerHTML=`<i style="background:${s.c}"></i><span></span>`;
+  b.querySelector('span').textContent=s.lb+' · '+relDay(m.ts);
+  b.onclick=()=>stGo(m);
+  return b;
+}
+function stDraw(){
+  if(!st) return;
+  const {pl,i}=st, s=pl.steps[i], N=pl.steps.length, t=todayKey();
+  $('#stProj').textContent=st.name;
+  const b=$('#stBody'); b.innerHTML='';
+  /* 맨 위: 지금 단계 */
+  const hero=el('div','sthero'+(s.ok?' okd':''));
+  const top=el('div','top');
+  top.innerHTML=`<span class="no">${i+1}단계 / ${N}</span><span class="dd"></span>`;
+  top.querySelector('.dd').textContent=`${mdK(s.d)}(${wdK(s.d)})`+(s.d===pl.due&&pl.time?' '+pl.time+' 전':'');
+  if(s.d===t&&!s.ok) top.insertAdjacentHTML('beforeend','<span class="tg">오늘</span>');
+  hero.appendChild(top);
+  const seg=el('div','seg');
+  pl.steps.forEach((x,j)=>{ const g=el('button',[j===i?'on':'',x.ok?'ok':''].join(' ').trim()); g.type='button'; g.setAttribute('aria-label',(j+1)+'단계');
+    g.onclick=()=>{ if(j!==st.i) stShow(j); }; seg.appendChild(g); });
+  hero.appendChild(seg);
+  const tt=el('div','t'); tt.textContent=s.t; hero.appendChild(tt);
+  if(i===pl.today&&pl.why&&!s.ok){ const w=el('div','why'); w.textContent=pl.why; hero.appendChild(w); }
+  const act=el('div','act');
+  const nav=(d,path,lb)=>{ const x=el('button','nav'); x.type='button'; x.setAttribute('aria-label',lb);
+    x.innerHTML=`<svg viewBox="0 0 24 24"><path d="${path}"/></svg>`; x.disabled=!pl.steps[i+d]; x.onclick=()=>stShow(i+d); return x; };
+  act.append(nav(-1,'M15 19l-7-7 7-7','이전 단계'),nav(1,'M9 5l7 7-7 7','다음 단계'));
+  const ok=el('button','okb'+(s.ok?' on':'')); ok.type='button'; ok.textContent=s.ok?'안 한 걸로':'했어요';
+  ok.onclick=async()=>{ vib(); s.ok=!s.ok; s.okAt=s.ok?Date.now():null; await planSave(); stDraw(); if(briefOn&&briefData) drawBrief(false); };
+  act.appendChild(ok); hero.appendChild(act);
+  b.appendChild(hero);
+  /* 이 단계에 볼 자료 */
+  const h=st.hits[i]||{busy:true};
+  const lb=el('div','stlb'); lb.textContent='이 단계에 볼 자료';
+  if(h.list&&h.list.length){ const n=el('span','n'); n.textContent=h.list.length; lb.appendChild(n); }
+  b.appendChild(lb);
+  if(h.busy){ const n=el('div','stnone'); n.textContent='찾는 중…'; b.appendChild(n); }
+  else if(h.list.length){ const box=el('div','stlist'); h.list.forEach(m=>box.appendChild(stRow(m))); b.appendChild(box); }
+  else{ const n=el('div','stnone'); n.textContent='맞는 자료가 아직 없어요'; b.appendChild(n); }
+  /* 이 단계에 물어본 것 */
+  const qa=st.qa[i]||[];
+  if(!qa.length){
+    const w=el('div','bfqs');
+    ['무엇부터 하면 돼?','이미 정해진 내용은?'].forEach(q=>{ const x=el('button'); x.type='button'; x.textContent=q; x.onclick=()=>stAsk(q); w.appendChild(x); });
+    b.appendChild(w);
+  }
+  qa.forEach(a=>{
+    const c=el('div','bfans');
+    const q=el('div','q'); q.textContent=a.q; c.appendChild(q);
+    const tx=el('div','t'+(a.busy?' busy':'')); tx.textContent=a.busy?'찾는 중…':a.answer; c.appendChild(tx);
+    (a.src||[]).forEach(m=>c.appendChild(stEv(m)));
+    b.appendChild(c);
+  });
+}
+async function stAsk(q){
+  q=String(q||'').trim(); if(!q||!st) return;
+  if(!aiKey){ aiNeed('물어볼 수 있어요'); return; }
+  const S0=st, i=st.i, s=st.pl.steps[i];
+  const a={q,busy:true}; (S0.qa[i]=S0.qa[i]||[]).push(a); $('#stQ').value=''; stDraw();
+  const sc=$('#stBody'); sc.scrollTop=sc.scrollHeight;
+  try{
+    /* 이 단계 자료를 맨 앞에, 그다음 같은 프로젝트·방의 메모 */
+    const hit=(S0.hits[i]&&S0.hits[i].list)||[], seen=new Set(hit.map(m=>m.id));
+    const rest=bfPick([...S0.pool,...S0.list].filter(m=>!seen.has(m.id)&&seen.add(m.id)));
+    const pick=[...hit,...rest].slice(0,60);
+    const out=await gText({system:ASK_SYS,parts:[{text:`오늘: ${todayKey()}\n프로젝트: ${S0.name}\n지금 단계: ${s.t} (${s.d}까지)\n질문: ${q}\n\n메모 목록\n${pick.map(bfLine).join('\n')}`}],
+      json:true,temperature:0.1,maxTokens:400});
+    const j=parseJ(out), ans=j&&typeof j.answer==='string'?j.answer.trim():'';
+    a.answer=ans||'메모에서 답을 찾지 못했어요';
+    a.src=ans?(Array.isArray(j.ids)?j.ids:[]).map(n=>pick[(+n)-1]).filter(Boolean).slice(0,3):[];
+    a.busy=false;
+  }catch(e){ const k=(S0.qa[i]||[]).indexOf(a); if(k>=0) S0.qa[i].splice(k,1); aiFail(e,'답을 찾지'); }
+  if(st===S0){ stDraw(); sc.scrollTop=sc.scrollHeight; }
+}
+$('#stClose').onclick=()=>{ $('#stview').classList.remove('on'); st=null; };
+$('#stForm').onsubmit=e=>{ e.preventDefault(); stAsk($('#stQ').value); };
 
 async function refreshView(){
   await loadRooms();
