@@ -7581,7 +7581,7 @@ async function spMake(){
       `할 일: ${(m.text||(m.file?m.file.name:'')).slice(0,600)}`,m.desc?'설명: '+m.desc:'',m.note?'추가 메모: '+m.note.slice(0,300):'',
       ctx?(pj?'같은 프로젝트의 메모 ([날짜]는 중간 마감)\n':'같은 방의 최근 메모\n')+ctx:'',
       nts.length?'관련 학교 공지\n'+nts.map(x=>'- '+x).join('\n'):''].filter(Boolean).join('\n');
-    const out=await gText({system:SPLIT_SYS,parts:[{text:info}],json:true,temperature:0.3,maxTokens:900});
+    const out=await gText({system:SPLIT_SYS,parts:[{text:info}],json:true,temperature:0.3,maxTokens:2048});
     if(sp!==S0) return;
     const j=parseJ(out);
     const last=due<t?t:due;
