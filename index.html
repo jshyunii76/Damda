@@ -7976,6 +7976,23 @@ const bfPick=list=>list.slice().sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-60);
    같은 프로젝트 메모에 가산점을 준다. AI가 꺼져 있으면 낱말이 겹치는 메모를 보여 준다 */
 let st=null;
 const ST_TH=0.55;
+/* 단계마다 물어본 것: 창을 닫았다 열어도 남게 이 기기에 둔다 (단계 이름으로 묶음, 근거는 메모 id) */
+const stMem={};
+const stKey=id=>'damda:stqa:'+id;
+function stQA(id,pl,list){
+  const sig=pl.steps.map(s=>s.t).join('|');
+  if(stMem[id]&&stMem[id].sig===sig) return stMem[id].qa;
+  const saved=jget(stKey(id),{}), byId=new Map(list.map(m=>[m.id,m])), qa={};
+  pl.steps.forEach((s,j)=>{ const a=Array.isArray(saved[s.t])?saved[s.t]:[];
+    if(a.length) qa[j]=a.filter(x=>x&&x.q).map(x=>({q:x.q,answer:x.answer||'',src:(x.ids||[]).map(k=>byId.get(k)).filter(Boolean)})); });
+  stMem[id]={sig,qa}; return qa;
+}
+function stSave(id,pl,qa){
+  const o={};
+  pl.steps.forEach((s,j)=>{ const a=(qa[j]||[]).filter(x=>!x.busy).slice(-20).map(x=>({q:x.q,answer:x.answer,ids:(x.src||[]).map(m=>m.id)}));
+    if(a.length) o[s.t]=a; });
+  lsSet(stKey(id),Object.keys(o).length?JSON.stringify(o):null);
+}
 async function openStep(r,id,i){
   const pl=plans[id];
   if(!pl||!Array.isArray(pl.steps)||!pl.steps[i]){ goMsg(r,id,true); return; }
@@ -7986,7 +8003,7 @@ async function openStep(r,id,i){
     if(p){ pool=[...p.dls,...p.items]; name=p.name||name; }
   }catch(e){}
   closeOverlays(); $('#stview').classList.add('on'); $('#stQ').value='';
-  st={r,id,pl,i,list,inP:new Set(pool.map(m=>m.id)),pool,name,hits:{},qa:{}};
+  st={r,id,pl,i,list,inP:new Set(pool.map(m=>m.id)),pool,name,hits:{},qa:stQA(id,pl,list)};
   stShow(i);
 }
 async function stShow(i){
@@ -8095,9 +8112,9 @@ async function stAsk(q){
     const j=parseJ(out), ans=j&&typeof j.answer==='string'?j.answer.trim():'';
     a.answer=ans||'메모에서 답을 찾지 못했어요';
     a.src=ans?(Array.isArray(j.ids)?j.ids:[]).map(n=>pick[(+n)-1]).filter(Boolean).slice(0,3):[];
-    a.busy=false;
+    a.busy=false; stSave(S0.id,S0.pl,S0.qa);
   }catch(e){ const k=(S0.qa[i]||[]).indexOf(a); if(k>=0) S0.qa[i].splice(k,1); aiFail(e,'답을 찾지'); }
-  if(st===S0){ stDraw(); sc.scrollTop=sc.scrollHeight; }
+  if(st&&st.qa===S0.qa){ stDraw(); if(st.i===i) sc.scrollTop=sc.scrollHeight; }
 }
 $('#stvClose').onclick=()=>{ $('#stview').classList.remove('on'); st=null; };
 $('#stForm').onsubmit=e=>{ e.preventDefault(); stAsk($('#stQ').value); };
