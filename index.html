@@ -1703,10 +1703,10 @@ body.rzing *{user-select:none!important}
   <section id="spview" class="fview">
     <div class="bar">
       <button class="ic" id="spClose" aria-label="뒤로"><svg viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg></button>
-      <h1>할 일로 쪼개기</h1>
+      <h1>단계 나누기</h1>
     </div>
     <div class="fbody" id="spBody"></div>
-    <div class="fcomp btns"><button class="btn ghost" id="spRe">다시 쪼개기</button><button class="btn" id="spSave">할 일에 넣기</button></div>
+    <div class="fcomp btns"><button class="btn ghost" id="spRe">다시 나누기</button><button class="btn" id="spSave">할 일에 넣기</button></div>
   </section>
 
   <section id="stview" class="fview">
@@ -7562,7 +7562,7 @@ async function openSplit(m,r){
 }
 async function spMake(){
   if(!sp) return;
-  if(!aiKey){ spDraw(); aiNeed('할 일로 쪼갤 수 있어요'); return; }
+  if(!aiKey){ spDraw(); aiNeed('단계로 나눌 수 있어요'); return; }
   const S0=sp, m=sp.m, t=todayKey(), due=m.due;
   sp.busy=true; spDraw();
   try{
@@ -7585,7 +7585,7 @@ async function spMake(){
     if(ti<0) ti=0;
     sp.p={rid:sp.r.id,t:mlabel(m).slice(0,40),due,time:m.dueTime||null,steps,today:ti,why:String(j.why||'').trim().slice(0,60),at:Date.now()};
     sp.saved=false;
-  }catch(e){ aiFail(e,'할 일로 쪼개지'); }
+  }catch(e){ aiFail(e,'단계로 나누지'); }
   if(sp===S0){ sp.busy=false; spDraw(); }
 }
 function spDraw(){
@@ -7600,9 +7600,9 @@ function spDraw(){
   const sv=$('#spSave'), re=$('#spRe');
   re.disabled=sp.busy; sv.disabled=sp.busy||!sp.p; sv.textContent=sp.saved?'닫기':'할 일에 넣기';
   const sk=el('div','fspark'); sk.innerHTML=SPK_SVG; const st=el('span'); sk.appendChild(st); b.appendChild(sk);
-  if(sp.busy){ st.textContent='쪼개는 중…'; sk.classList.add('busy'); return; }
+  if(sp.busy){ st.textContent='나누는 중…'; sk.classList.add('busy'); return; }
   if(!sp.p){ sk.remove(); return; }
-  st.textContent=`${sp.p.steps.length}단계로 쪼갰어요`;
+  st.textContent=`${sp.p.steps.length}단계로 나눴어요`;
   const box=el('div','spsteps');
   sp.p.steps.forEach((s,i)=>{
     const row=el('div','st'+(i===sp.p.today&&!s.ok?' now':'')+(s.ok?' done':''));
@@ -7861,7 +7861,7 @@ function projCard(p){
       const r=el('div','r'); const a=el('span','t'); a.textContent=mlabel(m); const b=el('span','s'); b.textContent=md(dueOf(m));
       r.append(a,b); dl.appendChild(r);
     });
-    const sb=el('button','pj-split'); sb.type='button'; sb.innerHTML=SPK_SVG+'할 일로 쪼개기';
+    const sb=el('button','pj-split'); sb.type='button'; sb.innerHTML=SPK_SVG+'단계 나누기';
     sb.onclick=ev=>{ ev.stopPropagation(); openSplit(p.end,p.r); };
     c.append(dl,sb);
   }
